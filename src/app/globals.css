@@ -8,8 +8,8 @@
 
 @layer base {
   body {
-    background-color: black;
-    color: white;
+    background-color: white;
+    color: #1f2937;
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
