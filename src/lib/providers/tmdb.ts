@@ -12,7 +12,7 @@ export class TMDBProvider implements IMediaProvider {
   private apiKey: string;
 
   constructor() {
-    this.apiKey = process.env.TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY || '';
+    this.apiKey = process.env.TMDB_API_KEY || '';
     if (!this.apiKey) {
       console.warn('TMDB API key not found. Provider will not function.');
     }
@@ -23,12 +23,12 @@ export class TMDBProvider implements IMediaProvider {
       throw new Error('TMDB API key not configured');
     }
 
-    const response = await fetch(
-      `${TMDB_BASE_URL}${endpoint}?api_key=${this.apiKey}`,
-      {
-        next: { revalidate: 3600 }, // Cache for 1 hour
-      }
-    );
+    const url = new URL(`${TMDB_BASE_URL}${endpoint}`);
+    url.searchParams.append('api_key', this.apiKey);
+
+    const response = await fetch(url.toString(), {
+      next: { revalidate: 3600 }, // Cache for 1 hour
+    });
 
     if (!response.ok) {
       throw new Error(`TMDB API error: ${response.status}`);
