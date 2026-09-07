@@ -1,7 +1,7 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Play, ChevronRight, Heart, Sparkles, Award, Zap, Users, Eye } from 'lucide-react';
+import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Play, ChevronRight, Heart, Sparkles, Award, Zap, Users, Eye, FolderOpen } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
@@ -9,7 +9,7 @@ import { useAnalytics } from '@/contexts/AnalyticsContext';
 
 export default function HomePage() {
   const { items, getStatistics, filterByStatus, filterByType } = useMediaStore();
-  const { totalVisits, uniqueVisitors, homepageViews, movieViews, animeViews, seriesViews, gameViews } = useAnalytics();
+  const { uniqueVisitors, mostViewedTitle, mostViewedCollection } = useAnalytics();
   const stats = getStatistics();
   
   const recentlyAdded = items.slice(-6).reverse();
@@ -104,7 +104,7 @@ export default function HomePage() {
       </div>
 
       {/* Hero Section - Netflix-style Full-Width Hero */}
-      <section className="relative h-screen overflow-hidden -mt-24">
+      <section className="relative h-screen overflow-hidden -mt-16">
         <AnimatePresence mode="wait">
           {featuredItems.map((item, index) => (
             activeIndex === index && (
@@ -135,7 +135,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60" />
                 
                 {/* Content - Left Aligned */}
-                <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24 pt-24">
+                <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24 pt-16">
                   <div className="max-w-3xl">
                     <motion.div
                       initial={{ opacity: 0, x: -30 }}
@@ -350,27 +350,26 @@ export default function HomePage() {
             <Users className="w-8 h-8 text-purple-400" />
             <h2 className="text-3xl font-bold text-white">Archive Visitors</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="glass-card rounded-2xl p-6 text-center">
-              <Eye className="w-8 h-8 text-purple-400 mx-auto mb-4" />
-              <p className="h3 text-white mb-2">{totalVisits}</p>
-              <p className="text-gray-400 text-sm">Total Visits</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="glass-card rounded-2xl p-6 text-center">
               <Users className="w-8 h-8 text-blue-400 mx-auto mb-4" />
               <p className="h3 text-white mb-2">{uniqueVisitors}</p>
               <p className="text-gray-400 text-sm">Unique Visitors</p>
             </div>
-            <div className="glass-card rounded-2xl p-6 text-center">
-              <Film className="w-8 h-8 text-green-400 mx-auto mb-4" />
-              <p className="h3 text-white mb-2">{movieViews}</p>
-              <p className="text-gray-400 text-sm">Movie Views</p>
-            </div>
-            <div className="glass-card rounded-2xl p-6 text-center">
-              <Tv className="w-8 h-8 text-pink-400 mx-auto mb-4" />
-              <p className="h3 text-white mb-2">{animeViews}</p>
-              <p className="text-gray-400 text-sm">Anime Views</p>
-            </div>
+            {mostViewedTitle && (
+              <div className="glass-card rounded-2xl p-6 text-center">
+                <Award className="w-8 h-8 text-yellow-400 mx-auto mb-4" />
+                <p className="h3 text-white mb-2 line-clamp-1">{mostViewedTitle}</p>
+                <p className="text-gray-400 text-sm">Most Viewed</p>
+              </div>
+            )}
+            {mostViewedCollection && (
+              <div className="glass-card rounded-2xl p-6 text-center">
+                <FolderOpen className="w-8 h-8 text-pink-400 mx-auto mb-4" />
+                <p className="h3 text-white mb-2 line-clamp-1">{mostViewedCollection}</p>
+                <p className="text-gray-400 text-sm">Top Collection</p>
+              </div>
+            )}
           </div>
         </div>
       </motion.section>

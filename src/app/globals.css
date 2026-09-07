@@ -29,11 +29,11 @@
   }
   
   .glass-card {
-    background: rgba(255, 255, 255, 0.01);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    border: 1px solid rgba(255, 255, 255, 0.03);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
   }
   
   .text-gradient {
@@ -152,10 +152,10 @@
   }
   
   .bento-card {
-    background: rgba(255, 255, 255, 0.01);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    border: 1px solid rgba(255, 255, 255, 0.03);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
     border-radius: 1.5rem;
     padding: 2rem;
     transition: all 0.3s;
@@ -195,7 +195,7 @@
     overflow: hidden;
     border-radius: 1rem;
     transition: all 0.5s;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: none;
   }
   
   .collection-card:hover {

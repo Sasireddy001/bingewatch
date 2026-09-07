@@ -3,17 +3,11 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 interface AnalyticsContextType {
-  totalVisits: number;
   uniqueVisitors: number;
-  homepageViews: number;
-  collectionViews: number;
-  movieViews: number;
-  animeViews: number;
-  seriesViews: number;
-  gameViews: number;
-  trackPageView: (page: string) => void;
-  getTopPages: () => { page: string; views: number }[];
-  getTopContent: () => { title: string; views: number }[];
+  mostViewedTitle: string;
+  mostViewedCollection: string;
+  lastVisitorTimestamp: string;
+  trackPageView: (page: string, title?: string) => void;
   resetAnalytics: () => void;
 }
 
@@ -24,38 +18,26 @@ function generateVisitorId(): string {
   return `visitor_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
-// Generate a session ID
-function generateSessionId(): string {
-  return `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-}
-
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
-  const [totalVisits, setTotalVisits] = useState(0);
   const [uniqueVisitors, setUniqueVisitors] = useState(0);
-  const [homepageViews, setHomepageViews] = useState(0);
-  const [collectionViews, setCollectionViews] = useState(0);
-  const [movieViews, setMovieViews] = useState(0);
-  const [animeViews, setAnimeViews] = useState(0);
-  const [seriesViews, setSeriesViews] = useState(0);
-  const [gameViews, setGameViews] = useState(0);
+  const [mostViewedTitle, setMostViewedTitle] = useState('');
+  const [mostViewedCollection, setMostViewedCollection] = useState('');
+  const [lastVisitorTimestamp, setLastVisitorTimestamp] = useState('');
   const [pageViews, setPageViews] = useState<Record<string, number>>({});
-  const [contentViews, setContentViews] = useState<Record<string, number>>({});
+  const [titleViews, setTitleViews] = useState<Record<string, number>>({});
+  const [collectionViews, setCollectionViews] = useState<Record<string, number>>({});
   const [isInitialized, setIsInitialized] = useState(false);
 
   const resetAnalytics = () => {
     localStorage.removeItem('analytics');
     localStorage.removeItem('visitorId');
-    localStorage.removeItem('sessionId');
-    setTotalVisits(0);
     setUniqueVisitors(0);
-    setHomepageViews(0);
-    setCollectionViews(0);
-    setMovieViews(0);
-    setAnimeViews(0);
-    setSeriesViews(0);
-    setGameViews(0);
+    setMostViewedTitle('');
+    setMostViewedCollection('');
+    setLastVisitorTimestamp('');
     setPageViews({});
-    setContentViews({});
+    setTitleViews({});
+    setCollectionViews({});
   };
 
   useEffect(() => {
@@ -64,24 +46,13 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     if (stored) {
       try {
         const data = JSON.parse(stored);
-        
-        // Validate data - if invalid state, reset
-        if (data.totalVisits > 0 && data.uniqueVisitors === 0) {
-          console.warn('Invalid analytics state detected, resetting');
-          resetAnalytics();
-          return;
-        }
-        
-        setTotalVisits(data.totalVisits || 0);
         setUniqueVisitors(data.uniqueVisitors || 0);
-        setHomepageViews(data.homepageViews || 0);
-        setCollectionViews(data.collectionViews || 0);
-        setMovieViews(data.movieViews || 0);
-        setAnimeViews(data.animeViews || 0);
-        setSeriesViews(data.seriesViews || 0);
-        setGameViews(data.gameViews || 0);
+        setMostViewedTitle(data.mostViewedTitle || '');
+        setMostViewedCollection(data.mostViewedCollection || '');
+        setLastVisitorTimestamp(data.lastVisitorTimestamp || '');
         setPageViews(data.pageViews || {});
-        setContentViews(data.contentViews || {});
+        setTitleViews(data.titleViews || {});
+        setCollectionViews(data.collectionViews || {});
       } catch (e) {
         console.error('Failed to parse analytics data:', e);
         resetAnalytics();
@@ -101,92 +72,88 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('analytics', JSON.stringify(data));
     }
 
-    // Generate session ID
-    const sessionId = localStorage.getItem('sessionId');
-    if (!sessionId) {
-      const newSessionId = generateSessionId();
-      localStorage.setItem('sessionId', newSessionId);
-    }
+    // Update last visitor timestamp
+    const now = new Date().toISOString();
+    setLastVisitorTimestamp(now);
+    const currentData = localStorage.getItem('analytics');
+    const data = currentData ? JSON.parse(currentData) : {};
+    data.lastVisitorTimestamp = now;
+    localStorage.setItem('analytics', JSON.stringify(data));
 
     setIsInitialized(true);
   }, []);
 
-  const trackPageView = (page: string) => {
+  const trackPageView = (page: string, title?: string) => {
     if (!isInitialized) return;
 
-    setTotalVisits((prev) => {
-      const newTotal = prev + 1;
-      
-      setPageViews((prev) => ({
+    setPageViews((prev) => {
+      const newPageViews = {
         ...prev,
         [page]: (prev[page] || 0) + 1,
-      }));
+      };
 
-      // Update category-specific counts
-      if (page === '/') {
-        setHomepageViews((prev) => prev + 1);
-      } else if (page.startsWith('/collections')) {
-        setCollectionViews((prev) => prev + 1);
-      } else if (page.startsWith('/movies')) {
-        setMovieViews((prev) => prev + 1);
-      } else if (page.startsWith('/anime')) {
-        setAnimeViews((prev) => prev + 1);
-      } else if (page.startsWith('/series')) {
-        setSeriesViews((prev) => prev + 1);
-      } else if (page.startsWith('/games')) {
-        setGameViews((prev) => prev + 1);
+      // Track title views
+      if (title) {
+        setTitleViews((prev) => {
+          const newTitleViews = {
+            ...prev,
+            [title]: (prev[title] || 0) + 1,
+          };
+          
+          // Update most viewed title
+          const topTitle = Object.entries(newTitleViews)
+            .sort((a, b) => b[1] - a[1])[0];
+          if (topTitle) {
+            setMostViewedTitle(topTitle[0]);
+          }
+          
+          return newTitleViews;
+        });
+      }
+
+      // Track collection views
+      if (page.startsWith('/collections')) {
+        const collectionName = page.split('/').pop() || 'Collections';
+        setCollectionViews((prev) => {
+          const newCollectionViews = {
+            ...prev,
+            [collectionName]: (prev[collectionName] || 0) + 1,
+          };
+          
+          // Update most viewed collection
+          const topCollection = Object.entries(newCollectionViews)
+            .sort((a, b) => b[1] - a[1])[0];
+          if (topCollection) {
+            setMostViewedCollection(topCollection[0]);
+          }
+          
+          return newCollectionViews;
+        });
       }
 
       // Save to localStorage
       const stored = localStorage.getItem('analytics');
       const data = stored ? JSON.parse(stored) : {};
-      data.totalVisits = newTotal;
-      data.uniqueVisitors = uniqueVisitors;
-      data.homepageViews = page === '/' ? (data.homepageViews || 0) + 1 : (data.homepageViews || 0);
-      data.collectionViews = page.startsWith('/collections') ? (data.collectionViews || 0) + 1 : (data.collectionViews || 0);
-      data.movieViews = page.startsWith('/movies') ? (data.movieViews || 0) + 1 : (data.movieViews || 0);
-      data.animeViews = page.startsWith('/anime') ? (data.animeViews || 0) + 1 : (data.animeViews || 0);
-      data.seriesViews = page.startsWith('/series') ? (data.seriesViews || 0) + 1 : (data.seriesViews || 0);
-      data.gameViews = page.startsWith('/games') ? (data.gameViews || 0) + 1 : (data.gameViews || 0);
-      data.pageViews = {
-        ...(data.pageViews || {}),
-        [page]: ((data.pageViews || {})[page] || 0) + 1,
-      };
-      data.contentViews = data.contentViews || {};
+      data.pageViews = newPageViews;
+      data.titleViews = titleViews;
+      data.collectionViews = collectionViews;
+      data.mostViewedTitle = mostViewedTitle;
+      data.mostViewedCollection = mostViewedCollection;
+      data.lastVisitorTimestamp = lastVisitorTimestamp;
       localStorage.setItem('analytics', JSON.stringify(data));
 
-      return newTotal;
+      return newPageViews;
     });
-  };
-
-  const getTopPages = () => {
-    return Object.entries(pageViews)
-      .map(([page, views]) => ({ page, views }))
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 5);
-  };
-
-  const getTopContent = () => {
-    return Object.entries(contentViews)
-      .map(([title, views]) => ({ title, views }))
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 5);
   };
 
   return (
     <AnalyticsContext.Provider
       value={{
-        totalVisits,
         uniqueVisitors,
-        homepageViews,
-        collectionViews,
-        movieViews,
-        animeViews,
-        seriesViews,
-        gameViews,
+        mostViewedTitle,
+        mostViewedCollection,
+        lastVisitorTimestamp,
         trackPageView,
-        getTopPages,
-        getTopContent,
         resetAnalytics,
       }}
     >

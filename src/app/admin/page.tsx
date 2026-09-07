@@ -15,7 +15,7 @@ import AdminProtection from '@/components/admin/AdminProtection';
 
 function AdminPageContent() {
   const { addItem, collections, items } = useMediaStore();
-  const { totalVisits, uniqueVisitors, resetAnalytics } = useAnalytics();
+  const { uniqueVisitors, mostViewedTitle, mostViewedCollection, lastVisitorTimestamp, resetAnalytics } = useAnalytics();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
   const [formData, setFormData] = useState({
@@ -192,8 +192,11 @@ function AdminPageContent() {
               <h3 className="text-xl font-bold text-white">Reset Analytics</h3>
             </div>
             <p className="text-gray-400 text-sm">Clear all visitor data</p>
-            <div className="mt-4 pt-4 border-t border-white/10">
-              <p className="text-xs text-gray-500">Current: {totalVisits} visits, {uniqueVisitors} unique</p>
+            <div className="mt-4 pt-4 border-t border-white/10 space-y-1">
+              <p className="text-xs text-gray-500">Unique Visitors: {uniqueVisitors}</p>
+              {mostViewedTitle && <p className="text-xs text-gray-500">Most Viewed: {mostViewedTitle}</p>}
+              {mostViewedCollection && <p className="text-xs text-gray-500">Top Collection: {mostViewedCollection}</p>}
+              {lastVisitorTimestamp && <p className="text-xs text-gray-500">Last Visit: {new Date(lastVisitorTimestamp).toLocaleDateString()}</p>}
             </div>
           </motion.div>
         </div>
