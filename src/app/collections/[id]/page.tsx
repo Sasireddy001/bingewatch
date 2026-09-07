@@ -11,16 +11,10 @@ import MediaCard from '@/components/ui/MediaCard';
 export default function CollectionDetailPage() {
   const params = useParams();
   const { items, filterByCollection, collections } = useMediaStore();
-  const [isMounted, setIsMounted] = useState(false);
   const id = params.id as string;
 
-  // Ensure component is mounted before rendering to avoid hydration issues
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // Show loading state if not mounted or params is not ready
-  if (!isMounted || !id) {
+  // Show loading state if params is not ready
+  if (!id) {
     return (
       <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
         <div className="text-[#a3a3a3]">Loading collection...</div>

@@ -74,13 +74,13 @@ export default function SearchPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
-              className="w-full bg-[#171717] border-2 border-[#262626] rounded-2xl py-4 pl-12 pr-14 text-[#fafafa] placeholder-[#737373] focus:outline-none focus:border-[#a855f7] focus:ring-4 focus:ring-[#a855f7]/20 transition-all text-lg"
+              className="w-full bg-[#171717] border-2 border-[#262626] rounded-2xl py-4 pl-12 pr-16 text-[#fafafa] placeholder-[#737373] focus:outline-none focus:border-[#a855f7] focus:ring-4 focus:ring-[#a855f7]/20 transition-all text-lg"
               style={{ fontFamily: 'Inter, sans-serif' }}
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-10"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-10"
                 title="Clear search"
               >
                 <X className="w-5 h-5" />
