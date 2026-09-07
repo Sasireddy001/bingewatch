@@ -74,7 +74,7 @@ export default function FavoritesPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="grid grid-cols-5 sm:grid-cols-[repeat(auto-fill,minmax(80px,100px))] gap-1.5 sm:gap-2 justify-start"
+            className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start"
           >
             {favorites.map((item, index) => (
               <motion.div
