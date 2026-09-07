@@ -149,7 +149,7 @@ export default function SearchPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-4 sm:gap-6 justify-start">
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(135px,165px))] gap-2.5 sm:gap-3.5 justify-start">
             {filteredItems.map((item) => (
               <MediaCard
                 key={item.id}
