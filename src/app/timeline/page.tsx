@@ -20,7 +20,10 @@ export default function TimelinePage() {
   }, {} as Record<number, any[]>);
 
   const years = Object.keys(itemsByYear).sort((a, b) => parseInt(b) - parseInt(a));
-  const [selectedYear, setSelectedYear] = useState(years[0] || new Date().getFullYear().toString());
+  
+  // If no timeline data, create narrative from showcase content
+  const narrativeYears = years.length === 0 ? ['2026'] : years;
+  const [selectedYear, setSelectedYear] = useState(narrativeYears[0] || new Date().getFullYear().toString());
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -65,6 +68,13 @@ export default function TimelinePage() {
     };
   };
 
+  const getNarrativeDescription = (year: string) => {
+    if (year === '2026') {
+      return 'The year it all began. My journey through entertainment started with these defining stories.';
+    }
+    return '';
+  };
+
   return (
     <div className="min-h-screen bg-gradient-hero pt-32 pb-12 px-4">
       <div className="max-w-7xl mx-auto">
@@ -87,7 +97,7 @@ export default function TimelinePage() {
           </p>
         </motion.div>
 
-        {years.length === 0 ? (
+        {narrativeYears.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -116,7 +126,7 @@ export default function TimelinePage() {
               transition={{ delay: 0.2 }}
               className="flex flex-wrap justify-center gap-3 mb-12"
             >
-              {years.map((year) => (
+              {narrativeYears.map((year) => (
                 <button
                   key={year}
                   onClick={() => setSelectedYear(year)}
@@ -143,6 +153,9 @@ export default function TimelinePage() {
                   <div>
                     <h2 className="text-4xl font-bold text-white mb-2">{selectedYear}</h2>
                     <p className="text-xl text-purple-400">{getYearPhase(selectedYear)}</p>
+                    {getNarrativeDescription(selectedYear) && (
+                      <p className="text-gray-400 mt-2">{getNarrativeDescription(selectedYear)}</p>
+                    )}
                   </div>
                   <Calendar className="w-12 h-12 text-purple-400" />
                 </div>
@@ -173,7 +186,7 @@ export default function TimelinePage() {
               {/* Timeline Line */}
               <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-purple-500 to-pink-500 hidden md:block" />
 
-              {years.map((year, yearIndex) => (
+              {narrativeYears.map((year, yearIndex) => (
                 <motion.div
                   key={year}
                   initial={{ opacity: 0, y: 30 }}
@@ -206,7 +219,7 @@ export default function TimelinePage() {
                         viewport={{ once: true }}
                         className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
                       >
-                        {itemsByYear[year].map((item: any) => (
+                        {(itemsByYear[year] || items.slice(0, 4)).map((item: any) => (
                           <motion.div
                             key={item.id}
                             variants={itemVariants}

@@ -22,6 +22,14 @@ export default function HomePage() {
   const addictive = items.filter((item) => item.type === 'game' && item.personalRating && item.personalRating >= 8).slice(0, 6);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const featuredItems = items.slice(0, 4);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % featuredItems.length);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [featuredItems.length]);
 
   const statCards = [
     { label: 'Movies', value: stats.totalMovies, icon: Film, color: 'from-blue-500 to-cyan-500', bg: 'bg-blue-500/20' },
@@ -95,81 +103,145 @@ export default function HomePage() {
         />
       </div>
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 pt-20">
-        <div className="max-w-6xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="inline-block mb-6"
-            >
-              <Sparkles className="w-12 h-12 text-purple-400" />
-            </motion.div>
-          </motion.div>
+      {/* Hero Section - Rotating Cinematic Hero */}
+      <section className="relative min-h-screen flex items-center justify-center px-4 pt-20 overflow-hidden">
+        <AnimatePresence mode="wait">
+          {featuredItems.map((item, index) => (
+            activeIndex === index && (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1 }}
+                className="absolute inset-0"
+              >
+                {/* Backdrop with Ken Burns Effect */}
+                {item.banner ? (
+                  <motion.img
+                    src={item.banner}
+                    alt={item.title}
+                    initial={{ scale: 1 }}
+                    animate={{ scale: 1.1 }}
+                    transition={{ duration: 8, ease: "linear" }}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-purple-900/50 to-pink-900/50" />
+                )}
+                
+                {/* Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+                
+                {/* Content */}
+                <div className="relative z-10 max-w-6xl mx-auto text-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className="mb-8"
+                  >
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                      className="inline-block mb-6"
+                    >
+                      <Sparkles className="w-12 h-12 text-purple-400" />
+                    </motion.div>
+                  </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight"
-          >
-            <span className="text-white">15+ years of</span>
-            <br />
-            <span className="text-gradient animate-gradient">stories, worlds and experiences.</span>
-          </motion.h1>
+                  <motion.h1
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="text-5xl md:text-7xl lg:text-8xl font-bold mb-4 leading-tight"
+                  >
+                    <span className="text-white">{item.title}</span>
+                  </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed"
-          >
-            Every movie, anime, series, and game that shaped my journey through different worlds, emotions, and perspectives.
-          </motion.p>
+                  {item.personalRating && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 }}
+                      className="flex items-center justify-center gap-2 mb-4"
+                    >
+                      <Star className="w-6 h-6 text-yellow-400 fill-current" />
+                      <span className="text-4xl font-bold text-white">{item.personalRating}/10</span>
+                    </motion.div>
+                  )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <Link
-              href="/masterpiece-vault"
-              className="btn-primary rounded-full px-8 py-4 text-lg"
-            >
-              <Award className="w-5 h-5 mr-2" />
-              Masterpiece Vault
-            </Link>
-            <Link
-              href="/timeline"
-              className="btn-secondary rounded-full px-8 py-4 text-lg"
-            >
-              <Clock className="w-5 h-5 mr-2" />
-              My Journey
-            </Link>
-          </motion.div>
-        </div>
+                  {item.whyItMattered && (
+                    <motion.p
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.5 }}
+                      className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-6 italic"
+                    >
+                      "{item.whyItMattered}"
+                    </motion.p>
+                  )}
 
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="text-gray-500"
-          >
-            <ChevronRight className="w-6 h-6 rotate-90" />
-          </motion.div>
-        </motion.div>
+                  {item.collections && item.collections.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.6 }}
+                      className="flex flex-wrap justify-center gap-2 mb-8"
+                    >
+                      {item.collections.map((collection) => (
+                        <span
+                          key={collection}
+                          className="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-sm font-medium"
+                        >
+                          {collection}
+                        </span>
+                      ))}
+                    </motion.div>
+                  )}
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.7 }}
+                    className="flex flex-col sm:flex-row gap-4 justify-center"
+                  >
+                    <Link
+                      href={`/${item.type}s/${item.id}`}
+                      className="btn-primary rounded-full px-8 py-4 text-lg"
+                    >
+                      <Play className="w-5 h-5 mr-2" />
+                      View Details
+                    </Link>
+                    <Link
+                      href="/masterpiece-vault"
+                      className="btn-secondary rounded-full px-8 py-4 text-lg"
+                    >
+                      <Award className="w-5 h-5 mr-2" />
+                      Masterpiece Vault
+                    </Link>
+                  </motion.div>
+                </div>
+
+                {/* Scroll Indicator */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1.5 }}
+                  className="absolute bottom-8 left-1/2 -translate-x-1/2"
+                >
+                  <motion.div
+                    animate={{ y: [0, 10, 0] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="text-gray-500"
+                  >
+                    <ChevronRight className="w-6 h-6 rotate-90" />
+                  </motion.div>
+                </motion.div>
+              </motion.div>
+            )
+          ))}
+        </AnimatePresence>
       </section>
 
       {/* Featured Universe */}
@@ -300,6 +372,49 @@ export default function HomePage() {
               <p className="text-4xl font-bold text-white mb-2">{animeViews}</p>
               <p className="text-gray-400 text-sm">Anime Views</p>
             </div>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* My DNA Section */}
+      <motion.section
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.9 }}
+        className="relative py-20 px-4"
+      >
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">The Stories That Shaped Me</h2>
+            <p className="text-gray-400 text-lg">My DNA through entertainment</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {statCards.map((card, index) => (
+              <motion.div
+                key={card.label}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1 + index * 0.1 }}
+                className="group"
+              >
+                <div className="relative h-80 rounded-3xl overflow-hidden glass-card cursor-pointer">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${card.color} opacity-20 group-hover:opacity-30 transition-opacity`} />
+                  
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6">
+                    <div className={`w-20 h-20 ${card.bg} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                      <card.icon className="w-10 h-10 text-white" />
+                    </div>
+                    <p className="text-5xl font-bold text-white mb-2">{card.value}</p>
+                    <p className="text-gray-300 text-lg">{card.label}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </motion.section>

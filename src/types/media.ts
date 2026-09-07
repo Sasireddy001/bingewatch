@@ -17,6 +17,7 @@ export interface MediaItem {
   status: MediaStatus;
   personalRating?: number;
   personalReview?: string;
+  whyItMattered?: string;
   isFavorite: boolean;
   recommendation?: RecommendationType;
   runtime?: number;
