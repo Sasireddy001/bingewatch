@@ -18,6 +18,11 @@ interface AnalyticsContextType {
 
 const AnalyticsContext = createContext<AnalyticsContextType | undefined>(undefined);
 
+// Generate a unique visitor ID
+function generateVisitorId(): string {
+  return `visitor_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+}
+
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const [totalVisits, setTotalVisits] = useState(0);
   const [uniqueVisitors, setUniqueVisitors] = useState(0);
@@ -29,6 +34,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const [gameViews, setGameViews] = useState(0);
   const [pageViews, setPageViews] = useState<Record<string, number>>({});
   const [contentViews, setContentViews] = useState<Record<string, number>>({});
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     // Load analytics from localStorage
@@ -50,13 +56,17 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     // Check if this is a unique visitor
     const visitorId = localStorage.getItem('visitorId');
     if (!visitorId) {
-      const newId = Date.now().toString();
+      const newId = generateVisitorId();
       localStorage.setItem('visitorId', newId);
       setUniqueVisitors((prev) => prev + 1);
     }
+
+    setIsInitialized(true);
   }, []);
 
   const trackPageView = (page: string) => {
+    if (!isInitialized) return;
+
     setTotalVisits((prev) => prev + 1);
     setPageViews((prev) => ({
       ...prev,

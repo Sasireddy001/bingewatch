@@ -248,7 +248,7 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
-        className="relative py-12"
+        className="relative py-16"
       >
         <div className="container">
           <motion.div
@@ -343,7 +343,7 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8 }}
-        className="relative py-12"
+        className="relative py-16"
       >
         <div className="container">
           <div className="flex items-center gap-3 mb-8">
@@ -380,7 +380,7 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9 }}
-        className="relative py-12"
+        className="relative py-16"
       >
         <div className="container">
           <motion.div
@@ -419,7 +419,7 @@ export default function HomePage() {
       </motion.section>
 
       {/* Living Collections */}
-      <section className="relative py-12">
+      <section className="relative py-16">
         <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -456,7 +456,7 @@ export default function HomePage() {
 
       {/* My Masterpieces */}
       {masterpieces.length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -486,7 +486,7 @@ export default function HomePage() {
 
       {/* Movies That Changed My Life */}
       {lifeChanging.length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -511,7 +511,7 @@ export default function HomePage() {
 
       {/* Anime I Recommend To Everyone */}
       {masterpieces.filter((i) => i.type === 'anime').length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -536,7 +536,7 @@ export default function HomePage() {
 
       {/* Series With Perfect Endings */}
       {perfectEndings.length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -561,7 +561,7 @@ export default function HomePage() {
 
       {/* Games I Couldn't Stop Playing */}
       {addictive.length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -586,7 +586,7 @@ export default function HomePage() {
 
       {/* Currently Watching */}
       {(currentlyWatching.length > 0 || currentlyPlaying.length > 0) && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -616,7 +616,7 @@ export default function HomePage() {
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -641,7 +641,7 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -671,7 +671,7 @@ export default function HomePage() {
 
       {/* Empty State */}
       {items.length === 0 && (
-        <section className="relative py-12">
+        <section className="relative py-16">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}

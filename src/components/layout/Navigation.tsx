@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
@@ -33,17 +33,35 @@ const navItems = [
 
 export default function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close drawer on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   return (
     <>
-      {/* Desktop Navigation */}
-      <nav className="hidden md:flex items-center justify-between px-6 py-4 bg-black/50 backdrop-blur-xl border-b border-white/10 fixed top-0 left-0 right-0 z-[1030]">
+      {/* Desktop Navigation - Sticky Glass Navbar */}
+      <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
+        isScrolled 
+          ? 'bg-black/80 backdrop-blur-xl border-b border-white/10' 
+          : 'bg-transparent'
+      }`}>
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-            <Award className="w-6 h-6 text-white" />
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+            <Award className="w-5 h-5 text-white" />
           </div>
-          <span className="text-lg font-semibold text-white">The Archive</span>
+          <span className="text-base font-semibold text-white tracking-tight">The Archive</span>
         </Link>
 
         <div className="flex items-center gap-1">
@@ -57,8 +75,8 @@ export default function Navigation() {
                 href={item.href}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-white/10 text-white'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    ? 'text-white'
+                    : 'text-gray-400 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -69,15 +87,19 @@ export default function Navigation() {
         </div>
       </nav>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Navigation - Full-Screen Drawer */}
       <div className="md:hidden">
         {/* Mobile Header */}
-        <div className="flex items-center justify-between px-4 py-4 bg-black/50 backdrop-blur-xl border-b border-white/10 fixed top-0 left-0 right-0 z-[1030]">
+        <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
+          isScrolled 
+            ? 'bg-black/80 backdrop-blur-xl border-b border-white/10' 
+            : 'bg-transparent'
+        }`}>
           <Link href="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <Award className="w-6 h-6 text-white" />
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+              <Award className="w-5 h-5 text-white" />
             </div>
-            <span className="text-lg font-semibold text-white">The Archive</span>
+            <span className="text-base font-semibold text-white tracking-tight">The Archive</span>
           </Link>
 
           <button
@@ -88,19 +110,19 @@ export default function Navigation() {
           </button>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Full-Screen Drawer */}
         {isMobileMenuOpen && (
           <>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[1040]"
+              className="fixed inset-0 bg-black/90 backdrop-blur-md z-[1040]"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
-            {/* Drawer */}
-            <div className="fixed inset-y-0 left-0 w-80 bg-black border-r border-white/10 z-[1050] overflow-y-auto">
-              <div className="flex items-center justify-between p-4 border-b border-white/10">
-                <span className="text-lg font-semibold text-white">Menu</span>
+            {/* Full-Screen Drawer */}
+            <div className="fixed inset-0 bg-black z-[1050] overflow-y-auto">
+              <div className="flex items-center justify-between p-6 border-b border-white/10">
+                <span className="text-xl font-semibold text-white">Menu</span>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="p-2 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors"
@@ -109,7 +131,7 @@ export default function Navigation() {
                 </button>
               </div>
 
-              <div className="p-4 space-y-1">
+              <div className="p-6 space-y-2">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
@@ -118,14 +140,13 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                      className={`flex items-center gap-4 px-6 py-4 rounded-xl text-lg font-medium transition-all ${
                         isActive
                           ? 'bg-white/10 text-white'
                           : 'text-gray-400 hover:text-white hover:bg-white/5'
                       }`}
                     >
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-6 h-6" />
                       <span>{item.label}</span>
                     </Link>
                   );
