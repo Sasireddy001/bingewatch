@@ -1,9 +1,10 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Film, Tv, Gamepad2, Star, TrendingUp, Clock } from 'lucide-react';
+import { Film, Tv, Gamepad2, Star, TrendingUp, Clock, Sparkles, Play, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
 
 export default function HomePage() {
   const { items, getStatistics, filterByStatus, filterByType } = useMediaStore();
@@ -13,125 +14,321 @@ export default function HomePage() {
   const currentlyWatching = filterByStatus('watching').slice(0, 6);
   const currentlyPlaying = filterByStatus('playing').slice(0, 6);
   const favorites = items.filter((item) => item.isFavorite).slice(0, 6);
+  const masterpieces = items.filter((item) => item.personalRating && item.personalRating >= 9).slice(0, 6);
+
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const statCards = [
-    { label: 'Movies', value: stats.totalMovies, icon: Film, color: 'from-blue-500 to-cyan-500' },
-    { label: 'Anime', value: stats.totalAnime, icon: Tv, color: 'from-purple-500 to-pink-500' },
-    { label: 'Series', value: stats.totalSeries, icon: Tv, color: 'from-green-500 to-emerald-500' },
-    { label: 'Games', value: stats.totalGames, icon: Gamepad2, color: 'from-orange-500 to-red-500' },
+    { label: 'Movies', value: stats.totalMovies, icon: Film, color: 'from-blue-500 to-cyan-500', bg: 'bg-blue-500/20' },
+    { label: 'Anime', value: stats.totalAnime, icon: Tv, color: 'from-purple-500 to-pink-500', bg: 'bg-purple-500/20' },
+    { label: 'Series', value: stats.totalSeries, icon: Tv, color: 'from-green-500 to-emerald-500', bg: 'bg-green-500/20' },
+    { label: 'Games', value: stats.totalGames, icon: Gamepad2, color: 'from-orange-500 to-red-500', bg: 'bg-orange-500/20' },
   ];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.5,
+      },
+    },
+  };
+
   return (
-    <div className="container mx-auto px-4">
-      {/* Hero Section */}
-      <section className="text-center py-16">
+    <div className="min-h-screen bg-gradient-hero">
+      {/* Animated Background Orbs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-4">
-            The Archive of <span className="text-gradient">Sasidhar</span>
-          </h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.3, 1],
+            opacity: [0.2, 0.4, 0.2],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2,
+          }}
+          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-pink-500/30 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.2, 0.3, 0.2],
+          }}
+          transition={{
+            duration: 12,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 4,
+          }}
+          className="absolute top-1/2 left-1/2 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl"
+        />
+      </div>
+
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center px-4">
+        <div className="max-w-6xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="mb-8"
+          >
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              className="inline-block mb-6"
+            >
+              <Sparkles className="w-12 h-12 text-purple-400" />
+            </motion.div>
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="text-6xl md:text-8xl lg:text-9xl font-bold mb-6"
+          >
+            <span className="text-white">The Archive of</span>
+            <br />
+            <span className="text-gradient animate-gradient">Sasidhar</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-12"
+          >
             Every movie, anime, series, and game I've explored, organized in one place.
-          </p>
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="flex flex-col sm:flex-row gap-4 justify-center"
+          >
+            <Link
+              href="/admin"
+              className="btn-primary rounded-full px-8 py-4 text-lg"
+            >
+              <Play className="w-5 h-5 mr-2" />
+              Start Adding
+            </Link>
+            <Link
+              href="/collections"
+              className="btn-secondary rounded-full px-8 py-4 text-lg"
+            >
+              Explore Collections
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* Scroll Indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        >
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="text-gray-500"
+          >
+            <ChevronRight className="w-6 h-6 rotate-90" />
+          </motion.div>
         </motion.div>
       </section>
 
-      {/* Statistics */}
-      <section className="mb-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {statCards.map((card, index) => (
-            <motion.div
-              key={card.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="glass-card rounded-2xl p-6 text-center"
-            >
-              <div className={`w-12 h-12 bg-gradient-to-br ${card.color} rounded-xl flex items-center justify-center mx-auto mb-4`}>
-                <card.icon className="w-6 h-6 text-white" />
-              </div>
-              <p className="text-3xl font-bold text-white mb-1">{card.value}</p>
-              <p className="text-gray-400 text-sm">{card.label}</p>
-            </motion.div>
-          ))}
+      {/* Statistics Section */}
+      <section className="relative py-20 px-4">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            {statCards.map((card, index) => (
+              <motion.div
+                key={card.label}
+                variants={itemVariants}
+                className="stat-card glass-card"
+              >
+                <div className={`w-16 h-16 ${card.bg} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                  <card.icon className="w-8 h-8 text-white" />
+                </div>
+                <p className="text-4xl md:text-5xl font-bold text-white mb-2">{card.value}</p>
+                <p className="text-gray-400 text-lg">{card.label}</p>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
+      {/* Masterpieces Carousel */}
+      {masterpieces.length > 0 && (
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center justify-between mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
+                <Star className="w-8 h-8 text-yellow-400 fill-current" />
+                Masterpieces
+              </h2>
+              <Link href="/favorites" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
+                View All <ChevronRight className="w-5 h-5" />
+              </Link>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {masterpieces.map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Currently Watching */}
       {(currentlyWatching.length > 0 || currentlyPlaying.length > 0) && (
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Clock className="w-6 h-6 text-purple-400" />
-              Currently Watching / Playing
-            </h2>
-            <Link href="/watching" className="text-purple-400 hover:text-purple-300 transition-colors">
-              View All →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {[...currentlyWatching, ...currentlyPlaying].slice(0, 6).map((item) => (
-              <MediaCard key={item.id} item={item} />
-            ))}
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center justify-between mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
+                <Clock className="w-8 h-8 text-purple-400" />
+                Currently Watching / Playing
+              </h2>
+              <Link href="/watching" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
+                View All <ChevronRight className="w-5 h-5" />
+              </Link>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {[...currentlyWatching, ...currentlyPlaying].slice(0, 6).map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-6 h-6 text-purple-400" />
-              Recently Added
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {recentlyAdded.map((item) => (
-              <MediaCard key={item.id} item={item} />
-            ))}
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center justify-between mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
+                <TrendingUp className="w-8 h-8 text-green-400" />
+                Recently Added
+              </h2>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {recentlyAdded.map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Star className="w-6 h-6 text-yellow-400" />
-              Favorites
-            </h2>
-            <Link href="/favorites" className="text-purple-400 hover:text-purple-300 transition-colors">
-              View All →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {favorites.map((item) => (
-              <MediaCard key={item.id} item={item} />
-            ))}
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center justify-between mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
+                <Star className="w-8 h-8 text-red-400 fill-current" />
+                Favorites
+              </h2>
+              <Link href="/favorites" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
+                View All <ChevronRight className="w-5 h-5" />
+              </Link>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {favorites.map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Empty State */}
       {items.length === 0 && (
-        <section className="text-center py-20">
-          <div className="glass-card rounded-2xl p-12 max-w-2xl mx-auto">
-            <Film className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">Your archive is empty</h2>
-            <p className="text-gray-400 mb-6">
-              Start adding your favorite movies, anime, series, and games to build your personal archive.
-            </p>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full font-medium hover:opacity-90 transition-opacity"
+        <section className="relative py-20 px-4">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="glass-card rounded-3xl p-16 text-center"
             >
-              Add Your First Item
-            </Link>
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                className="inline-block mb-8"
+              >
+                <Film className="w-24 h-24 text-gray-600" />
+              </motion.div>
+              <h2 className="text-4xl font-bold text-white mb-4">Your archive is empty</h2>
+              <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
+                Start building your personal entertainment archive by adding your favorite movies, anime, series, and games.
+              </p>
+              <Link
+                href="/admin"
+                className="btn-primary rounded-full px-10 py-5 text-xl inline-flex items-center gap-3"
+              >
+                <Play className="w-6 h-6" />
+                Add Your First Item
+              </Link>
+            </motion.div>
           </div>
         </section>
       )}
@@ -139,45 +336,43 @@ export default function HomePage() {
   );
 }
 
-function MediaCard({ item }: { item: any }) {
+function PremiumPosterCard({ item }: { item: any }) {
   return (
     <Link href={`/${item.type}s/${item.id}`}>
-      <motion.div
-        whileHover={{ scale: 1.05, y: -8 }}
-        className="relative group cursor-pointer"
-      >
-        <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-gradient-to-br from-gray-800 to-gray-900 glass-card">
+      <div className="poster-card group">
+        <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-gradient-to-br from-gray-800 to-gray-900 glass-card">
           {item.poster ? (
             <img
               src={item.poster}
               alt={item.title}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <Film className="w-12 h-12 text-gray-600" />
+              <Film className="w-16 h-16 text-gray-600" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          
+          <div className="poster-overlay" />
           
           {item.personalRating && (
-            <div className="absolute top-2 right-2 bg-yellow-500/90 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-bold text-black">
+            <div className="rating-badge bg-yellow-500/90 text-black">
               ⭐ {item.personalRating}
             </div>
           )}
           
           {item.isFavorite && (
-            <div className="absolute top-2 left-2 bg-red-500/90 backdrop-blur-sm p-1.5 rounded-full">
-              <Star className="w-3 h-3 text-white fill-current" />
+            <div className="absolute top-3 left-3 bg-red-500/90 backdrop-blur-md p-2 rounded-full">
+              <Star className="w-4 h-4 text-white fill-current" />
             </div>
           )}
           
-          <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform">
-            <h3 className="text-white text-sm font-medium line-clamp-2">{item.title}</h3>
-            <p className="text-gray-400 text-xs mt-1 capitalize">{item.type}</p>
+          <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+            <h3 className="text-white font-semibold text-lg line-clamp-2 mb-1">{item.title}</h3>
+            <p className="text-gray-400 text-sm capitalize">{item.type}</p>
           </div>
         </div>
-      </motion.div>
+      </div>
     </Link>
   );
 }

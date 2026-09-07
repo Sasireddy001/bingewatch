@@ -1,23 +1,40 @@
 'use client';
 
-import { Film } from 'lucide-react';
+import Link from 'next/link';
+import { Heart, Code, Globe } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="glass border-t border-white/10 mt-auto">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <Film className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-sm text-gray-400">
-              The Archive of Sasidhar
-            </span>
+    <footer className="relative py-12 px-4 border-t border-white/10">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="text-center md:text-left">
+            <p className="text-gradient font-bold text-2xl mb-2">The Archive of Sasidhar</p>
+            <p className="text-gray-500 text-sm">Personal entertainment archive</p>
           </div>
-          <p className="text-sm text-gray-500">
-            Every movie, anime, series, and game I've explored, organized in one place.
-          </p>
+
+          <div className="flex items-center gap-6">
+            <a
+              href="https://github.com/Sasireddy001/bingewatch"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gray-500 hover:text-white transition-colors"
+            >
+              <Code className="w-5 h-5" />
+            </a>
+            <a
+              href="https://bingewatch-seven.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gray-500 hover:text-white transition-colors"
+            >
+              <Globe className="w-5 h-5" />
+            </a>
+          </div>
+
+          <div className="flex items-center gap-2 text-gray-500 text-sm">
+            Made with <Heart className="w-4 h-4 text-red-500 fill-current" /> by Sasidhar
+          </div>
         </div>
       </div>
     </footer>
