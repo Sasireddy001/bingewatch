@@ -7,6 +7,8 @@ import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections, ensureCollectionsExist } from '@/lib/collectionEngine';
 import { detectMasterpiece, shouldAddToMasterpieces } from '@/lib/masterpieceDetector';
 
+// Trigger Vercel redeploy - v2
+
 interface MediaStore {
   items: MediaItem[];
   collections: Collection[];
