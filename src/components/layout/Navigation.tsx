@@ -72,7 +72,7 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-decoration-none ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all no-underline hover:no-underline ${
                   isActive
                     ? 'text-white bg-white/10 shadow-md'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -139,7 +139,7 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all text-decoration-none ${
+                      className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all no-underline hover:no-underline ${
                         isActive
                           ? 'bg-white/10 text-white border border-white/10'
                           : 'text-gray-400 hover:text-white hover:bg-white/5'
