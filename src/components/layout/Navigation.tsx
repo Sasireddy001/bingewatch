@@ -50,7 +50,7 @@ export default function Navigation() {
 
   return (
     <>
-      {/* Desktop Navigation - Netflix/Linear/Apple TV Style */}
+      {/* Desktop Navigation */}
       <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
         isScrolled 
           ? 'bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl' 
@@ -72,7 +72,7 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all no-underline ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-decoration-none ${
                   isActive
                     ? 'text-white bg-white/10 shadow-md'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -139,7 +139,7 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all no-underline ${
+                      className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all text-decoration-none ${
                         isActive
                           ? 'bg-white/10 text-white border border-white/10'
                           : 'text-gray-400 hover:text-white hover:bg-white/5'
