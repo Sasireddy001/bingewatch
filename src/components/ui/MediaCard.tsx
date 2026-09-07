@@ -27,8 +27,19 @@ export default function MediaCard({
   whyItMattered,
   collections,
 }: MediaCardProps) {
+  // Convert type to plural for routing
+  const getTypePath = (type: string) => {
+    const typeMap: Record<string, string> = {
+      'movie': 'movies',
+      'anime': 'anime',
+      'series': 'series',
+      'game': 'games',
+    };
+    return typeMap[type] || type;
+  };
+
   return (
-    <Link href={`/${type}/${id}`}>
+    <Link href={`/${getTypePath(type)}/${id}`}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

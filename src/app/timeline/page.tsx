@@ -12,7 +12,7 @@ export default function TimelinePage() {
   const sortedItems = [...items].sort((a, b) => {
     const yearA = a.releaseYear || new Date(a.createdAt).getFullYear();
     const yearB = b.releaseYear || new Date(b.createdAt).getFullYear();
-    return yearB - yearB;
+    return yearB - yearA;
   });
 
   // Group items by year
