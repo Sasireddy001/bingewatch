@@ -10,8 +10,8 @@ export default function FavoritesPage() {
   const favorites = items.filter((item) => item.isFavorite);
 
   return (
-    <div className="min-h-screen bg-black pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
+      <div className="max-w-[var(--container-xl)] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -19,15 +19,26 @@ export default function FavoritesPage() {
           className="mb-12"
         >
           <div className="flex items-center gap-3 mb-4">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            <Heart className="w-6 h-6 text-[var(--color-accent-500)] fill-current" />
+            <h1 
+              className="font-bold text-[var(--text-primary)]"
+              style={{ 
+                fontSize: 'var(--font-size-heading-xl)',
+                fontFamily: 'var(--font-heading)'
+              }}
             >
-              <Heart className="w-8 h-8 text-red-500 fill-current" />
-            </motion.div>
-            <h1 className="text-4xl font-bold text-white">Favorites</h1>
+              Favorites
+            </h1>
           </div>
-          <p className="text-gray-400 text-lg">Your personal favorites</p>
+          <p 
+            className="text-[var(--text-secondary)]"
+            style={{ 
+              fontSize: 'var(--font-size-body-md)',
+              fontFamily: 'var(--font-body)'
+            }}
+          >
+            Your personal favorites ({favorites.length} items)
+          </p>
         </motion.div>
       
         {favorites.length === 0 ? (
@@ -36,10 +47,24 @@ export default function FavoritesPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="bg-white/5 border border-white/10 rounded-3xl p-16 max-w-2xl mx-auto backdrop-blur-sm">
-              <Heart className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-2xl font-bold text-white mb-4">No favorites yet</h2>
-              <p className="text-gray-400 mb-8">
+            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
+              <Heart className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+              <h2 
+                className="font-bold text-[var(--text-primary)] mb-4"
+                style={{ 
+                  fontSize: 'var(--font-size-heading-lg)',
+                  fontFamily: 'var(--font-heading)'
+                }}
+              >
+                No favorites yet
+              </h2>
+              <p 
+                className="text-[var(--text-secondary)]"
+                style={{ 
+                  fontSize: 'var(--font-size-body-md)',
+                  fontFamily: 'var(--font-body)'
+                }}
+              >
                 Mark items as favorites to see them here.
               </p>
             </div>
@@ -56,7 +81,7 @@ export default function FavoritesPage() {
                 key={item.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 * index }}
+                transition={{ delay: 0.05 * index }}
               >
                 <MediaCard
                   id={item.id}

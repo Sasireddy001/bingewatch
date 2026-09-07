@@ -12,7 +12,7 @@ export default function TimelinePage() {
   const sortedItems = [...items].sort((a, b) => {
     const yearA = a.releaseYear || new Date(a.createdAt).getFullYear();
     const yearB = b.releaseYear || new Date(b.createdAt).getFullYear();
-    return yearB - yearA;
+    return yearB - yearB;
   });
 
   // Group items by year
@@ -28,37 +28,61 @@ export default function TimelinePage() {
   const years = Object.keys(itemsByYear).sort((a, b) => parseInt(b) - parseInt(a));
 
   return (
-    <div className="min-h-screen bg-black pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
+      <div className="max-w-[var(--container-xl)] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-16 text-center"
+          className="mb-12"
         >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-            className="inline-block mb-6"
+          <div className="flex items-center gap-3 mb-4">
+            <Clock className="w-6 h-6 text-[var(--color-primary-500)]" />
+            <h1 
+              className="font-bold text-[var(--text-primary)]"
+              style={{ 
+                fontSize: 'var(--font-size-heading-xl)',
+                fontFamily: 'var(--font-heading)'
+              }}
+            >
+              My Entertainment Journey
+            </h1>
+          </div>
+          <p 
+            className="text-[var(--text-secondary)]"
+            style={{ 
+              fontSize: 'var(--font-size-body-md)',
+              fontFamily: 'var(--font-body)'
+            }}
           >
-            <Clock className="w-16 h-16 text-purple-500" />
-          </motion.div>
-          <h1 className="text-5xl font-bold text-white mb-4">My Entertainment Journey</h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
             A timeline of my exploration through stories, worlds, and experiences.
           </p>
         </motion.div>
 
         {items.length === 0 ? (
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="bg-white/5 border border-white/10 rounded-3xl p-16 max-w-2xl mx-auto backdrop-blur-sm">
-              <Clock className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-2xl font-bold text-white mb-4">Your story starts today.</h2>
-              <p className="text-gray-400 mb-8">
+            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
+              <Clock className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+              <h2 
+                className="font-bold text-[var(--text-primary)] mb-4"
+                style={{ 
+                  fontSize: 'var(--font-size-heading-lg)',
+                  fontFamily: 'var(--font-heading)'
+                }}
+              >
+                Your story starts today.
+              </h2>
+              <p 
+                className="text-[var(--text-secondary)]"
+                style={{ 
+                  fontSize: 'var(--font-size-body-md)',
+                  fontFamily: 'var(--font-body)'
+                }}
+              >
                 Every great archive begins with a single story.
               </p>
             </div>
@@ -66,12 +90,12 @@ export default function TimelinePage() {
         ) : (
           <div className="relative">
             {/* Timeline Line */}
-            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-purple-500 to-pink-500 hidden md:block" />
+            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-[var(--color-primary-500)] to-[var(--color-accent-500)] hidden md:block" />
 
             {years.map((year, yearIndex) => (
               <motion.div
                 key={year}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: yearIndex * 0.1 }}
                 className="mb-16"
@@ -79,10 +103,13 @@ export default function TimelinePage() {
                 <div className="flex items-start gap-8">
                   {/* Year Marker */}
                   <div className="hidden md:flex flex-col items-center gap-2">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                      <span className="text-white font-bold">{year}</span>
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-accent-500)] flex items-center justify-center shadow-lg">
+                      <span className="text-[var(--text-primary)] font-bold">{year}</span>
                     </div>
-                    <div className="text-sm text-gray-400 text-center">
+                    <div 
+                      className="text-sm text-[var(--text-tertiary)] text-center"
+                      style={{ fontFamily: 'var(--font-body)' }}
+                    >
                       {itemsByYear[year].length} items
                     </div>
                   </div>
@@ -90,8 +117,21 @@ export default function TimelinePage() {
                   {/* Year Content */}
                   <div className="flex-1">
                     <div className="md:hidden mb-4">
-                      <h3 className="text-3xl font-bold text-white mb-1">{year}</h3>
-                      <p className="text-purple-500">{itemsByYear[year].length} items</p>
+                      <h3 
+                        className="font-bold text-[var(--text-primary)] mb-1"
+                        style={{ 
+                          fontSize: 'var(--font-size-heading-lg)',
+                          fontFamily: 'var(--font-heading)'
+                        }}
+                      >
+                        {year}
+                      </h3>
+                      <p 
+                        className="text-[var(--color-primary-500)]"
+                        style={{ fontFamily: 'var(--font-body)' }}
+                      >
+                        {itemsByYear[year].length} items
+                      </p>
                     </div>
 
                     <motion.div

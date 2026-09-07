@@ -13,6 +13,7 @@ const navItems = [
   { href: '/series', label: 'Series' },
   { href: '/games', label: 'Games' },
   { href: '/collections', label: 'Collections' },
+  { href: '/timeline', label: 'Journey' },
   { href: '/favorites', label: 'Favorites' },
 ];
 
