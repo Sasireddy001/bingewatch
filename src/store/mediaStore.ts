@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { validateMediaArtwork } from '@/lib/artworkValidation';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
 import { generateAutoTags } from '@/lib/tagGenerator';
@@ -668,6 +668,13 @@ export const useMediaStore = create<MediaStore>()(
 }),
 {
   name: 'media-storage',
+  skipHydration: true,
+  storage: createJSONStorage(() => localStorage),
+  version: 1,
+  migrate: (persistedState: any, version: number) => {
+    // Force reset to showcase items on version upgrade
+    return { items: showcaseItems, collections: [] };
+  },
 }
 ));
 

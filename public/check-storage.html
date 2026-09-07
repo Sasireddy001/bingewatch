@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalStorage Checker</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        pre {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .error {
+            color: #ff6b6b;
+        }
+        .success {
+            color: #51cf66;
+        }
+        .warning {
+            color: #ffd93d;
+        }
+    </style>
+</head>
+<body>
+    <h1>LocalStorage Checker</h1>
+    <p>Checking localStorage for media-storage...</p>
+    <pre id="output"></pre>
+
+    <script>
+        const output = document.getElementById('output');
+        
+        try {
+            const mediaStorage = localStorage.getItem('media-storage');
+            
+            if (!mediaStorage) {
+                output.innerHTML = '<span class="error">No media-storage found in localStorage</span>';
+                output.innerHTML += '\n\nKeys in localStorage: ' + Object.keys(localStorage).join(', ');
+            } else {
+                const parsed = JSON.parse(mediaStorage);
+                
+                let html = '<span class="success">✓ media-storage found</span>\n\n';
+                html += 'Version: ' + parsed.version + '\n';
+                html += 'Items: ' + (parsed.state?.items?.length || 0) + '\n\n';
+                html += '=== SHOWCASE ITEMS ===\n\n';
+                
+                if (parsed.state?.items) {
+                    parsed.state.items.forEach((item, index) => {
+                        html += `<strong>${index + 1}. ${item.title}</strong>\n`;
+                        html += `  Poster: ${item.poster}\n`;
+                        html += `  Banner: ${item.banner}\n`;
+                        html += `  Rating: ${item.personalRating}\n\n`;
+                        
+                        // Check for Attack on Titan
+                        if (item.title === 'Attack on Titan') {
+                            if (item.banner.includes('hZkgoQYus5vegHoetLkCJzb17zJ.jpg')) {
+                                html += '<span class="error">  ❌ ERROR: Has Fight Club banner!</span>\n\n';
+                            } else if (item.banner.includes('3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg')) {
+                                html += '<span class="success">  ✅ CORRECT: Has correct banner</span>\n\n';
+                            } else {
+                                html += '<span class="warning">  ⚠️ WARNING: Has unexpected banner</span>\n\n';
+                            }
+                        }
+                    });
+                }
+                
+                output.innerHTML = html;
+            }
+        } catch (error) {
+            output.innerHTML = '<span class="error">Error: ' + error.message + '</span>';
+        }
+    </script>
+</body>
+</html>
