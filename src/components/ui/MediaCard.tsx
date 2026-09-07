@@ -61,17 +61,17 @@ export default function MediaCard({
           
           {/* Rating Badge - Minimal */}
           {rating && (
-            <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm flex items-center gap-0.5">
-              <Star className="w-2.5 h-2.5 text-yellow-400 fill-current" />
-              <span className="text-[10px] font-semibold text-white">{rating}</span>
+            <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-black/70 backdrop-blur-sm flex items-center gap-0.5">
+              <Star className="w-2 h-2 text-yellow-400 fill-current" />
+              <span className="text-[9px] font-semibold text-white">{rating}</span>
             </div>
           )}
         </div>
 
         {/* Content - Compact */}
-        <div className="p-2">
+        <div className="p-1.5">
           <h3
-            className="font-semibold text-white text-xs mb-0.5 line-clamp-1"
+            className="font-semibold text-white text-[10px] mb-0.5 line-clamp-1"
             style={{ fontFamily: 'var(--font-body)' }}
           >
             {title}
@@ -79,7 +79,7 @@ export default function MediaCard({
 
           {year && (
             <p
-              className="text-[10px] text-gray-400 mb-0.5"
+              className="text-[9px] text-gray-400 mb-0.5"
               style={{ fontFamily: 'var(--font-body)' }}
             >
               {year}
@@ -91,7 +91,7 @@ export default function MediaCard({
               {collections.slice(0, 1).map((collection) => (
                 <span
                   key={collection}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-gray-400"
+                  className="text-[9px] px-1 py-0.5 rounded bg-neutral-800 text-gray-400"
                   style={{ fontFamily: 'var(--font-body)' }}
                 >
                   {collection}

@@ -60,7 +60,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(135px,165px))] gap-2.5 sm:gap-3.5 justify-start"
+              className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(100px,130px))] gap-2 sm:gap-2.5 justify-start"
             >
               {masterpieces.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -120,7 +120,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(135px,165px))] gap-2.5 sm:gap-3.5 justify-start"
+              className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(100px,130px))] gap-2 sm:gap-2.5 justify-start"
             >
               {recentlyAdded.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -180,7 +180,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(135px,165px))] gap-2.5 sm:gap-3.5 justify-start"
+              className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(100px,130px))] gap-2 sm:gap-2.5 justify-start"
             >
               {favorites.slice(0, 6).map((item, index) => (
                 <motion.div
