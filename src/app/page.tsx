@@ -27,7 +27,7 @@ export default function HomePage() {
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--bg-primary)]">
-          <div className="max-w-[var(--container-xl)] mx-auto">
+          <div className="w-full max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -90,7 +90,7 @@ export default function HomePage() {
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--bg-secondary)]">
-          <div className="max-w-[var(--container-xl)] mx-auto">
+          <div className="w-full max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -150,7 +150,7 @@ export default function HomePage() {
       {/* Favorites */}
       {favorites.length > 0 && (
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--bg-primary)]">
-          <div className="max-w-[var(--container-xl)] mx-auto">
+          <div className="w-full max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -209,7 +209,7 @@ export default function HomePage() {
 
       {/* Browse by Category */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--bg-primary)]">
-        <div className="max-w-[var(--container-xl)] mx-auto">
+        <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

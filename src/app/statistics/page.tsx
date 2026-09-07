@@ -76,7 +76,7 @@ export default function StatisticsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-hero pb-12">
-      <div className="container">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

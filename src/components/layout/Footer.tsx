@@ -7,7 +7,7 @@ import TMDBAttribution from '@/components/ui/TMDBAttribution';
 export function Footer() {
   return (
     <footer className="relative py-12 px-4 border-t border-white/10">
-      <div className="max-w-7xl mx-auto">
+      <div className="w-full max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
             <p className="text-gradient font-bold text-2xl mb-2">The Archive of Sasidhar</p>

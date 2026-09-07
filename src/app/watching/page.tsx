@@ -9,7 +9,7 @@ export default function WatchingPage() {
   const watching = items.filter((item) => item.status === 'watching' || item.status === 'playing');
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="flex items-center gap-3 mb-8">
         <Clock className="w-8 h-8 text-purple-400" />
         <h1 className="text-4xl font-bold text-white">Currently Watching / Playing</h1>

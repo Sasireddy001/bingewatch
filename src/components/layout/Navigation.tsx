@@ -42,7 +42,7 @@ export default function Navigation() {
 
   return (
     <nav className="sticky top-0 z-[var(--z-sticky)] bg-[var(--bg-primary)]/95 backdrop-blur-xl border-b border-[var(--border-primary)]">
-      <div className="max-w-[var(--container-xl)] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Left: Brand */}
           <div className="flex-shrink-0">

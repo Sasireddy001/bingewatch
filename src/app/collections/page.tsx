@@ -40,7 +40,7 @@ export default function CollectionsPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] pb-12">
-      <div className="max-w-[var(--container-xl)] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
