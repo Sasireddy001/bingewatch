@@ -56,7 +56,7 @@ export default function Hero() {
   const currentItem = featuredItems[activeIndex];
 
   return (
-    <section className="relative h-screen overflow-hidden -mt-20">
+    <section className="relative h-screen overflow-hidden -mt-20 pointer-events-none">
       <AnimatePresence mode="wait">
         {featuredItems.map((item, index) => (
           activeIndex === index && (
@@ -66,7 +66,7 @@ export default function Hero() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 1 }}
-              className="absolute inset-0"
+              className="absolute inset-0 pointer-events-none"
             >
               {/* Backdrop with Ken Burns Effect */}
               <motion.img
@@ -75,15 +75,15 @@ export default function Hero() {
                 initial={{ scale: 1 }}
                 animate={{ scale: 1.1 }}
                 transition={{ duration: 8, ease: "linear" }}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover pointer-events-none"
               />
               
               {/* Dark Cinematic Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60 pointer-events-none" />
               
               {/* Content */}
-              <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24 pt-20">
+              <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24 pt-20 pointer-events-auto">
                 <div className="max-w-3xl">
                   <motion.div
                     initial={{ opacity: 0, x: -30 }}
@@ -145,7 +145,7 @@ export default function Hero() {
                     initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.7 }}
-                    className="flex flex-wrap gap-4"
+                    className="flex flex-wrap gap-4 pointer-events-auto"
                   >
                     <button className="px-8 py-4 bg-white text-black rounded-full font-semibold text-lg flex items-center gap-2 hover:bg-gray-200 transition-colors">
                       <Play className="w-5 h-5" />
@@ -160,7 +160,7 @@ export default function Hero() {
               </div>
 
               {/* Slide Indicators */}
-              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
+              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 pointer-events-auto">
                 {featuredItems.map((_, idx) => (
                   <button
                     key={idx}

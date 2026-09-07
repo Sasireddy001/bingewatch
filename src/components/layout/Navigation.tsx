@@ -52,7 +52,7 @@ export default function Navigation() {
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
+      <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
         isScrolled 
           ? 'bg-black/90 backdrop-blur-xl border-b border-white/10' 
           : 'bg-transparent'
@@ -73,7 +73,7 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all pointer-events-auto ${
                   isActive
                     ? 'text-white bg-white/10'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -90,7 +90,7 @@ export default function Navigation() {
       {/* Mobile Navigation */}
       <div className="md:hidden">
         {/* Mobile Header */}
-        <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
+        <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
           isScrolled 
             ? 'bg-black/90 backdrop-blur-xl border-b border-white/10' 
             : 'bg-transparent'
@@ -151,7 +151,7 @@ export default function Navigation() {
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all ${
+                        className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all pointer-events-auto ${
                           isActive
                             ? 'bg-white/10 text-white'
                             : 'text-gray-400 hover:text-white hover:bg-white/5'
