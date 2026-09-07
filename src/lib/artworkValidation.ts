@@ -1,7 +1,7 @@
 /**
  * Artwork Validation Layer
- * Validates posters and backdrops before rendering
- * If validation fails, returns placeholder
+ * STRICT VALIDATION: Artwork Title MUST MATCH Content Title
+ * If validation fails, returns placeholder or correct artwork
  */
 
 export interface ArtworkValidationResult {
@@ -10,8 +10,8 @@ export interface ArtworkValidationResult {
   error?: string;
 }
 
-// Known correct artwork URLs for key titles
-const KNOWN_ARTWORK = {
+// Known correct artwork URLs for key titles - STRICT MAPPING
+const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
   'Attack on Titan': {
     poster: 'https://image.tmdb.org/t/p/w500/2e8DsXBsWHk6G2e4rMYYJeUvDRY.jpg',
     backdrop: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
@@ -26,14 +26,19 @@ const KNOWN_ARTWORK = {
   },
 };
 
+// Blacklisted artwork URLs that should NEVER be used (wrong artwork for different titles)
+// These are URLs that belong to other content and should not be displayed for different titles
+const BLACKLISTED_ARTWORK: string[] = [];
+
 /**
- * Validate artwork URL
+ * Validate artwork URL with STRICT title matching
  * Rules:
  * 1. Must be a valid URL
  * 2. Must be from trusted sources (TMDB, Jikan, RAWG, etc.)
  * 3. Must not be empty
- * 4. Must match the expected format
- * 5. For known titles, must match known correct URLs
+ * 4. Must not be blacklisted
+ * 5. For known titles, MUST match known correct URLs exactly
+ * 6. If mismatch detected, use correct artwork or placeholder
  */
 export function validateArtwork(
   url: string,
@@ -60,6 +65,26 @@ export function validateArtwork(
     };
   }
 
+  // Check if URL is blacklisted (e.g., wrong artwork for different title)
+  const isBlacklisted = BLACKLISTED_ARTWORK.some(blacklisted => url.includes(blacklisted));
+  if (isBlacklisted) {
+    console.error(`Blacklisted artwork detected for "${title}": ${url}`);
+    // If we have known artwork for this title, use it
+    if (title && KNOWN_ARTWORK[title]) {
+      const correctUrl = type === 'poster' ? KNOWN_ARTWORK[title].poster : KNOWN_ARTWORK[title].backdrop;
+      return {
+        isValid: false,
+        url: correctUrl,
+        error: 'Blacklisted artwork - using correct artwork',
+      };
+    }
+    return {
+      isValid: false,
+      url: getPlaceholder(type),
+      error: 'Blacklisted artwork',
+    };
+  }
+
   // Check if URL is from trusted source
   const trustedDomains = [
     'image.tmdb.org',
@@ -79,29 +104,28 @@ export function validateArtwork(
     };
   }
 
-  // For known titles, validate against known correct artwork
-  if (title && KNOWN_ARTWORK[title as keyof typeof KNOWN_ARTWORK]) {
-    const knownArtwork = KNOWN_ARTWORK[title as keyof typeof KNOWN_ARTWORK];
+  // STRICT: For known titles, validate against known correct artwork
+  if (title && KNOWN_ARTWORK[title]) {
+    const knownArtwork = KNOWN_ARTWORK[title];
     const expectedUrl = type === 'poster' ? knownArtwork.poster : knownArtwork.backdrop;
     
     if (url !== expectedUrl) {
-      console.error(`Artwork mismatch for "${title}": Expected ${expectedUrl}, got ${url}`);
+      console.error(`STRICT: Artwork mismatch for "${title}": Expected ${expectedUrl}, got ${url}`);
+      // Always use the correct URL for known titles
       return {
         isValid: false,
-        url: expectedUrl, // Use the correct URL
+        url: expectedUrl,
         error: 'Artwork mismatch - using correct artwork',
       };
     }
   }
 
-  // Check if URL matches expected format
+  // Check if URL matches expected format (soft warning)
   if (type === 'poster' && !url.includes('poster') && !url.includes('capsule')) {
-    // This is a soft warning, not a hard error
     console.warn(`Poster URL may not be a poster: ${url}`);
   }
 
   if (type === 'backdrop' && !url.includes('backdrop') && !url.includes('header') && !url.includes('banner')) {
-    // This is a soft warning, not a hard error
     console.warn(`Backdrop URL may not be a backdrop: ${url}`);
   }
 
@@ -122,7 +146,7 @@ function getPlaceholder(type: 'poster' | 'backdrop'): string {
 }
 
 /**
- * Validate media item artwork
+ * Validate media item artwork with strict title matching
  */
 export function validateMediaArtwork(
   poster: string,
@@ -137,11 +161,11 @@ export function validateMediaArtwork(
 
   // Log validation errors
   if (!posterValidation.isValid) {
-    console.error(`Invalid poster for "${title}": ${posterValidation.error}`);
+    console.error(`STRICT VALIDATION: Invalid poster for "${title}": ${posterValidation.error}`);
   }
 
   if (!backdropValidation.isValid) {
-    console.error(`Invalid backdrop for "${title}": ${backdropValidation.error}`);
+    console.error(`STRICT VALIDATION: Invalid backdrop for "${title}": ${backdropValidation.error}`);
   }
 
   return {
