@@ -76,7 +76,7 @@ export default function TimelinePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-32 pb-12 px-4">
+    <div className="min-h-screen bg-gradient-hero pt-20 pb-12 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div

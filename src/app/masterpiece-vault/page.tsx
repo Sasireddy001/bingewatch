@@ -37,7 +37,7 @@ export default function MasterpieceVaultPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black pt-32 pb-12 px-4">
+    <div className="min-h-screen bg-black pt-20 pb-12 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header - Sacred Hall */}
         <motion.div

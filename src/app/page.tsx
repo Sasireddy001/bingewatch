@@ -103,8 +103,8 @@ export default function HomePage() {
         />
       </div>
 
-      {/* Hero Section - Rotating Cinematic Hero */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 pt-20 overflow-hidden">
+      {/* Hero Section - Netflix-style Full-Width Hero */}
+      <section className="relative h-screen overflow-hidden">
         <AnimatePresence mode="wait">
           {featuredItems.map((item, index) => (
             activeIndex === index && (
@@ -130,53 +130,51 @@ export default function HomePage() {
                   <div className="w-full h-full bg-gradient-to-br from-purple-900/50 to-pink-900/50" />
                 )}
                 
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+                {/* Dark Cinematic Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
                 
-                {/* Content */}
-                <div className="relative z-10 max-w-6xl mx-auto text-center">
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="mb-8"
-                  >
+                {/* Content - Left Aligned */}
+                <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24">
+                  <div className="max-w-3xl">
                     <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                      className="inline-block mb-6"
+                      initial={{ opacity: 0, x: -30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="mb-4"
                     >
-                      <Sparkles className="w-12 h-12 text-purple-400" />
+                      <span className="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm font-medium capitalize">
+                        {item.type}
+                      </span>
                     </motion.div>
-                  </motion.div>
 
-                  <motion.h1
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="text-5xl md:text-7xl lg:text-8xl font-bold mb-4 leading-tight"
-                  >
-                    <span className="text-white">{item.title}</span>
-                  </motion.h1>
-
-                  {item.personalRating && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.4 }}
-                      className="flex items-center justify-center gap-2 mb-4"
+                    <motion.h1
+                      initial={{ opacity: 0, x: -30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 }}
+                      className="text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-4 leading-tight"
                     >
-                      <Star className="w-6 h-6 text-yellow-400 fill-current" />
-                      <span className="text-4xl font-bold text-white">{item.personalRating}/10</span>
-                    </motion.div>
+                      {item.title}
+                    </motion.h1>
+
+                    {item.personalRating && (
+                      <motion.div
+                        initial={{ opacity: 0, x: -30 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="flex items-center gap-2 mb-4"
+                      >
+                        <Star className="w-6 h-6 text-yellow-400 fill-current" />
+                        <span className="text-3xl font-bold text-white">{item.personalRating}/10</span>
+                      </motion.div>
                   )}
 
                   {item.whyItMattered && (
                     <motion.p
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0, x: -30 }}
+                      animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.5 }}
-                      className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-6 italic"
+                      className="text-xl md:text-2xl text-gray-300 mb-6 italic line-clamp-3"
                     >
                       "{item.whyItMattered}"
                     </motion.p>
@@ -184,15 +182,15 @@ export default function HomePage() {
 
                   {item.collections && item.collections.length > 0 && (
                     <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0, x: -30 }}
+                      animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.6 }}
-                      className="flex flex-wrap justify-center gap-2 mb-8"
+                      className="flex flex-wrap gap-2 mb-8"
                     >
                       {item.collections.map((collection) => (
                         <span
                           key={collection}
-                          className="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-sm font-medium"
+                          className="px-3 py-1 rounded-full bg-white/10 text-gray-300 text-sm"
                         >
                           {collection}
                         </span>
@@ -201,48 +199,49 @@ export default function HomePage() {
                   )}
 
                   <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.7 }}
-                    className="flex flex-col sm:flex-row gap-4 justify-center"
+                    className="flex flex-wrap gap-4"
                   >
                     <Link
                       href={`/${item.type}s/${item.id}`}
-                      className="btn-primary rounded-full px-8 py-4 text-lg"
+                      className="btn-primary rounded-full px-8 py-4 text-lg flex items-center gap-2"
                     >
-                      <Play className="w-5 h-5 mr-2" />
+                      <Play className="w-5 h-5" />
                       View Details
                     </Link>
                     <Link
                       href="/masterpiece-vault"
-                      className="btn-secondary rounded-full px-8 py-4 text-lg"
+                      className="btn-secondary rounded-full px-8 py-4 text-lg flex items-center gap-2"
                     >
-                      <Award className="w-5 h-5 mr-2" />
+                      <Award className="w-5 h-5" />
                       Masterpiece Vault
                     </Link>
                   </motion.div>
                 </div>
+              </div>
 
-                {/* Scroll Indicator */}
+              {/* Scroll Indicator */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.5 }}
+                className="absolute bottom-8 left-1/2 -translate-x-1/2"
+              >
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1.5 }}
-                  className="absolute bottom-8 left-1/2 -translate-x-1/2"
+                  animate={{ y: [0, 10, 0] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="text-gray-500"
                 >
-                  <motion.div
-                    animate={{ y: [0, 10, 0] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="text-gray-500"
-                  >
-                    <ChevronRight className="w-6 h-6 rotate-90" />
-                  </motion.div>
+                  <ChevronRight className="w-6 h-6 rotate-90" />
                 </motion.div>
               </motion.div>
-            )
-          ))}
-        </AnimatePresence>
-      </section>
+            </motion.div>
+          )
+        ))}
+      </AnimatePresence>
+    </section>
 
       {/* Featured Universe */}
       <motion.section
