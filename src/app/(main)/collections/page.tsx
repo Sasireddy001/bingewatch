@@ -1,21 +1,21 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Folder, Sparkles, ChevronRight, Film, Tv, Gamepad2, Heart, Star, Clock } from 'lucide-react';
+import { Folder, Sparkles, ChevronRight, Film } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 export default function CollectionsPage() {
   const { collections, filterByCollection, items } = useMediaStore();
 
-  // Predefined Netflix-style collections
+  // Predefined collections
   const predefinedCollections = [
     {
       id: 'mind-blowing',
       name: 'Mind-Blowing Stories',
       description: 'Stories that shattered my perception of reality',
       icon: '🤯',
-      gradient: 'from-purple-500 to-pink-500',
+      gradient: 'from-purple-600 to-pink-500',
       items: items.filter((i) => i.personalRating && i.personalRating >= 8.5),
     },
     {
@@ -27,22 +27,6 @@ export default function CollectionsPage() {
       items: items.filter((i) => i.personalRating && i.personalRating >= 9),
     },
     {
-      id: 'late-night',
-      name: 'Late Night Watches',
-      description: 'Perfect for those sleepless nights',
-      icon: '🌙',
-      gradient: 'from-indigo-500 to-purple-500',
-      items: items.filter((i) => i.type === 'movie' || i.type === 'series'),
-    },
-    {
-      id: 'comfort',
-      name: 'Comfort Favorites',
-      description: 'Stories I return to again and again',
-      icon: '☕',
-      gradient: 'from-amber-500 to-orange-500',
-      items: items.filter((i) => i.isFavorite),
-    },
-    {
       id: 'peak-fiction',
       name: 'Peak Fiction',
       description: 'Storytelling at its finest',
@@ -50,51 +34,27 @@ export default function CollectionsPage() {
       gradient: 'from-blue-500 to-cyan-500',
       items: items.filter((i) => i.personalRating && i.personalRating >= 8),
     },
-    {
-      id: 'perfect-endings',
-      name: 'Perfect Endings',
-      description: 'Stories that concluded beautifully',
-      icon: '✨',
-      gradient: 'from-green-500 to-emerald-500',
-      items: items.filter((i) => i.status === 'completed' && i.personalRating && i.personalRating >= 8),
-    },
-    {
-      id: 'scifi-classics',
-      name: 'Science Fiction Classics',
-      description: 'Visions of the future that became timeless',
-      icon: '🚀',
-      gradient: 'from-cyan-500 to-blue-500',
-      items: items.filter((i) => i.genres?.some((g: string) => g.toLowerCase().includes('sci'))),
-    },
-    {
-      id: 'emotional',
-      name: 'Emotional Journeys',
-      description: 'Stories that touched my soul',
-      icon: '�',
-      gradient: 'from-pink-500 to-rose-500',
-      items: items.filter((i) => i.personalRating && i.personalRating >= 7.5),
-    },
   ];
 
   const allCollections = [...predefinedCollections, ...collections];
 
   return (
-    <div className="min-h-screen bg-gradient-hero pb-12">
-      <div className="container">
+    <div className="min-h-screen bg-black pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12"
+          className="mb-12 pt-24"
         >
           <div className="flex items-center gap-3 mb-4">
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             >
-              <Sparkles className="w-8 h-8 text-purple-400" />
+              <Sparkles className="w-8 h-8 text-purple-500" />
             </motion.div>
-            <h1 className="h1 text-white">Collections</h1>
+            <h1 className="text-4xl font-bold text-white">Collections</h1>
           </div>
           <p className="text-gray-400 text-lg">Curated collections of meaningful content</p>
         </motion.div>
@@ -105,15 +65,15 @@ export default function CollectionsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-16 max-w-2xl mx-auto backdrop-blur-sm">
               <Folder className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="h2 text-white mb-4">Create Your First Collection</h2>
+              <h2 className="text-2xl font-bold text-white mb-4">Create Your First Collection</h2>
               <p className="text-gray-400 mb-8">
                 Build worlds, memories and recommendations worth sharing.
               </p>
               <Link
                 href="/admin"
-                className="btn-primary rounded-full px-8 py-4 inline-flex items-center gap-2"
+                className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-full font-semibold inline-flex items-center gap-2 hover:opacity-90 transition-opacity"
               >
                 Create Collection
                 <ChevronRight className="w-5 h-5" />
@@ -124,7 +84,7 @@ export default function CollectionsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {allCollections.map((collection, index) => {
               const collectionItems = (collection as any).items || filterByCollection(collection.id);
-              const gradient = (collection as any).gradient || 'from-purple-500 to-pink-500';
+              const gradient = (collection as any).gradient || 'from-purple-600 to-pink-500';
               const icon = (collection as any).icon || '📁';
 
               if (collectionItems.length === 0) return null;
@@ -137,7 +97,7 @@ export default function CollectionsPage() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <Link href={`/collections/${collection.id}`}>
-                    <div className="collection-card h-72 relative overflow-hidden rounded-3xl glass-card group">
+                    <div className="h-72 relative overflow-hidden rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm group hover:border-white/20 transition-all">
                       {/* Gradient Background */}
                       <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-20 group-hover:opacity-30 transition-opacity duration-500`} />
                       
