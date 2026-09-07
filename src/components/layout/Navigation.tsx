@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, Award, Menu, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
   { href: '/', label: 'Home' },
@@ -11,9 +12,8 @@ const navItems = [
   { href: '/movies', label: 'Movies' },
   { href: '/anime', label: 'Anime' },
   { href: '/series', label: 'Series' },
-  { href: '/games', label: 'Games' },
   { href: '/collections', label: 'Collections' },
-  { href: '/timeline', label: 'Journey' },
+  { href: '/search', label: 'Search' },
   { href: '/favorites', label: 'Favorites' },
 ];
 
@@ -39,6 +39,18 @@ export default function Navigation() {
       setMobileMenuOpen(false);
     }
   }, [isMobile, mobileMenuOpen]);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <nav className="sticky top-0 z-[var(--z-sticky)] bg-[var(--bg-primary)]/95 backdrop-blur-xl border-b border-[var(--border-primary)]">
@@ -105,51 +117,81 @@ export default function Navigation() {
             {/* Mobile Menu Button - Mobile Only */}
             {isMobile && (
               <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                onClick={() => setMobileMenuOpen(true)}
                 className="p-2 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
               >
-                {mobileMenuOpen ? (
-                  <X className="w-6 h-6 text-[var(--text-primary)]" />
-                ) : (
-                  <Menu className="w-6 h-6 text-[var(--text-primary)]" />
-                )}
+                <Menu className="w-6 h-6 text-[var(--text-primary)]" />
               </button>
             )}
           </div>
         </div>
-
-        {/* Mobile Menu - Mobile Only */}
-        {isMobile && mobileMenuOpen && (
-          <div className="border-t border-[var(--border-primary)] py-4">
-            <div className="flex flex-col gap-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="px-4 py-3 rounded-lg transition-colors"
-                  style={{ 
-                    backgroundColor: pathname === item.href ? 'var(--bg-secondary)' : 'transparent',
-                    color: pathname === item.href ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    fontFamily: 'var(--font-body)'
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link
-                href="/search"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3 rounded-lg flex items-center gap-2 text-[var(--text-secondary)]"
-                style={{ fontFamily: 'var(--font-body)' }}
-              >
-                <Search className="w-4 h-4" />
-                Search
-              </Link>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Premium Full-Screen Mobile Menu Overlay */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+
+            {/* Menu Overlay */}
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed inset-y-0 right-0 w-full max-w-sm bg-[var(--bg-primary)] z-50 shadow-2xl"
+            >
+              {/* Close Button */}
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                className="absolute top-6 right-6 p-2 rounded-full bg-[var(--bg-secondary)] hover:bg-[var(--bg-elevated)] transition-colors"
+              >
+                <X className="w-6 h-6 text-[var(--text-primary)]" />
+              </button>
+
+              {/* Menu Content */}
+              <div className="h-full flex flex-col justify-center px-8">
+                {/* Brand */}
+                <div className="mb-12">
+                  <h2 
+                    className="text-3xl font-bold text-[var(--text-primary)] mb-2"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    The Archive
+                  </h2>
+                  <p className="text-[var(--text-secondary)] text-sm">Your personal entertainment collection</p>
+                </div>
+
+                {/* Navigation Items */}
+                <div className="flex flex-col gap-2">
+                  {navItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-2xl font-medium py-4 transition-colors"
+                      style={{ 
+                        color: pathname === item.href ? 'var(--color-primary-500)' : 'var(--text-primary)',
+                        fontFamily: 'var(--font-heading)'
+                      }}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }
