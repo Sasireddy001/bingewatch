@@ -172,7 +172,7 @@ export default function HomePage() {
         </motion.div>
       </section>
 
-      {/* Featured Poster Wall */}
+      {/* Featured Universe */}
       <motion.section
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -180,37 +180,86 @@ export default function HomePage() {
         className="relative py-20 px-4"
       >
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 mb-8">
-            <Sparkles className="w-8 h-8 text-purple-400" />
-            <h2 className="text-3xl font-bold text-white">Featured</h2>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {items.slice(0, 4).map((item) => (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Featured Universe</h2>
+            <p className="text-gray-400 text-lg">These are the stories that define me.</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {items.slice(0, 4).map((item, index) => (
               <motion.div
                 key={item.id}
-                whileHover={{ scale: 1.05 }}
-                className="relative aspect-[2/3] rounded-2xl overflow-hidden glass-card cursor-pointer group"
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 + index * 0.1 }}
+                className="group"
               >
-                {item.poster ? (
-                  <img
-                    src={item.poster}
-                    alt={item.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Play className="w-16 h-16 text-gray-600" />
+                <div className="relative rounded-3xl overflow-hidden glass-card">
+                  {/* Backdrop */}
+                  {item.banner ? (
+                    <img
+                      src={item.banner}
+                      alt={item.title}
+                      className="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-64 bg-gradient-to-br from-gray-800 to-gray-900" />
+                  )}
+                  
+                  {/* Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+                  
+                  {/* Content */}
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <div className="flex items-start gap-4">
+                      {/* Poster */}
+                      <div className="flex-shrink-0 w-24 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl">
+                        {item.poster ? (
+                          <img
+                            src={item.poster}
+                            alt={item.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-gray-700 to-gray-800" />
+                        )}
+                      </div>
+                      
+                      {/* Info */}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="px-2 py-1 rounded-full bg-purple-500/20 text-purple-400 text-xs font-medium capitalize">
+                            {item.type}
+                          </span>
+                          {item.personalRating && (
+                            <span className="px-2 py-1 rounded-full bg-yellow-500/90 text-black text-xs font-bold">
+                              ⭐ {item.personalRating}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
+                        {item.personalReview && (
+                          <p className="text-gray-300 text-sm line-clamp-2 mb-3 italic">"{item.personalReview}"</p>
+                        )}
+                        {item.collections && item.collections.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {item.collections.slice(0, 2).map((collection) => (
+                              <span
+                                key={collection}
+                                className="px-2 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs"
+                              >
+                                {collection}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                {item.personalRating && (
-                  <div className="absolute top-3 right-3 bg-yellow-500/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-black">
-                    ⭐ {item.personalRating}
-                  </div>
-                )}
-                <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform">
-                  <h3 className="text-white font-semibold text-lg line-clamp-2">{item.title}</h3>
-                  <p className="text-gray-400 text-sm capitalize">{item.type}</p>
                 </div>
               </motion.div>
             ))}
