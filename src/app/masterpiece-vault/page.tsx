@@ -117,6 +117,8 @@ export default function MasterpieceVaultPage() {
                   year={item.releaseYear}
                   whyItMattered={item.whyItMattered}
                   collections={item.collections}
+                  isMasterpiece={true}
+                  showFullDetails={true}
                 />
               </motion.div>
             ))}

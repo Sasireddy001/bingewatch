@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Star } from 'lucide-react';
+import { Star, Award } from 'lucide-react';
 import Link from 'next/link';
 
 interface MediaCardProps {
@@ -14,6 +14,8 @@ interface MediaCardProps {
   year?: number;
   whyItMattered?: string;
   collections?: string[];
+  isMasterpiece?: boolean;
+  showFullDetails?: boolean;
 }
 
 export default function MediaCard({
@@ -26,6 +28,8 @@ export default function MediaCard({
   year,
   whyItMattered,
   collections,
+  isMasterpiece = false,
+  showFullDetails = false,
 }: MediaCardProps) {
   // Convert type to plural for routing
   const getTypePath = (type: string) => {
@@ -37,6 +41,19 @@ export default function MediaCard({
     };
     return typeMap[type] || type;
   };
+
+  // Get masterpiece type based on category
+  const getMasterpieceType = () => {
+    if (collections && collections.includes('Masterpieces')) {
+      if (collections.includes('Mind-Blowing Stories')) return 'Psychological Masterpiece';
+      if (collections.includes('Peak Fiction')) return 'Storytelling Masterpiece';
+      if (collections.includes('Epic Fantasy')) return 'Epic Masterpiece';
+      return 'Masterpiece';
+    }
+    return null;
+  };
+
+  const masterpieceType = getMasterpieceType();
 
   return (
     <Link href={`/${getTypePath(type)}/${id}`}>
@@ -66,6 +83,16 @@ export default function MediaCard({
               <span className="text-[8px] sm:text-[10px] font-semibold text-white">{rating}</span>
             </div>
           )}
+
+          {/* Masterpiece Badge */}
+          {isMasterpiece && masterpieceType && (
+            <div className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-gradient-to-r from-yellow-500/90 to-orange-500/90 backdrop-blur-sm flex items-center gap-0.5">
+              <Award className="w-1.5 h-1.5 sm:w-2 sm:h-2 text-white fill-current" />
+              <span className="text-[8px] sm:text-[10px] font-semibold text-white leading-tight">
+                {masterpieceType}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Content - Compact */}
@@ -86,7 +113,17 @@ export default function MediaCard({
             </p>
           )}
 
-          {collections && collections.length > 0 && (
+          {/* Description for masterpieces */}
+          {showFullDetails && whyItMattered && (
+            <p
+              className="text-[8px] sm:text-[10px] text-gray-400 mb-1 sm:mb-1.5 line-clamp-2 leading-tight"
+              style={{ fontFamily: 'var(--font-body)' }}
+            >
+              {whyItMattered}
+            </p>
+          )}
+
+          {collections && collections.length > 0 && !showFullDetails && (
             <div className="flex flex-wrap gap-0.5">
               {collections.slice(0, 1).map((collection) => (
                 <span
