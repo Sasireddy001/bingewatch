@@ -22,15 +22,6 @@ export default function CollectionDetailPage() {
     );
   }
   
-  // Show loading state if store is not ready
-  if (items.length === 0 && collections.length === 0) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-[var(--text-secondary)]">Loading items...</div>
-      </div>
-    );
-  }
-  
   // Find the collection
   const predefinedCollections = [
     {

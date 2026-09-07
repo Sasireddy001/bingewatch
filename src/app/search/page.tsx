@@ -48,38 +48,51 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <h1 
-          className="font-bold text-[var(--text-primary)] mb-8"
-          style={{ 
-            fontSize: 'var(--font-size-heading-xl)',
-            fontFamily: 'var(--font-heading)'
-          }}
-        >
-          Search
-        </h1>
+        <div className="text-center mb-12">
+          <h1 
+            className="font-bold text-[var(--text-primary)] mb-2"
+            style={{ 
+              fontSize: 'var(--font-size-heading-xl)',
+              fontFamily: 'var(--font-heading)'
+            }}
+          >
+            Search
+          </h1>
+          <p 
+            className="text-[var(--text-secondary)]"
+            style={{ 
+              fontSize: 'var(--font-size-body-md)',
+              fontFamily: 'var(--font-body)'
+            }}
+          >
+            Find your favorite movies, anime, series, and games
+          </p>
+        </div>
         
-        {/* Search Bar */}
-        <div className="relative mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] w-5 h-5 pointer-events-none" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search movies, anime, series, games..."
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-lg py-3 pl-12 pr-12 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-500)]"
-            style={{ fontFamily: 'var(--font-body)' }}
-          />
-          {query && (
-            <button
-              onClick={() => setQuery('')}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors bg-[var(--bg-secondary)] rounded-full p-1"
-              title="Clear search"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+        {/* Search Bar - Modern Centered Design */}
+        <div className="relative mb-8">
+          <div className="relative max-w-2xl mx-auto">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] w-5 h-5 pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search..."
+              className="w-full bg-[var(--bg-secondary)] border-2 border-[var(--border-primary)] rounded-2xl py-4 pl-12 pr-12 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--color-primary-500)] focus:ring-4 focus:ring-[var(--color-primary-500)]/20 transition-all text-lg"
+              style={{ fontFamily: 'var(--font-body)' }}
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all rounded-xl p-2"
+                title="Clear search"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Filters */}
