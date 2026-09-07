@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Film, Tv, Gamepad2, Heart, BarChart3, Plus, Folder, Search, Menu, X } from 'lucide-react';
+import { Home, Film, Tv, Gamepad2, Heart, BarChart3, Plus, Folder, Search, Menu, X, Star, Clock } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -12,6 +12,8 @@ export function Header() {
 
   const navItems = [
     { href: '/', label: 'Home', icon: Home },
+    { href: '/masterpiece-vault', label: 'Masterpieces', icon: Star },
+    { href: '/timeline', label: 'Timeline', icon: Clock },
     { href: '/movies', label: 'Movies', icon: Film },
     { href: '/anime', label: 'Anime', icon: Tv },
     { href: '/series', label: 'Series', icon: Tv },

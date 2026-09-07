@@ -1,7 +1,7 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Film, Tv, Gamepad2, Star, TrendingUp, Clock, Sparkles, Play, ChevronRight } from 'lucide-react';
+import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Play, ChevronRight, Heart, Sparkles, Award, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
@@ -15,6 +15,9 @@ export default function HomePage() {
   const currentlyPlaying = filterByStatus('playing').slice(0, 6);
   const favorites = items.filter((item) => item.isFavorite).slice(0, 6);
   const masterpieces = items.filter((item) => item.personalRating && item.personalRating >= 9).slice(0, 6);
+  const lifeChanging = items.filter((item) => item.personalRating && item.personalRating >= 8.5).slice(0, 6);
+  const perfectEndings = items.filter((item) => item.status === 'completed' && item.personalRating && item.personalRating >= 8).slice(0, 6);
+  const addictive = items.filter((item) => item.type === 'game' && item.personalRating && item.personalRating >= 8).slice(0, 6);
 
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -96,7 +99,6 @@ export default function HomePage() {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
             className="mb-8"
           >
             <motion.div
@@ -112,20 +114,20 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-6xl md:text-8xl lg:text-9xl font-bold mb-6"
+            className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight"
           >
-            <span className="text-white">The Archive of</span>
+            <span className="text-white">15+ years of</span>
             <br />
-            <span className="text-gradient animate-gradient">Sasidhar</span>
+            <span className="text-gradient animate-gradient">stories, worlds and experiences.</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-12"
+            className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed"
           >
-            Every movie, anime, series, and game I've explored, organized in one place.
+            Every movie, anime, series, and game that shaped my journey through different worlds, emotions, and perspectives.
           </motion.p>
 
           <motion.div
@@ -135,18 +137,18 @@ export default function HomePage() {
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             <Link
-              href="/admin"
+              href="/masterpiece-vault"
               className="btn-primary rounded-full px-8 py-4 text-lg"
             >
-              <Play className="w-5 h-5 mr-2" />
-              Start Adding
+              <Award className="w-5 h-5 mr-2" />
+              Masterpiece Vault
             </Link>
             <Link
-              href="/collections"
+              href="/timeline"
               className="btn-secondary rounded-full px-8 py-4 text-lg"
             >
-              Explore Collections
-              <ChevronRight className="w-5 h-5 ml-2" />
+              <Clock className="w-5 h-5 mr-2" />
+              My Journey
             </Link>
           </motion.div>
         </div>
@@ -168,9 +170,18 @@ export default function HomePage() {
         </motion.div>
       </section>
 
-      {/* Statistics Section */}
+      {/* Living Collections */}
       <section className="relative py-20 px-4">
         <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Living Collections</h2>
+            <p className="text-gray-400 text-lg">My curated collections of meaningful content</p>
+          </motion.div>
+
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -187,7 +198,7 @@ export default function HomePage() {
                 <div className={`w-16 h-16 ${card.bg} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
                   <card.icon className="w-8 h-8 text-white" />
                 </div>
-                <p className="text-4xl md:text-5xl font-bold text-white mb-2">{card.value}</p>
+                <p className="text-4xl font-bold text-white mb-2">{card.value}</p>
                 <p className="text-gray-400 text-lg">{card.label}</p>
               </motion.div>
             ))}
@@ -195,7 +206,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Masterpieces Carousel */}
+      {/* My Masterpieces */}
       {masterpieces.length > 0 && (
         <section className="relative py-20 px-4">
           <div className="max-w-7xl mx-auto">
@@ -205,16 +216,119 @@ export default function HomePage() {
               viewport={{ once: true }}
               className="flex items-center justify-between mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
-                <Star className="w-8 h-8 text-yellow-400 fill-current" />
-                Masterpieces
-              </h2>
-              <Link href="/favorites" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
+              <div>
+                <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                  <Award className="w-8 h-8 text-yellow-400 fill-current" />
+                  My Masterpieces
+                </h2>
+                <p className="text-gray-400 text-lg">The content that defined my taste</p>
+              </div>
+              <Link href="/masterpiece-vault" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
                 View All <ChevronRight className="w-5 h-5" />
               </Link>
             </motion.div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
               {masterpieces.map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Movies That Changed My Life */}
+      {lifeChanging.length > 0 && (
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <Zap className="w-8 h-8 text-blue-400" />
+                Movies That Changed My Life
+              </h2>
+              <p className="text-gray-400 text-lg">Films that shifted my perspective</p>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {lifeChanging.map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Anime I Recommend To Everyone */}
+      {masterpieces.filter((i) => i.type === 'anime').length > 0 && (
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <Heart className="w-8 h-8 text-pink-400 fill-current" />
+                Anime I Recommend To Everyone
+              </h2>
+              <p className="text-gray-400 text-lg">Stories worth experiencing</p>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {masterpieces.filter((i) => i.type === 'anime').map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Series With Perfect Endings */}
+      {perfectEndings.length > 0 && (
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <Star className="w-8 h-8 text-green-400 fill-current" />
+                Series With Perfect Endings
+              </h2>
+              <p className="text-gray-400 text-lg">Stories that concluded beautifully</p>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {perfectEndings.map((item) => (
+                <PremiumPosterCard key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Games I Couldn't Stop Playing */}
+      {addictive.length > 0 && (
+        <section className="relative py-20 px-4">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-8"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <Gamepad2 className="w-8 h-8 text-orange-400" />
+                Games I Couldn't Stop Playing
+              </h2>
+              <p className="text-gray-400 text-lg">The ones that consumed me</p>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {addictive.map((item) => (
                 <PremiumPosterCard key={item.id} item={item} />
               ))}
             </div>
@@ -232,10 +346,13 @@ export default function HomePage() {
               viewport={{ once: true }}
               className="flex items-center justify-between mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
-                <Clock className="w-8 h-8 text-purple-400" />
-                Currently Watching / Playing
-              </h2>
+              <div>
+                <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                  <Clock className="w-8 h-8 text-purple-400" />
+                  Currently Immersed
+                </h2>
+                <p className="text text-gray-400">What I'm experiencing right now</p>
+              </div>
               <Link href="/watching" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
                 View All <ChevronRight className="w-5 h-5" />
               </Link>
@@ -257,12 +374,13 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="flex items-center justify-between mb-8"
+              className="mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
+              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
                 <TrendingUp className="w-8 h-8 text-green-400" />
                 Recently Added
               </h2>
+              <p className="text text-gray-400">Latest additions to my archive</p>
             </motion.div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
               {recentlyAdded.map((item) => (
@@ -283,10 +401,13 @@ export default function HomePage() {
               viewport={{ once: true }}
               className="flex items-center justify-between mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
-                <Star className="w-8 h-8 text-red-400 fill-current" />
-                Favorites
-              </h2>
+              <div>
+                <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                  <Heart className="w-8 h-8 text-red-400 fill-current" />
+                  My Favorites
+                </h2>
+                <p className="text text-gray-400">The ones I hold closest</p>
+              </div>
               <Link href="/favorites" className="text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-2">
                 View All <ChevronRight className="w-5 h-5" />
               </Link>
@@ -317,16 +438,16 @@ export default function HomePage() {
               >
                 <Film className="w-24 h-24 text-gray-600" />
               </motion.div>
-              <h2 className="text-4xl font-bold text-white mb-4">Your archive is empty</h2>
+              <h2 className="text-4xl font-bold text-white mb-4">My archive is empty</h2>
               <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
-                Start building your personal entertainment archive by adding your favorite movies, anime, series, and games.
+                Every great archive starts with a single entry. Begin documenting your entertainment journey.
               </p>
               <Link
                 href="/admin"
                 className="btn-primary rounded-full px-10 py-5 text-xl inline-flex items-center gap-3"
               >
                 <Play className="w-6 h-6" />
-                Add Your First Item
+                Add My First Memory
               </Link>
             </motion.div>
           </div>
@@ -349,7 +470,7 @@ function PremiumPosterCard({ item }: { item: any }) {
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <Film className="w-16 h-16 text-gray-600" />
+              <Play className="w-16 h-16 text-gray-600" />
             </div>
           )}
           
@@ -363,7 +484,7 @@ function PremiumPosterCard({ item }: { item: any }) {
           
           {item.isFavorite && (
             <div className="absolute top-3 left-3 bg-red-500/90 backdrop-blur-md p-2 rounded-full">
-              <Star className="w-4 h-4 text-white fill-current" />
+              <Heart className="w-4 h-4 text-white fill-current" />
             </div>
           )}
           
