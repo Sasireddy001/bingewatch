@@ -13,6 +13,24 @@ export default function CollectionDetailPage() {
   const { items, filterByCollection, collections } = useMediaStore();
   const id = params.id as string;
   
+  // Show loading state if params is not ready
+  if (!id) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+        <div className="text-[var(--text-secondary)]">Loading collection...</div>
+      </div>
+    );
+  }
+  
+  // Show loading state if store is not ready
+  if (items.length === 0 && collections.length === 0) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+        <div className="text-[var(--text-secondary)]">Loading items...</div>
+      </div>
+    );
+  }
+  
   // Find the collection
   const predefinedCollections = [
     {
