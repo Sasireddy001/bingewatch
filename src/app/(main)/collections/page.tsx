@@ -107,9 +107,9 @@ export default function CollectionsPage() {
           >
             <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
               <Folder className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-4">No collections yet</h2>
+              <h2 className="text-3xl font-bold text-white mb-4">Create Your First Collection</h2>
               <p className="text-gray-400 mb-8">
-                Create collections in the Admin Dashboard to organize your archive.
+                Build worlds, memories and recommendations worth sharing.
               </p>
               <Link
                 href="/admin"

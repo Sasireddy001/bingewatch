@@ -4,6 +4,7 @@ import { useMediaStore } from '@/store/mediaStore';
 import { Clock, Film, Tv, Gamepad2, Calendar, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import Link from 'next/link';
 
 export default function TimelinePage() {
   const { items } = useMediaStore();
@@ -65,7 +66,7 @@ export default function TimelinePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-24 pb-12 px-4">
+    <div className="min-h-screen bg-gradient-hero pt-32 pb-12 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -94,10 +95,16 @@ export default function TimelinePage() {
           >
             <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
               <Clock className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-4">No journey recorded yet</h2>
+              <h2 className="text-3xl font-bold text-white mb-4">Your story starts today.</h2>
               <p className="text-gray-400 mb-8">
-                Start adding content to build your entertainment timeline.
+                Every great archive begins with a single story.
               </p>
+              <Link
+                href="/admin"
+                className="btn-primary rounded-full px-8 py-4 inline-flex items-center gap-2"
+              >
+                Add Your First Entry
+              </Link>
             </div>
           </motion.div>
         ) : (

@@ -1,13 +1,15 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Play, ChevronRight, Heart, Sparkles, Award, Zap } from 'lucide-react';
+import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Play, ChevronRight, Heart, Sparkles, Award, Zap, Users, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import { useAnalytics } from '@/contexts/AnalyticsContext';
 
 export default function HomePage() {
   const { items, getStatistics, filterByStatus, filterByType } = useMediaStore();
+  const { totalVisits, uniqueVisitors, homepageViews, movieViews, animeViews, seriesViews, gameViews } = useAnalytics();
   const stats = getStatistics();
   
   const recentlyAdded = items.slice(-6).reverse();
@@ -94,7 +96,7 @@ export default function HomePage() {
       </div>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4">
+      <section className="relative min-h-screen flex items-center justify-center px-4 pt-20">
         <div className="max-w-6xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -169,6 +171,89 @@ export default function HomePage() {
           </motion.div>
         </motion.div>
       </section>
+
+      {/* Featured Poster Wall */}
+      <motion.section
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7 }}
+        className="relative py-20 px-4"
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center gap-3 mb-8">
+            <Sparkles className="w-8 h-8 text-purple-400" />
+            <h2 className="text-3xl font-bold text-white">Featured</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {items.slice(0, 4).map((item) => (
+              <motion.div
+                key={item.id}
+                whileHover={{ scale: 1.05 }}
+                className="relative aspect-[2/3] rounded-2xl overflow-hidden glass-card cursor-pointer group"
+              >
+                {item.poster ? (
+                  <img
+                    src={item.poster}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Play className="w-16 h-16 text-gray-600" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                {item.personalRating && (
+                  <div className="absolute top-3 right-3 bg-yellow-500/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-black">
+                    ⭐ {item.personalRating}
+                  </div>
+                )}
+                <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform">
+                  <h3 className="text-white font-semibold text-lg line-clamp-2">{item.title}</h3>
+                  <p className="text-gray-400 text-sm capitalize">{item.type}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Visitor Analytics */}
+      <motion.section
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.8 }}
+        className="relative py-20 px-4"
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center gap-3 mb-8">
+            <Users className="w-8 h-8 text-purple-400" />
+            <h2 className="text-3xl font-bold text-white">Archive Visitors</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="glass-card rounded-2xl p-6 text-center">
+              <Eye className="w-8 h-8 text-purple-400 mx-auto mb-4" />
+              <p className="text-4xl font-bold text-white mb-2">{totalVisits}</p>
+              <p className="text-gray-400 text-sm">Total Visits</p>
+            </div>
+            <div className="glass-card rounded-2xl p-6 text-center">
+              <Users className="w-8 h-8 text-blue-400 mx-auto mb-4" />
+              <p className="text-4xl font-bold text-white mb-2">{uniqueVisitors}</p>
+              <p className="text-gray-400 text-sm">Unique Visitors</p>
+            </div>
+            <div className="glass-card rounded-2xl p-6 text-center">
+              <Film className="w-8 h-8 text-green-400 mx-auto mb-4" />
+              <p className="text-4xl font-bold text-white mb-2">{movieViews}</p>
+              <p className="text-gray-400 text-sm">Movie Views</p>
+            </div>
+            <div className="glass-card rounded-2xl p-6 text-center">
+              <Tv className="w-8 h-8 text-pink-400 mx-auto mb-4" />
+              <p className="text-4xl font-bold text-white mb-2">{animeViews}</p>
+              <p className="text-gray-400 text-sm">Anime Views</p>
+            </div>
+          </div>
+        </div>
+      </motion.section>
 
       {/* Living Collections */}
       <section className="relative py-20 px-4">

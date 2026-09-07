@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Film, Tv, Gamepad2, Heart, BarChart3, Plus, Folder, Search, Menu, X, Star, Clock } from 'lucide-react';
+import { Home, Film, Tv, Gamepad2, Heart, BarChart3, Plus, Folder, Search, Menu, X, Star, Clock, LogIn, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '@/contexts/AuthContext';
 
 export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { isAdmin, isLoading, login, logout } = useAuth();
 
-  const navItems = [
+  const publicNavItems = [
     { href: '/', label: 'Home', icon: Home },
     { href: '/masterpiece-vault', label: 'Masterpieces', icon: Star },
     { href: '/timeline', label: 'Timeline', icon: Clock },
@@ -22,8 +24,14 @@ export function Header() {
     { href: '/favorites', label: 'Favorites', icon: Heart },
     { href: '/statistics', label: 'Statistics', icon: BarChart3 },
     { href: '/search', label: 'Search', icon: Search },
+  ];
+
+  const adminNavItems = [
+    ...publicNavItems,
     { href: '/admin', label: 'Admin', icon: Plus },
   ];
+
+  const navItems = isAdmin ? adminNavItems : publicNavItems;
 
   return (
     <>
@@ -63,6 +71,32 @@ export function Header() {
               </Link>
             );
           })}
+        </div>
+
+        {/* Auth Button */}
+        <div className="hidden md:flex items-center">
+          {!isLoading && (
+            isAdmin ? (
+              <button
+                onClick={logout}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+              >
+                <LogOut className="w-4 h-4" />
+                Logout
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  const email = prompt('Enter admin email:');
+                  if (email) login(email);
+                }}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+              >
+                <LogIn className="w-4 h-4" />
+                Admin
+              </button>
+            )
+          )}
         </div>
 
         {/* Mobile Menu Button */}

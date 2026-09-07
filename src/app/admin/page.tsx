@@ -10,8 +10,9 @@ import { CollectionsManager } from '@/components/admin/CollectionsManager';
 import { BulkAdd } from '@/components/admin/BulkAdd';
 import { BulkEdit } from '@/components/admin/BulkEdit';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
+import AdminProtection from '@/components/admin/AdminProtection';
 
-export default function AdminPage() {
+function AdminPageContent() {
   const { addItem, collections, items } = useMediaStore();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
@@ -395,5 +396,13 @@ export default function AdminPage() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <AdminProtection>
+      <AdminPageContent />
+    </AdminProtection>
   );
 }
