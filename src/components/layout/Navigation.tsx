@@ -35,12 +35,6 @@ export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
 
-  // DEBUG LOG
-  useEffect(() => {
-    console.log('🔴🔴🔴 DEBUG: Navigation component MOUNTED');
-    console.log('🔴🔴🔴 DEBUG: Current pathname:', pathname);
-  }, [pathname]);
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -56,13 +50,13 @@ export default function Navigation() {
 
   return (
     <>
-      {/* Desktop Navigation - DEBUG MODE: RED BACKGROUND */}
-      <nav style={{ backgroundColor: 'red', zIndex: 99999 }} className="hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 pointer-events-auto">
+      {/* Desktop Navigation */}
+      <nav className="hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[9999] bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl pointer-events-auto">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:shadow-purple-500/50 transition-all">
             <Award className="w-6 h-6 text-white" />
           </div>
-          <span style={{ color: 'white', fontSize: '32px', fontWeight: 'bold' }}>The Archive of Sasidhar</span>
+          <span className="text-lg font-bold text-white tracking-tight group-hover:text-purple-400 transition-colors">The Archive of Sasidhar</span>
         </Link>
 
         <div className="flex items-center gap-1">
@@ -74,8 +68,8 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                style={{ color: 'white', fontSize: '24px', textDecoration: 'none' }}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-white hover:text-white"
+                style={{ textDecoration: 'none' }}
               >
                 <Icon className="w-4 h-4" />
                 <span>{item.label}</span>
@@ -85,15 +79,15 @@ export default function Navigation() {
         </div>
       </nav>
 
-      {/* Mobile Navigation - DEBUG MODE: RED BACKGROUND */}
+      {/* Mobile Navigation */}
       <div className="md:hidden">
         {/* Mobile Header */}
-        <div style={{ backgroundColor: 'red', zIndex: 99999 }} className="flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 pointer-events-auto">
+        <div className="flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[9999] bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl pointer-events-auto">
           <Link href="/" className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
               <Award className="w-6 h-6 text-white" />
             </div>
-            <span style={{ color: 'white', fontSize: '32px', fontWeight: 'bold' }}>The Archive</span>
+            <span className="text-base font-bold text-white tracking-tight">The Archive</span>
           </Link>
 
           <button
@@ -109,13 +103,12 @@ export default function Navigation() {
           <>
             {/* Backdrop */}
             <div
-              style={{ backgroundColor: 'red', zIndex: 100000 }}
-              className="fixed inset-0 backdrop-blur-2xl pointer-events-auto"
+              className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[10000] pointer-events-auto"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
             {/* Full-Screen Drawer */}
-            <div style={{ backgroundColor: 'red', zIndex: 100001 }} className="fixed inset-0 overflow-y-auto pointer-events-auto">
+            <div className="fixed inset-0 bg-black z-[10001] overflow-y-auto pointer-events-auto">
               <div className="flex items-center justify-between p-6 border-b border-white/10">
                 <span className="text-2xl font-bold text-white">Menu</span>
                 <button
@@ -135,8 +128,8 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      style={{ color: 'white', fontSize: '32px', textDecoration: 'none' }}
-                      className="flex items-center gap-4 px-6 py-5 rounded-2xl"
+                      className="flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all text-white hover:text-white"
+                      style={{ textDecoration: 'none' }}
                     >
                       <Icon className="w-7 h-7" />
                       <span>{item.label}</span>
