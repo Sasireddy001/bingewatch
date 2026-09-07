@@ -48,7 +48,7 @@ export default function MasterpieceVaultPage() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-3 gap-6 mb-12"
+          className="grid grid-cols-2 gap-6 mb-12"
         >
           <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6 text-center">
             <p 
@@ -88,26 +88,6 @@ export default function MasterpieceVaultPage() {
               }}
             >
               Avg Rating
-            </p>
-          </div>
-          <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6 text-center">
-            <p 
-              className="font-bold text-[var(--text-primary)] mb-2"
-              style={{ 
-                fontSize: 'var(--font-size-display-lg)',
-                fontFamily: 'var(--font-display)'
-              }}
-            >
-              ∞
-            </p>
-            <p 
-              className="text-[var(--text-secondary)]"
-              style={{ 
-                fontSize: 'var(--font-size-body-sm)',
-                fontFamily: 'var(--font-body)'
-              }}
-            >
-              Impact
             </p>
           </div>
         </motion.div>

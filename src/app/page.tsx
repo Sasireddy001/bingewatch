@@ -10,8 +10,14 @@ import { Award } from 'lucide-react';
 export default function HomePage() {
   const { items, filterByType } = useMediaStore();
   
-  const masterpieces = items.filter((item) => item.personalRating && item.personalRating >= 9).slice(0, 6);
-  const collections = items.filter((item) => item.collections && item.collections.length > 0).slice(0, 6);
+  // Masterpieces: items with rating >= 9
+  const masterpieces = items.filter((item) => item.personalRating && item.personalRating >= 9);
+  
+  // Recently Added: items sorted by createdAt date
+  const recentlyAdded = [...items].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  
+  // Favorites: items explicitly marked as favorite
+  const favorites = items.filter((item) => item.isFavorite);
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
@@ -46,7 +52,7 @@ export default function HomePage() {
                   fontFamily: 'var(--font-body)'
                 }}
               >
-                The highest-rated experiences in my collection.
+                The highest-rated experiences in my collection ({masterpieces.length} items).
               </p>
             </motion.div>
 
@@ -56,7 +62,7 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
               className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
             >
-              {masterpieces.map((item, index) => (
+              {masterpieces.slice(0, 6).map((item, index) => (
                 <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -81,8 +87,8 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Recent Additions */}
-      {items.length > 0 && (
+      {/* Recently Added */}
+      {recentlyAdded.length > 0 && (
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--bg-secondary)]">
           <div className="max-w-[var(--container-xl)] mx-auto">
             <motion.div
@@ -106,7 +112,7 @@ export default function HomePage() {
                   fontFamily: 'var(--font-body)'
                 }}
               >
-                The latest additions to my archive.
+                The latest additions to my archive ({recentlyAdded.length} items).
               </p>
             </motion.div>
 
@@ -116,7 +122,67 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
               className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
             >
-              {items.slice(0, 6).map((item, index) => (
+              {recentlyAdded.slice(0, 6).map((item, index) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * index }}
+                >
+                  <MediaCard
+                    id={item.id}
+                    title={item.title}
+                    poster={item.poster}
+                    banner={item.banner}
+                    type={item.type}
+                    rating={item.personalRating}
+                    year={item.releaseYear}
+                    whyItMattered={item.whyItMattered}
+                    collections={item.collections}
+                  />
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+      )}
+
+      {/* Favorites */}
+      {favorites.length > 0 && (
+        <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--bg-primary)]">
+          <div className="max-w-[var(--container-xl)] mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8"
+            >
+              <h2 
+                className="font-bold text-[var(--text-primary)]"
+                style={{ 
+                  fontSize: 'var(--font-size-heading-xl)',
+                  fontFamily: 'var(--font-heading)'
+                }}
+              >
+                Favorites
+              </h2>
+              <p 
+                className="text-[var(--text-secondary)]"
+                style={{ 
+                  fontSize: 'var(--font-size-body-md)',
+                  fontFamily: 'var(--font-body)'
+                }}
+              >
+                My personal favorites ({favorites.length} items).
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+            >
+              {favorites.slice(0, 6).map((item, index) => (
                 <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 20 }}
