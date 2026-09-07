@@ -45,8 +45,7 @@ export default function MediaCard({
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -4, scale: 1.02 }}
         transition={{ duration: 0.2 }}
-        className="group relative overflow-hidden rounded-[var(--card-radius)] bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] transition-all duration-[var(--transition-base)]"
-        style={{ width: 'var(--card-poster-width-md)' }}
+        className="group relative overflow-hidden rounded-[var(--card-radius)] bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] transition-all duration-[var(--transition-base)] w-full"
       >
         {/* Poster - Compact */}
         <div className="relative aspect-[var(--card-poster-ratio)] overflow-hidden">
