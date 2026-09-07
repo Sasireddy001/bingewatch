@@ -53,11 +53,11 @@ export default function Navigation() {
       {/* Desktop Navigation - Netflix/Linear/Apple TV Style */}
       <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
         isScrolled 
-          ? 'bg-black/90 backdrop-blur-xl border-b border-white/5 shadow-lg' 
-          : 'bg-gradient-to-b from-black/80 to-transparent'
+          ? 'bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl' 
+          : 'bg-gradient-to-b from-black/90 to-transparent'
       }`}>
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-all">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:shadow-purple-500/50 transition-all">
             <Award className="w-6 h-6 text-white" />
           </div>
           <span className="text-lg font-bold text-white tracking-tight group-hover:text-purple-400 transition-colors">The Archive of Sasidhar</span>
@@ -72,7 +72,7 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all no-underline ${
                   isActive
                     ? 'text-white bg-white/10 shadow-md'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -91,11 +91,11 @@ export default function Navigation() {
         {/* Mobile Header */}
         <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
           isScrolled 
-            ? 'bg-black/90 backdrop-blur-xl border-b border-white/5 shadow-lg' 
-            : 'bg-gradient-to-b from-black/80 to-transparent'
+            ? 'bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl' 
+            : 'bg-gradient-to-b from-black/90 to-transparent'
         }`}>
           <Link href="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
               <Award className="w-6 h-6 text-white" />
             </div>
             <span className="text-base font-bold text-white tracking-tight">The Archive</span>
@@ -114,7 +114,7 @@ export default function Navigation() {
           <>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-black/95 backdrop-blur-xl z-[1040] transition-opacity duration-300"
+              className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[1040] transition-opacity duration-300"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
@@ -139,7 +139,7 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all ${
+                      className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all no-underline ${
                         isActive
                           ? 'bg-white/10 text-white border border-white/10'
                           : 'text-gray-400 hover:text-white hover:bg-white/5'

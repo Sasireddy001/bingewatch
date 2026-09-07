@@ -46,6 +46,14 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     if (stored) {
       try {
         const data = JSON.parse(stored);
+        
+        // Auto-repair: If invalid state detected, reset
+        if (data.uniqueVisitors === undefined || data.uniqueVisitors < 0) {
+          console.warn('Invalid analytics state detected, auto-repairing');
+          resetAnalytics();
+          return;
+        }
+        
         setUniqueVisitors(data.uniqueVisitors || 0);
         setMostViewedTitle(data.mostViewedTitle || '');
         setMostViewedCollection(data.mostViewedCollection || '');
