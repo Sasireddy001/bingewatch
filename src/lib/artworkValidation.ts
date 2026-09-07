@@ -11,10 +11,11 @@ export interface ArtworkValidationResult {
 }
 
 // Known correct artwork URLs for key titles - STRICT MAPPING
+// NOTE: Attack on Titan URLs are currently placeholders until correct ones are provided
 const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
   'Attack on Titan': {
-    poster: 'https://image.tmdb.org/t/p/w500/2e8DsXBsWHk6G2e4rMYYJeUvDRY.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
+    poster: '/images/attack-on-titan-poster.jpg',
+    backdrop: '/images/attack-on-titan-backdrop.jpg',
   },
   'Fight Club': {
     poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
@@ -140,9 +141,9 @@ export function validateArtwork(
  */
 function getPlaceholder(type: 'poster' | 'backdrop'): string {
   if (type === 'poster') {
-    return '/images/poster-placeholder.svg';
+    return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3ENo Artwork%3C/text%3E%3C/svg%3E';
   }
-  return '/images/backdrop-placeholder.svg';
+  return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3ENo Artwork%3C/text%3E%3C/svg%3E';
 }
 
 /**
