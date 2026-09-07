@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Heart, Code, Globe } from 'lucide-react';
+import TMDBAttribution from '@/components/ui/TMDBAttribution';
 
 export function Footer() {
   return (
@@ -32,8 +33,11 @@ export function Footer() {
             </a>
           </div>
 
-          <div className="flex items-center gap-2 text-gray-500 text-sm">
-            Made with <Heart className="w-4 h-4 text-red-500 fill-current" /> by Sasidhar
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex items-center gap-2 text-gray-500 text-sm">
+              Made with <Heart className="w-4 h-4 text-red-500 fill-current" /> by Sasidhar
+            </div>
+            <TMDBAttribution />
           </div>
         </div>
       </div>

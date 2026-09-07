@@ -11,6 +11,7 @@ import { CollectionsManager } from '@/components/admin/CollectionsManager';
 import { BulkAdd } from '@/components/admin/BulkAdd';
 import { BulkEdit } from '@/components/admin/BulkEdit';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
+import AddMedia from '@/components/admin/AddMedia';
 import AdminProtection from '@/components/admin/AdminProtection';
 
 function AdminPageContent() {
@@ -18,6 +19,7 @@ function AdminPageContent() {
   const { uniqueVisitors, mostViewedTitle, mostViewedCollection, lastVisitorTimestamp, resetAnalytics } = useAnalytics();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
+  const [showAddMedia, setShowAddMedia] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -71,6 +73,47 @@ function AdminPageContent() {
     });
   };
 
+  const handleImportMedia = async (result: any) => {
+    // Fetch full details from provider
+    try {
+      const response = await fetch(
+        `/api/details?provider=${result.provider}&id=${result.providerId}&type=${result.type}`
+      );
+      const data = await response.json();
+      
+      if (data.details) {
+        // Import with provider metadata
+        addItem({
+          title: data.details.title,
+          description: data.details.description,
+          type: result.type,
+          category: data.details.genres?.[0] || '',
+          genres: data.details.genres || [],
+          poster: data.details.poster,
+          banner: data.details.banner,
+          releaseYear: data.details.releaseYear,
+          status: 'planned',
+          personalRating: 0,
+          personalReview: '',
+          isFavorite: false,
+          runtime: data.details.providerMetadata?.runtime,
+          platform: data.details.providerMetadata?.platforms?.[0],
+          tags: [],
+          collections: [],
+          watchHistory: [],
+          external: {
+            provider: result.provider,
+            id: result.providerId,
+          },
+          providerMetadata: data.details.providerMetadata,
+        });
+        setShowAddMedia(false);
+      }
+    } catch (error) {
+      console.error('Import failed:', error);
+    }
+  };
+
   const tabs = [
     { id: 'add' as const, label: 'Add Content', icon: Plus },
     { id: 'collections' as const, label: 'Collections', icon: FolderPlus },
@@ -106,14 +149,11 @@ function AdminPageContent() {
           <BulkAdd />
           <BulkEdit />
           <button
-            onClick={() => {
-              setIsOpen(true);
-              setActiveTab('add');
-            }}
+            onClick={() => setShowAddMedia(true)}
             className="btn-primary rounded-full px-6 py-3"
           >
             <Plus className="w-5 h-5 mr-2" />
-            Add Item
+            Add Media
           </button>
         </motion.div>
 
@@ -420,6 +460,16 @@ function AdminPageContent() {
               </form>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Add Media Modal */}
+      <AnimatePresence>
+        {showAddMedia && (
+          <AddMedia
+            onImport={handleImportMedia}
+            onCancel={() => setShowAddMedia(false)}
+          />
         )}
       </AnimatePresence>
     </div>
