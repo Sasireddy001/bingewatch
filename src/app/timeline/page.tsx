@@ -138,7 +138,7 @@ export default function TimelinePage() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: yearIndex * 0.1 + 0.2 }}
-                      className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(100px,130px))] gap-2 sm:gap-2.5 justify-start"
+                      className="grid grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(60px,80px))] gap-1.5 sm:gap-2 justify-start"
                     >
                       {itemsByYear[year].map((item: any, index: number) => (
                         <motion.div
