@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Star, Award } from 'lucide-react';
@@ -12,6 +12,9 @@ export default function CollectionDetailPage() {
   const params = useParams();
   const { items, filterByCollection, collections } = useMediaStore();
   const id = params.id as string;
+
+  // DEBUG: Show what we have
+  console.log('CollectionDetailPage DEBUG:', { id, itemsLength: items.length, collectionsLength: collections.length });
 
   // Show loading state if params is not ready
   if (!id) {

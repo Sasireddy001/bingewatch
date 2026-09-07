@@ -121,8 +121,8 @@ export default function CollectionsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Link href={`/collections/${collection.id}`}>
-                    <div className="h-44 relative overflow-hidden rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)] group hover:border-[var(--border-secondary)] transition-all">
+                  <a href={`/collections/${collection.id}`} className="block">
+                    <div className="h-44 relative overflow-hidden rounded-xl bg-[#171717] border border-[#262626] group hover:border-[#404040] transition-all">
                       {/* Gradient Background */}
                       <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
                       
@@ -132,27 +132,24 @@ export default function CollectionsPage() {
                       {/* Content */}
                       <div className="absolute bottom-0 left-0 right-0 p-4">
                         <h3 
-                          className="font-bold text-[var(--text-primary)] mb-1"
-                          style={{ 
-                            fontSize: 'var(--font-size-heading-md)',
-                            fontFamily: 'var(--font-heading)'
-                          }}
+                          className="font-bold text-[#fafafa] mb-1 text-lg"
+                          style={{ fontFamily: 'Manrope, sans-serif' }}
                         >
                           {collection.name}
                         </h3>
                         <p 
-                          className="text-[var(--text-secondary)] text-sm mb-3 line-clamp-2"
-                          style={{ fontFamily: 'var(--font-body)' }}
+                          className="text-[#a3a3a3] text-sm mb-3 line-clamp-2"
+                          style={{ fontFamily: 'Inter, sans-serif' }}
                         >
                           {collection.description}
                         </p>
-                        <div className="flex items-center gap-2 text-[var(--text-tertiary)] text-sm">
+                        <div className="flex items-center gap-2 text-[#737373] text-sm">
                           <Film className="w-4 h-4" />
-                          <span style={{ fontFamily: 'var(--font-body)' }}>{collectionItems.length} items</span>
+                          <span style={{ fontFamily: 'Inter, sans-serif' }}>{collectionItems.length} items</span>
                         </div>
                       </div>
                     </div>
-                  </Link>
+                  </a>
                 </motion.div>
               );
             })}
