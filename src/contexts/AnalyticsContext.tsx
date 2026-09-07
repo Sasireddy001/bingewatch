@@ -72,7 +72,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('analytics', JSON.stringify(data));
     }
 
-    // Update last visitor timestamp
+    // Update last visitor timestamp on every load
     const now = new Date().toISOString();
     setLastVisitorTimestamp(now);
     const currentData = localStorage.getItem('analytics');
