@@ -254,7 +254,7 @@ export default function HomePage() {
                       fontFamily: 'var(--font-body)'
                     }}
                   >
-                    {category.count} items
+                    {category.count === 1 ? '1 item' : `${category.count} items`}
                   </p>
                 </motion.div>
               </Link>

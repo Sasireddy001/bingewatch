@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Search, X, Filter } from 'lucide-react';
 import MediaCard from '@/components/ui/MediaCard';
@@ -10,6 +10,7 @@ import { AdvancedFilters } from '@/components/admin/AdvancedFilters';
 export default function SearchPage() {
   const { searchItems, items, advancedFilter } = useMediaStore();
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedType, setSelectedType] = useState<MediaType | 'all'>('all');
   const [selectedStatus, setSelectedStatus] = useState<MediaStatus | 'all'>('all');
   const [activeAdvancedFilters, setActiveAdvancedFilters] = useState<{
@@ -22,11 +23,19 @@ export default function SearchPage() {
     year?: { min?: number; max?: number };
   }>({});
 
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
   const filteredItems = items.filter((item) => {
-    const matchesQuery = query === '' || 
-      item.title.toLowerCase().includes(query.toLowerCase()) ||
-      item.description.toLowerCase().includes(query.toLowerCase()) ||
-      item.genres.some((g) => g.toLowerCase().includes(query.toLowerCase()));
+    const matchesQuery = debouncedQuery === '' || 
+      item.title.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+      item.description.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+      item.genres.some((g) => g.toLowerCase().includes(debouncedQuery.toLowerCase()));
     
     const matchesType = selectedType === 'all' || item.type === selectedType;
     const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;

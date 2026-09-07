@@ -11,6 +11,40 @@ export default function StatisticsPage() {
   const { getStatistics, items } = useMediaStore();
   const stats = getStatistics();
 
+  // Calculate additional stats
+  const ratedItems = items.filter((i) => i.personalRating);
+  const averageRating = ratedItems.length > 0 
+    ? (ratedItems.reduce((sum, i) => sum + (i.personalRating || 0), 0) / ratedItems.length).toFixed(1)
+    : '0';
+
+  // Rating distribution
+  const ratingDistribution = [0, 0, 0, 0, 0]; // 0-2, 2-4, 4-6, 6-8, 8-10
+  ratedItems.forEach((item) => {
+    const rating = item.personalRating || 0;
+    if (rating <= 2) ratingDistribution[0]++;
+    else if (rating <= 4) ratingDistribution[1]++;
+    else if (rating <= 6) ratingDistribution[2]++;
+    else if (rating <= 8) ratingDistribution[3]++;
+    else ratingDistribution[4]++;
+  });
+
+  // Top genres
+  const genreCounts: Record<string, number> = {};
+  items.forEach((item) => {
+    item.genres.forEach((genre) => {
+      genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+    });
+  });
+  const topGenres = Object.entries(genreCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  // Estimated watch time (rough calculation)
+  const moviesRuntime = items.filter(i => i.type === 'movie').reduce((sum, i) => sum + (i.runtime || 0), 0);
+  const seriesEpisodes = items.filter(i => i.type === 'series').reduce((sum, i) => sum + (i.providerMetadata?.episodes || 0), 0);
+  const animeEpisodes = items.filter(i => i.type === 'anime').reduce((sum, i) => sum + (i.providerMetadata?.episodes || 0), 0);
+  const totalWatchTime = (moviesRuntime + (seriesEpisodes + animeEpisodes) * 24) / 60; // in hours
+
   const statCards = [
     { label: 'Total Items', value: items.length, icon: BarChart3, color: 'from-purple-500 to-pink-500' },
     { label: 'Movies', value: stats.totalMovies, icon: Film, color: 'from-blue-500 to-cyan-500' },
@@ -96,13 +130,95 @@ export default function StatisticsPage() {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-6xl font-bold text-gradient">
-              {items.filter((i) => i.personalRating).length > 0 
-                ? (items.reduce((sum, i) => sum + (i.personalRating || 0), 0) / items.filter((i) => i.personalRating).length).toFixed(1)
-                : '0'}
+              {averageRating}
             </div>
             <div className="text-gray-400">
               <p className="text-sm">out of 10</p>
-              <p className="text-xs">based on {items.filter((i) => i.personalRating).length} rated items</p>
+              <p className="text-xs">based on {ratedItems.length} rated items</p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Rating Distribution */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="glass-card rounded-3xl p-8 mb-12"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <Star className="w-6 h-6 text-yellow-400" />
+            <h2 className="text-2xl font-bold text-white">Rating Distribution</h2>
+          </div>
+          <div className="space-y-3">
+            {ratingDistribution.map((count, index) => {
+              const range = ['0-2', '2-4', '4-6', '6-8', '8-10'][index];
+              const maxCount = Math.max(...ratingDistribution);
+              const percentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+              return (
+                <div key={range} className="flex items-center gap-4">
+                  <span className="text-gray-400 text-sm w-12">{range}</span>
+                  <div className="flex-1 h-4 bg-gray-700 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500"
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+                  <span className="text-white text-sm w-8">{count}</span>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Top Genres */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="glass-card rounded-3xl p-8 mb-12"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <TrendingUp className="w-6 h-6 text-green-400" />
+            <h2 className="text-2xl font-bold text-white">Top 5 Genres</h2>
+          </div>
+          <div className="space-y-3">
+            {topGenres.map(([genre, count], index) => (
+              <div key={genre} className="flex items-center gap-4">
+                <span className="text-white text-sm flex-1">{genre}</span>
+                <div className="flex-1 h-4 bg-gray-700 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-green-500 to-emerald-500 transition-all duration-500"
+                    style={{ width: `${(count / topGenres[0][1]) * 100}%` }}
+                  />
+                </div>
+                <span className="text-white text-sm w-8">{count}</span>
+              </div>
+            ))}
+            {topGenres.length === 0 && (
+              <p className="text-gray-400 text-sm">No genres data available</p>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Estimated Watch Time */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="glass-card rounded-3xl p-8 mb-12"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <Clock className="w-6 h-6 text-blue-400" />
+            <h2 className="text-2xl font-bold text-white">Estimated Watch Time</h2>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-6xl font-bold text-gradient">
+              {totalWatchTime.toFixed(0)}
+            </div>
+            <div className="text-gray-400">
+              <p className="text-sm">hours</p>
+              <p className="text-xs">based on runtime and episodes</p>
             </div>
           </div>
         </motion.div>
