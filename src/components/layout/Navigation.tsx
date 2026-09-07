@@ -51,15 +51,15 @@ export default function Navigation() {
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className="hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[9999] bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl pointer-events-auto">
-        <Link href="/" className="flex items-center gap-3 group">
+      <nav className="hidden md:flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[9999] bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl pointer-events-auto">
+        <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:shadow-purple-500/50 transition-all">
             <Award className="w-6 h-6 text-white" />
           </div>
-          <span className="text-lg font-bold text-white tracking-tight group-hover:text-purple-400 transition-colors">The Archive of Sasidhar</span>
+          <span className="text-lg font-bold text-white tracking-tight group-hover:text-purple-400 transition-colors whitespace-nowrap">The Archive of Sasidhar</span>
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 overflow-x-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -68,11 +68,11 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-white hover:text-white"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-white hover:text-white flex-shrink-0"
                 style={{ textDecoration: 'none' }}
               >
                 <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
+                <span className="whitespace-nowrap">{item.label}</span>
               </Link>
             );
           })}
@@ -83,16 +83,16 @@ export default function Navigation() {
       <div className="md:hidden">
         {/* Mobile Header */}
         <div className="flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[9999] bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl pointer-events-auto">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 flex-shrink-0">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
               <Award className="w-6 h-6 text-white" />
             </div>
-            <span className="text-base font-bold text-white tracking-tight">The Archive</span>
+            <span className="text-base font-bold text-white tracking-tight whitespace-nowrap">The Archive</span>
           </Link>
 
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-all"
+            className="p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-all flex-shrink-0"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -103,13 +103,13 @@ export default function Navigation() {
           <>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[10000] pointer-events-auto"
+              className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[100000] pointer-events-auto"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
             {/* Full-Screen Drawer */}
-            <div className="fixed inset-0 bg-black z-[10001] overflow-y-auto pointer-events-auto">
-              <div className="flex items-center justify-between p-6 border-b border-white/10">
+            <div className="fixed inset-0 bg-black z-[100001] overflow-y-auto pointer-events-auto flex flex-col">
+              <div className="flex items-center justify-between p-6 border-b border-white/10 flex-shrink-0">
                 <span className="text-2xl font-bold text-white">Menu</span>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
@@ -119,7 +119,7 @@ export default function Navigation() {
                 </button>
               </div>
 
-              <div className="p-6 space-y-2">
+              <div className="p-6 space-y-2 flex-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;

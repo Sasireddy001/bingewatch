@@ -5,7 +5,7 @@ import Navigation from "@/components/layout/Navigation";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsProvider } from "@/contexts/AnalyticsContext";
-import PageViewTracker from "@/components/analytics/PageViewTracker";
+// import PageViewTracker from "@/components/analytics/PageViewTracker"; // TEMPORARILY DISABLED
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,7 +29,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
-            <PageViewTracker />
+            {/* <PageViewTracker /> */} {/* TEMPORARILY DISABLED */}
           </AnalyticsProvider>
         </AuthProvider>
       </body>

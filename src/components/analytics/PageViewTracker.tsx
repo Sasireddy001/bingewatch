@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 
 export default function PageViewTracker() {
   const pathname = usePathname();
@@ -10,7 +10,7 @@ export default function PageViewTracker() {
 
   useEffect(() => {
     trackPageView(pathname);
-  }, [pathname, trackPageView]);
+  }, [pathname]); // Removed trackPageView from dependencies
 
   return null;
 }

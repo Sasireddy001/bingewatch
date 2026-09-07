@@ -94,6 +94,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const trackPageView = (page: string, title?: string) => {
     if (!isInitialized) return;
 
+    // Update page views
     setPageViews((prev) => {
       const newPageViews = {
         ...prev,
@@ -139,16 +140,18 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         });
       }
 
-      // Save to localStorage
-      const stored = localStorage.getItem('analytics');
-      const data = stored ? JSON.parse(stored) : {};
-      data.pageViews = newPageViews;
-      data.titleViews = titleViews;
-      data.collectionViews = collectionViews;
-      data.mostViewedTitle = mostViewedTitle;
-      data.mostViewedCollection = mostViewedCollection;
-      data.lastVisitorTimestamp = lastVisitorTimestamp;
-      localStorage.setItem('analytics', JSON.stringify(data));
+      // Save to localStorage (outside the state update)
+      setTimeout(() => {
+        const stored = localStorage.getItem('analytics');
+        const data = stored ? JSON.parse(stored) : {};
+        data.pageViews = newPageViews;
+        data.titleViews = titleViews;
+        data.collectionViews = collectionViews;
+        data.mostViewedTitle = mostViewedTitle;
+        data.mostViewedCollection = mostViewedCollection;
+        data.lastVisitorTimestamp = lastVisitorTimestamp;
+        localStorage.setItem('analytics', JSON.stringify(data));
+      }, 0);
 
       return newPageViews;
     });
