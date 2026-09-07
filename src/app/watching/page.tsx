@@ -1,7 +1,7 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { MediaCard } from '@/components/media/MediaCard';
+import MediaCard from '@/components/ui/MediaCard';
 import { Clock } from 'lucide-react';
 
 export default function WatchingPage() {
@@ -24,7 +24,18 @@ export default function WatchingPage() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
           {watching.map((item) => (
-            <MediaCard key={item.id} item={item} />
+            <MediaCard
+              key={item.id}
+              id={item.id}
+              title={item.title}
+              poster={item.poster}
+              banner={item.banner}
+              type={item.type}
+              rating={item.personalRating}
+              year={item.releaseYear}
+              whyItMattered={item.whyItMattered}
+              collections={item.collections}
+            />
           ))}
         </div>
       )}

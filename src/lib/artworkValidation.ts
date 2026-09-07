@@ -10,6 +10,22 @@ export interface ArtworkValidationResult {
   error?: string;
 }
 
+// Known correct artwork URLs for key titles
+const KNOWN_ARTWORK = {
+  'Attack on Titan': {
+    poster: 'https://image.tmdb.org/t/p/w500/2e8DsXBsWHk6G2e4rMYYJeUvDRY.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
+  },
+  'Fight Club': {
+    poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
+  },
+  'Game of Thrones': {
+    poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
+  },
+};
+
 /**
  * Validate artwork URL
  * Rules:
@@ -17,8 +33,13 @@ export interface ArtworkValidationResult {
  * 2. Must be from trusted sources (TMDB, Jikan, RAWG, etc.)
  * 3. Must not be empty
  * 4. Must match the expected format
+ * 5. For known titles, must match known correct URLs
  */
-export function validateArtwork(url: string, type: 'poster' | 'backdrop'): ArtworkValidationResult {
+export function validateArtwork(
+  url: string,
+  type: 'poster' | 'backdrop',
+  title?: string
+): ArtworkValidationResult {
   // Check if URL is empty
   if (!url || url.trim() === '') {
     return {
@@ -56,6 +77,21 @@ export function validateArtwork(url: string, type: 'poster' | 'backdrop'): Artwo
       url: getPlaceholder(type),
       error: 'Untrusted domain',
     };
+  }
+
+  // For known titles, validate against known correct artwork
+  if (title && KNOWN_ARTWORK[title as keyof typeof KNOWN_ARTWORK]) {
+    const knownArtwork = KNOWN_ARTWORK[title as keyof typeof KNOWN_ARTWORK];
+    const expectedUrl = type === 'poster' ? knownArtwork.poster : knownArtwork.backdrop;
+    
+    if (url !== expectedUrl) {
+      console.error(`Artwork mismatch for "${title}": Expected ${expectedUrl}, got ${url}`);
+      return {
+        isValid: false,
+        url: expectedUrl, // Use the correct URL
+        error: 'Artwork mismatch - using correct artwork',
+      };
+    }
   }
 
   // Check if URL matches expected format
@@ -96,8 +132,8 @@ export function validateMediaArtwork(
   poster: ArtworkValidationResult;
   backdrop: ArtworkValidationResult;
 } {
-  const posterValidation = validateArtwork(poster, 'poster');
-  const backdropValidation = validateArtwork(backdrop, 'backdrop');
+  const posterValidation = validateArtwork(poster, 'poster', title);
+  const backdropValidation = validateArtwork(backdrop, 'backdrop', title);
 
   // Log validation errors
   if (!posterValidation.isValid) {

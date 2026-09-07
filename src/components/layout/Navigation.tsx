@@ -1,176 +1,154 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  Home, 
-  Award, 
-  Timeline, 
-  Film, 
-  Tv, 
-  Gamepad2, 
-  Heart, 
-  Search, 
-  FolderOpen,
-  X,
-  Menu
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Search, Award, Menu, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 const navItems = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/masterpiece-vault', label: 'Masterpieces', icon: Award },
-  { href: '/timeline', label: 'Journey', icon: Timeline },
-  { href: '/movies', label: 'Movies', icon: Film },
-  { href: '/anime', label: 'Anime', icon: Tv },
-  { href: '/series', label: 'Series', icon: Tv },
-  { href: '/games', label: 'Games', icon: Gamepad2 },
-  { href: '/collections', label: 'Collections', icon: FolderOpen },
-  { href: '/favorites', label: 'Favorites', icon: Heart },
-  { href: '/search', label: 'Search', icon: Search },
+  { href: '/', label: 'Home' },
+  { href: '/masterpiece-vault', label: 'Masterpieces' },
+  { href: '/movies', label: 'Movies' },
+  { href: '/anime', label: 'Anime' },
+  { href: '/series', label: 'Series' },
+  { href: '/games', label: 'Games' },
+  { href: '/collections', label: 'Collections' },
+  { href: '/favorites', label: 'Favorites' },
 ];
 
 export default function Navigation() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Close drawer on route change
+  // Close mobile menu when switching to desktop
   useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
+    if (!isMobile && mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }, [isMobile, mobileMenuOpen]);
 
   return (
-    <>
-      {/* Desktop Navigation */}
-      <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-black/90 backdrop-blur-xl border-b border-white/10' 
-          : 'bg-transparent'
-      }`}>
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:shadow-purple-500/50 transition-all group-hover:scale-105">
-            <Award className="w-7 h-7 text-white" />
+    <nav className="sticky top-0 z-[var(--z-sticky)] bg-[var(--bg-primary)]/95 backdrop-blur-xl border-b border-[var(--border-primary)]">
+      <div className="max-w-[var(--container-xl)] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Left: Brand */}
+          <div className="flex-shrink-0">
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-accent-500)] flex items-center justify-center group-hover:scale-105 transition-transform duration-[var(--transition-base)]">
+                <Award className="w-6 h-6 text-[var(--text-primary)]" />
+              </div>
+              <span 
+                className="text-xl font-bold text-[var(--text-primary)] tracking-tight"
+                style={{ fontFamily: 'var(--font-heading)' }}
+              >
+                The Archive
+              </span>
+            </Link>
           </div>
-          <span className="text-xl font-bold text-white tracking-tight whitespace-nowrap">The Archive</span>
-        </Link>
 
-        <div className="flex items-center gap-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all pointer-events-auto ${
-                  isActive
-                    ? 'text-white bg-white/10'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span className="whitespace-nowrap">{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Mobile Navigation */}
-      <div className="md:hidden">
-        {/* Mobile Header */}
-        <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
-          isScrolled 
-            ? 'bg-black/90 backdrop-blur-xl border-b border-white/10' 
-            : 'bg-transparent'
-        }`}>
-          <Link href="/" className="flex items-center gap-3 flex-shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
-              <Award className="w-6 h-6 text-white" />
+          {/* Center: Navigation - Desktop Only */}
+          {!isMobile && (
+            <div className="flex items-center" style={{ gap: 'var(--space-6)' }}>
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-sm font-medium transition-colors duration-[var(--transition-base)] whitespace-nowrap"
+                  style={{ 
+                    color: pathname === item.href ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    fontFamily: 'var(--font-body)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--text-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = pathname === item.href ? 'var(--text-primary)' : 'var(--text-secondary)';
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
-            <span className="text-lg font-bold text-white tracking-tight whitespace-nowrap">The Archive</span>
-          </Link>
+          )}
 
-          <button
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="p-3 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-all"
-          >
-            <Menu className="w-6 h-6" />
-          </button>
+          {/* Right: Search & Mobile Menu */}
+          <div className="flex items-center gap-4">
+            {/* Search - Desktop Only */}
+            {!isMobile && (
+              <Link
+                href="/search"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-elevated)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] transition-all duration-[var(--transition-base)]"
+              >
+                <Search className="w-4 h-4 text-[var(--text-secondary)]" />
+                <span 
+                  className="text-sm font-medium text-[var(--text-secondary)]"
+                  style={{ fontFamily: 'var(--font-body)' }}
+                >
+                  Search
+                </span>
+              </Link>
+            )}
+
+            {/* Mobile Menu Button - Mobile Only */}
+            {isMobile && (
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6 text-[var(--text-primary)]" />
+                ) : (
+                  <Menu className="w-6 h-6 text-[var(--text-primary)]" />
+                )}
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Full-Screen Modal Drawer */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <>
-              {/* Backdrop */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="fixed inset-0 bg-black/80 backdrop-blur-xl z-[1040]"
-                onClick={() => setIsMobileMenuOpen(false)}
-              />
-
-              {/* Full-Screen Modal */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className="fixed inset-0 bg-black z-[1050] overflow-y-auto"
+        {/* Mobile Menu - Mobile Only */}
+        {isMobile && mobileMenuOpen && (
+          <div className="border-t border-[var(--border-primary)] py-4">
+            <div className="flex flex-col gap-2">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-4 py-3 rounded-lg transition-colors"
+                  style={{ 
+                    backgroundColor: pathname === item.href ? 'var(--bg-secondary)' : 'transparent',
+                    color: pathname === item.href ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    fontFamily: 'var(--font-body)'
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Link
+                href="/search"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-3 rounded-lg flex items-center gap-2 text-[var(--text-secondary)]"
+                style={{ fontFamily: 'var(--font-body)' }}
               >
-                <div className="flex items-center justify-between p-6 border-b border-white/10">
-                  <span className="text-2xl font-bold text-white">Menu</span>
-                  <button
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="p-3 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-all"
-                  >
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
-
-                <div className="p-6 space-y-2">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname === item.href;
-                    
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={`flex items-center gap-4 px-6 py-5 rounded-2xl text-xl font-semibold transition-all pointer-events-auto ${
-                          isActive
-                            ? 'bg-white/10 text-white'
-                            : 'text-gray-400 hover:text-white hover:bg-white/5'
-                        }`}
-                      >
-                        <Icon className="w-7 h-7" />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
+                <Search className="w-4 h-4" />
+                Search
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* Spacer for fixed navigation */}
-      <div className="h-20" />
-    </>
+    </nav>
   );
 }

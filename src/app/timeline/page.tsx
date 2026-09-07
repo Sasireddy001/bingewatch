@@ -34,7 +34,7 @@ export default function TimelinePage() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-16 pt-24 text-center"
+          className="mb-16 text-center"
         >
           <motion.div
             animate={{ rotate: 360 }}

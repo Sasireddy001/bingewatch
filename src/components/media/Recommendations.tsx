@@ -2,7 +2,7 @@
 
 import { useMediaStore } from '@/store/mediaStore';
 import { Lightbulb, ArrowRight } from 'lucide-react';
-import { MediaCard } from '@/components/media/MediaCard';
+import MediaCard from '@/components/ui/MediaCard';
 import { useState, useEffect } from 'react';
 
 export function Recommendations({ itemId }: { itemId: string }) {
@@ -34,7 +34,18 @@ export function Recommendations({ itemId }: { itemId: string }) {
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {recommendedItems.map((item: any) => (
-          <MediaCard key={item.id} item={item} />
+          <MediaCard
+            key={item.id}
+            id={item.id}
+            title={item.title}
+            poster={item.poster}
+            banner={item.banner}
+            type={item.type}
+            rating={item.personalRating}
+            year={item.releaseYear}
+            whyItMattered={item.whyItMattered}
+            collections={item.collections}
+          />
         ))}
       </div>
     </div>

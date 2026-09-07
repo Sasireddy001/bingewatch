@@ -174,3 +174,38 @@
   --z-popover: 1060;
   --z-tooltip: 1070;
 }
+
+/* ========================================
+   CONTAINER WIDTHS
+   ======================================== */
+:root {
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1536px;
+  --container-max: 1920px;
+}
+
+/* ========================================
+   CARD DIMENSIONS
+   ======================================== */
+:root {
+  --card-poster-ratio: 2/3;
+  --card-poster-width-sm: 140px;
+  --card-poster-width-md: 180px;
+  --card-poster-width-lg: 220px;
+  --card-poster-width-xl: 260px;
+  --card-padding: 12px;
+  --card-radius: 8px;
+}
+
+/* ========================================
+   GRID SYSTEM
+   ======================================== */
+:root {
+  --grid-gap-sm: 12px;
+  --grid-gap-md: 16px;
+  --grid-gap-lg: 24px;
+  --grid-gap-xl: 32px;
+}

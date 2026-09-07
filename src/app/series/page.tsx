@@ -1,10 +1,11 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Tv, Filter } from 'lucide-react';
+import { Tv } from 'lucide-react';
 import { motion } from 'framer-motion';
-import MediaCard from '@/components/ui/MediaCard';
 import { useState } from 'react';
+import MediaCard from '@/components/ui/MediaCard';
+import SegmentedControl from '@/components/ui/SegmentedControl';
 
 export default function SeriesPage() {
   const { items, filterByType } = useMediaStore();
@@ -23,25 +24,42 @@ export default function SeriesPage() {
     }
   });
 
+  const sortOptions = [
+    { value: 'recent' as const, label: 'Recent' },
+    { value: 'rating' as const, label: 'Rating' },
+    { value: 'title' as const, label: 'Title' },
+  ];
+
   return (
-    <div className="min-h-screen bg-black pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
+      <div className="max-w-[var(--container-xl)] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12 pt-24"
+          className="mb-8"
         >
           <div className="flex items-center gap-3 mb-4">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            <Tv className="w-6 h-6 text-[var(--color-primary-500)]" />
+            <h1 
+              className="font-bold text-[var(--text-primary)]"
+              style={{ 
+                fontSize: 'var(--font-size-heading-xl)',
+                fontFamily: 'var(--font-heading)'
+              }}
             >
-              <Tv className="w-8 h-8 text-purple-500" />
-            </motion.div>
-            <h1 className="text-4xl font-bold text-white">Series</h1>
+              Series
+            </h1>
           </div>
-          <p className="text-gray-400 text-lg">Your TV series collection</p>
+          <p 
+            className="text-[var(--text-secondary)]"
+            style={{ 
+              fontSize: 'var(--font-size-body-md)',
+              fontFamily: 'var(--font-body)'
+            }}
+          >
+            Your TV series collection ({series.length} items)
+          </p>
         </motion.div>
 
         {/* Sort Options */}
@@ -49,31 +67,13 @@ export default function SeriesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="flex items-center gap-4 mb-8"
+          className="mb-8"
         >
-          <div className="flex items-center gap-2 text-gray-400">
-            <Filter className="w-5 h-5" />
-            <span className="text-sm">Sort by:</span>
-          </div>
-          <div className="flex gap-2">
-            {[
-              { value: 'recent' as const, label: 'Recent' },
-              { value: 'rating' as const, label: 'Rating' },
-              { value: 'title' as const, label: 'Title' },
-            ].map((option) => (
-              <button
-                key={option.value}
-                onClick={() => setSortBy(option.value)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  sortBy === option.value
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white'
-                    : 'bg-white/10 text-gray-400 hover:bg-white/20'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            options={sortOptions}
+            value={sortBy}
+            onChange={(value) => setSortBy(value as typeof sortBy)}
+          />
         </motion.div>
 
         {series.length === 0 ? (
@@ -82,10 +82,24 @@ export default function SeriesPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="bg-white/5 border border-white/10 rounded-3xl p-16 max-w-2xl mx-auto backdrop-blur-sm">
-              <Tv className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-2xl font-bold text-white mb-4">No series yet</h2>
-              <p className="text-gray-400 mb-8">
+            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
+              <Tv className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+              <h2 
+                className="font-bold text-[var(--text-primary)] mb-4"
+                style={{ 
+                  fontSize: 'var(--font-size-heading-lg)',
+                  fontFamily: 'var(--font-heading)'
+                }}
+              >
+                No series yet
+              </h2>
+              <p 
+                className="text-[var(--text-secondary)] mb-8"
+                style={{ 
+                  fontSize: 'var(--font-size-body-md)',
+                  fontFamily: 'var(--font-body)'
+                }}
+              >
                 Start adding your favorite series to build your collection.
               </p>
             </div>
@@ -102,7 +116,7 @@ export default function SeriesPage() {
                 key={item.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 * index }}
+                transition={{ delay: 0.05 * index }}
               >
                 <MediaCard
                   id={item.id}

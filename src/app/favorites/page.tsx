@@ -16,7 +16,7 @@ export default function FavoritesPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12 pt-24"
+          className="mb-12"
         >
           <div className="flex items-center gap-3 mb-4">
             <motion.div

@@ -89,7 +89,7 @@ const showcaseItems: MediaItem[] = [
     type: 'anime',
     category: 'Dark Fantasy',
     genres: ['Action', 'Drama', 'Fantasy'],
-    poster: 'https://image.tmdb.org/t/p/w500/rX1jZ8tIzSYDg5uRkZLk9kq8j9z.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/2e8DsXBsWHk6G2e4rMYYJeUvDRY.jpg',
     banner: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
     releaseYear: 2013,
     status: 'completed',
