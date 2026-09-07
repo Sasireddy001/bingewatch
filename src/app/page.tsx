@@ -104,7 +104,7 @@ export default function HomePage() {
       </div>
 
       {/* Hero Section - Netflix-style Full-Width Hero */}
-      <section className="relative h-screen overflow-hidden -mt-16">
+      <section className="relative h-screen overflow-hidden -mt-20 pointer-events-none">
         <AnimatePresence mode="wait">
           {featuredItems.map((item, index) => (
             activeIndex === index && (
@@ -135,7 +135,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60" />
                 
                 {/* Content - Left Aligned */}
-                <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24 pt-16">
+                <div className="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-24 pt-20 pointer-events-auto">
                   <div className="max-w-3xl">
                     <motion.div
                       initial={{ opacity: 0, x: -30 }}

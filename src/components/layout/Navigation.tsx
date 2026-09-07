@@ -51,7 +51,7 @@ export default function Navigation() {
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
+      <nav className={`hidden md:flex items-center justify-between px-8 py-4 fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 pointer-events-auto ${
         isScrolled 
           ? 'bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl' 
           : 'bg-gradient-to-b from-black/90 to-transparent'
@@ -89,7 +89,7 @@ export default function Navigation() {
       {/* Mobile Navigation - Full-Screen Drawer */}
       <div className="md:hidden">
         {/* Mobile Header */}
-        <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[1030] transition-all duration-300 ${
+        <div className={`flex items-center justify-between px-6 py-4 fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 pointer-events-auto ${
           isScrolled 
             ? 'bg-black/95 backdrop-blur-2xl border-b border-white/5 shadow-xl' 
             : 'bg-gradient-to-b from-black/90 to-transparent'
@@ -114,12 +114,12 @@ export default function Navigation() {
           <>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[1040] transition-opacity duration-300"
+              className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[10000] transition-opacity duration-300 pointer-events-auto"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
             {/* Full-Screen Drawer */}
-            <div className="fixed inset-0 bg-black z-[1050] overflow-y-auto">
+            <div className="fixed inset-0 bg-black z-[10001] overflow-y-auto pointer-events-auto">
               <div className="flex items-center justify-between p-6 border-b border-white/10">
                 <span className="text-2xl font-bold text-white">Menu</span>
                 <button
