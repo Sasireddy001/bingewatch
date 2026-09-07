@@ -14,6 +14,7 @@ interface AnalyticsContextType {
   trackPageView: (page: string) => void;
   getTopPages: () => { page: string; views: number }[];
   getTopContent: () => { title: string; views: number }[];
+  resetAnalytics: () => void;
 }
 
 const AnalyticsContext = createContext<AnalyticsContextType | undefined>(undefined);
@@ -41,12 +42,36 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const [contentViews, setContentViews] = useState<Record<string, number>>({});
   const [isInitialized, setIsInitialized] = useState(false);
 
+  const resetAnalytics = () => {
+    localStorage.removeItem('analytics');
+    localStorage.removeItem('visitorId');
+    localStorage.removeItem('sessionId');
+    setTotalVisits(0);
+    setUniqueVisitors(0);
+    setHomepageViews(0);
+    setCollectionViews(0);
+    setMovieViews(0);
+    setAnimeViews(0);
+    setSeriesViews(0);
+    setGameViews(0);
+    setPageViews({});
+    setContentViews({});
+  };
+
   useEffect(() => {
     // Load analytics from localStorage
     const stored = localStorage.getItem('analytics');
     if (stored) {
       try {
         const data = JSON.parse(stored);
+        
+        // Validate data - if invalid state, reset
+        if (data.totalVisits > 0 && data.uniqueVisitors === 0) {
+          console.warn('Invalid analytics state detected, resetting');
+          resetAnalytics();
+          return;
+        }
+        
         setTotalVisits(data.totalVisits || 0);
         setUniqueVisitors(data.uniqueVisitors || 0);
         setHomepageViews(data.homepageViews || 0);
@@ -59,6 +84,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         setContentViews(data.contentViews || {});
       } catch (e) {
         console.error('Failed to parse analytics data:', e);
+        resetAnalytics();
       }
     }
 
@@ -161,6 +187,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         trackPageView,
         getTopPages,
         getTopContent,
+        resetAnalytics,
       }}
     >
       {children}

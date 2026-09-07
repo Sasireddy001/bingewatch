@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
+import { useAnalytics } from '@/contexts/AnalyticsContext';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
-import { Plus, X, Star, Heart, LayoutDashboard, Database, FolderPlus, Sparkles, Users, BarChart3 } from 'lucide-react';
+import { Plus, X, Star, Heart, LayoutDashboard, Database, FolderPlus, Sparkles, Users, BarChart3, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DataBackup } from '@/components/admin/DataBackup';
 import { CollectionsManager } from '@/components/admin/CollectionsManager';
@@ -14,6 +15,7 @@ import AdminProtection from '@/components/admin/AdminProtection';
 
 function AdminPageContent() {
   const { addItem, collections, items } = useMediaStore();
+  const { totalVisits, uniqueVisitors, resetAnalytics } = useAnalytics();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
   const [formData, setFormData] = useState({
@@ -171,6 +173,28 @@ function AdminPageContent() {
               <h3 className="text-xl font-bold text-white">Smart Import</h3>
             </div>
             <p className="text-gray-400 text-sm">Auto-fetch from APIs</p>
+          </motion.div>
+
+          {/* Reset Analytics Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="bento-card cursor-pointer hover:border-red-500/50"
+            onClick={() => {
+              if (confirm('Are you sure you want to reset all analytics data? This cannot be undone.')) {
+                resetAnalytics();
+              }
+            }}
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <RotateCcw className="w-6 h-6 text-red-400" />
+              <h3 className="text-xl font-bold text-white">Reset Analytics</h3>
+            </div>
+            <p className="text-gray-400 text-sm">Clear all visitor data</p>
+            <div className="mt-4 pt-4 border-t border-white/10">
+              <p className="text-xs text-gray-500">Current: {totalVisits} visits, {uniqueVisitors} unique</p>
+            </div>
           </motion.div>
         </div>
 
