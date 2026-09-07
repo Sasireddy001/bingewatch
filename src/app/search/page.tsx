@@ -47,25 +47,19 @@ export default function SearchPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
+    <div className="min-h-screen bg-[#0a0a0a] pb-12 pt-24">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 
-            className="font-bold text-[var(--text-primary)] mb-2"
-            style={{ 
-              fontSize: 'var(--font-size-heading-xl)',
-              fontFamily: 'var(--font-heading)'
-            }}
+          <h1
+            className="font-bold text-[#fafafa] mb-2 text-3xl"
+            style={{ fontFamily: 'Manrope, sans-serif' }}
           >
             Search
           </h1>
-          <p 
-            className="text-[var(--text-secondary)]"
-            style={{ 
-              fontSize: 'var(--font-size-body-md)',
-              fontFamily: 'var(--font-body)'
-            }}
+          <p
+            className="text-[#a3a3a3]"
+            style={{ fontFamily: 'Inter, sans-serif' }}
           >
             Find your favorite movies, anime, series, and games
           </p>
@@ -74,19 +68,19 @@ export default function SearchPage() {
         {/* Search Bar - Modern Centered Design */}
         <div className="relative mb-8">
           <div className="relative max-w-2xl mx-auto">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] w-5 h-5 pointer-events-none" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373] w-5 h-5 pointer-events-none z-10" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
-              className="w-full bg-[var(--bg-secondary)] border-2 border-[var(--border-primary)] rounded-2xl py-4 pl-12 pr-12 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--color-primary-500)] focus:ring-4 focus:ring-[var(--color-primary-500)]/20 transition-all text-lg"
-              style={{ fontFamily: 'var(--font-body)' }}
+              className="w-full bg-[#171717] border-2 border-[#262626] rounded-2xl py-4 pl-12 pr-14 text-[#fafafa] placeholder-[#737373] focus:outline-none focus:border-[#a855f7] focus:ring-4 focus:ring-[#a855f7]/20 transition-all text-lg"
+              style={{ fontFamily: 'Inter, sans-serif' }}
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all rounded-xl p-2"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-10"
                 title="Clear search"
               >
                 <X className="w-5 h-5" />
@@ -98,12 +92,12 @@ export default function SearchPage() {
         {/* Filters */}
         <div className="flex flex-wrap gap-4 mb-8">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[var(--text-tertiary)]" />
+            <Filter className="w-5 h-5 text-[#737373]" />
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value as MediaType | 'all')}
-              className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-lg px-4 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-500)]"
-              style={{ fontFamily: 'var(--font-body)' }}
+              className="bg-[#171717] border border-[#262626] rounded-lg px-4 py-2 text-[#fafafa] focus:outline-none focus:ring-2 focus:ring-[#a855f7]"
+              style={{ fontFamily: 'Inter, sans-serif' }}
             >
               <option value="all">All Types</option>
               <option value="movie">Movies</option>
@@ -112,12 +106,12 @@ export default function SearchPage() {
               <option value="game">Games</option>
             </select>
           </div>
-          
+
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as MediaStatus | 'all')}
-            className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-lg px-4 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-500)]"
-            style={{ fontFamily: 'var(--font-body)' }}
+            className="bg-[#171717] border border-[#262626] rounded-lg px-4 py-2 text-[#fafafa] focus:outline-none focus:ring-2 focus:ring-[#a855f7]"
+            style={{ fontFamily: 'Inter, sans-serif' }}
           >
             <option value="all">All Status</option>
             <option value="watching">Watching</option>
@@ -132,12 +126,9 @@ export default function SearchPage() {
 
         {/* Results */}
         <div className="mb-4">
-          <p 
-            className="text-[var(--text-secondary)]"
-            style={{ 
-              fontSize: 'var(--font-size-body-sm)',
-              fontFamily: 'var(--font-body)'
-            }}
+          <p
+            className="text-[#a3a3a3] text-sm"
+            style={{ fontFamily: 'Inter, sans-serif' }}
           >
             {filteredItems.length} {filteredItems.length === 1 ? 'result' : 'results'}
           </p>
@@ -145,19 +136,16 @@ export default function SearchPage() {
 
         {filteredItems.length === 0 ? (
           <div className="text-center py-20">
-            <Search className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-4" />
-            <p 
-              className="text-[var(--text-secondary)] mb-4"
-              style={{ 
-                fontSize: 'var(--font-size-body-md)',
-                fontFamily: 'var(--font-body)'
-              }}
+            <Search className="w-16 h-16 text-[#737373] mx-auto mb-4" />
+            <p
+              className="text-[#a3a3a3] mb-4"
+              style={{ fontFamily: 'Inter, sans-serif' }}
             >
               No results found.
             </p>
-            <p 
-              className="text-[var(--text-tertiary)] text-sm"
-              style={{ fontFamily: 'var(--font-body)' }}
+            <p
+              className="text-[#737373] text-sm"
+              style={{ fontFamily: 'Inter, sans-serif' }}
             >
               Try adjusting your search or filters.
             </p>

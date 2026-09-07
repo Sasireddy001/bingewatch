@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Star, Award } from 'lucide-react';
@@ -11,13 +11,19 @@ import MediaCard from '@/components/ui/MediaCard';
 export default function CollectionDetailPage() {
   const params = useParams();
   const { items, filterByCollection, collections } = useMediaStore();
+  const [isMounted, setIsMounted] = useState(false);
   const id = params.id as string;
-  
-  // Show loading state if params is not ready
-  if (!id) {
+
+  // Ensure component is mounted before rendering to avoid hydration issues
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Show loading state if not mounted or params is not ready
+  if (!isMounted || !id) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-[var(--text-secondary)]">Loading collection...</div>
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <div className="text-[#a3a3a3]">Loading collection...</div>
       </div>
     );
   }
@@ -70,10 +76,10 @@ export default function CollectionDetailPage() {
 
   if (!collection) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">Collection Not Found: {id}</h1>
-          <Link href="/collections" className="text-[var(--color-primary-500)] hover:underline">
+          <h1 className="text-2xl font-bold text-[#fafafa] mb-4">Collection Not Found: {id}</h1>
+          <Link href="/collections" className="text-[#a855f7] hover:underline">
             Back to Collections
           </Link>
         </div>
@@ -82,7 +88,7 @@ export default function CollectionDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12">
+    <div className="min-h-screen bg-[#0a0a0a] pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -90,39 +96,33 @@ export default function CollectionDetailPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <Link 
+          <Link
             href="/collections"
-            className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-[#a3a3a3] hover:text-[#fafafa] mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Collections
           </Link>
-          
+
           <div className="flex items-center gap-4 mb-4">
             <div className="text-6xl">{collection.icon}</div>
             <div>
-              <h1 
-                className="font-bold text-[var(--text-primary)]"
-                style={{ 
-                  fontSize: 'var(--font-size-heading-xl)',
-                  fontFamily: 'var(--font-heading)'
-                }}
+              <h1
+                className="font-bold text-[#fafafa] text-2xl md:text-3xl"
+                style={{ fontFamily: 'Manrope, sans-serif' }}
               >
                 {collection.name}
               </h1>
-              <p 
-                className="text-[var(--text-secondary)]"
-                style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
-                }}
+              <p
+                className="text-[#a3a3a3]"
+                style={{ fontFamily: 'Inter, sans-serif' }}
               >
                 {collection.description}
               </p>
             </div>
           </div>
-          
-          <div className="flex items-center gap-4 text-[var(--text-tertiary)]">
+
+          <div className="flex items-center gap-4 text-[#737373]">
             <span className="text-sm">{collectionItems.length} items</span>
           </div>
         </motion.div>
@@ -133,23 +133,17 @@ export default function CollectionDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
-              <Award className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
-              <h2 
-                className="font-bold text-[var(--text-primary)] mb-4"
-                style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
-                }}
+            <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
+              <Award className="w-16 h-16 text-[#737373] mx-auto mb-6" />
+              <h2
+                className="font-bold text-[#fafafa] mb-4 text-xl"
+                style={{ fontFamily: 'Manrope, sans-serif' }}
               >
                 No items in this collection yet
               </h2>
-              <p 
-                className="text-[var(--text-secondary)]"
-                style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
-                }}
+              <p
+                className="text-[#a3a3a3]"
+                style={{ fontFamily: 'Inter, sans-serif' }}
               >
                 Add content to see it here.
               </p>
