@@ -13,8 +13,8 @@ export interface ArtworkValidationResult {
 // Known correct artwork URLs for key titles - STRICT MAPPING
 const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
   'Attack on Titan': {
-    poster: 'https://image.tmdb.org/t/p/w500/2e8DsXBsWHk6G2e4rMYYJeUvDRY.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
   },
   'Fight Club': {
     poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
