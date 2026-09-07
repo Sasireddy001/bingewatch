@@ -1,13 +1,17 @@
 'use client';
 
+import React from 'react';
 import { useMediaStore } from '@/store/mediaStore';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, Star, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import MediaCard from '@/components/ui/MediaCard';
 
-export default function CollectionDetailPage({ params }: { params: { id: string } }) {
+export default function CollectionDetailPage() {
+  const params = useParams();
   const { items, filterByCollection, collections } = useMediaStore();
+  const id = params.id as string;
   
   // Find the collection
   const predefinedCollections = [
@@ -34,24 +38,24 @@ export default function CollectionDetailPage({ params }: { params: { id: string 
     },
   ];
 
-  const collection = predefinedCollections.find(c => c.id === params.id) || 
-                    collections.find(c => c.id === params.id);
+  const collection = predefinedCollections.find(c => c.id === id) || 
+                    collections.find(c => c.id === id);
   
   // Calculate items for predefined collections
   let collectionItems: any[] = [];
   if (collection) {
-    const predefined = predefinedCollections.find(c => c.id === params.id);
+    const predefined = predefinedCollections.find(c => c.id === id);
     if (predefined) {
       // Calculate items based on predefined collection logic
-      if (params.id === 'mind-blowing') {
+      if (id === 'mind-blowing') {
         collectionItems = items.filter((i) => i.personalRating && i.personalRating >= 8.5);
-      } else if (params.id === 'masterpieces') {
+      } else if (id === 'masterpieces') {
         collectionItems = items.filter((i) => i.personalRating && i.personalRating >= 9);
-      } else if (params.id === 'peak-fiction') {
+      } else if (id === 'peak-fiction') {
         collectionItems = items.filter((i) => i.personalRating && i.personalRating >= 8);
       }
     } else {
-      collectionItems = filterByCollection(params.id);
+      collectionItems = filterByCollection(id);
     }
   }
 
@@ -59,7 +63,7 @@ export default function CollectionDetailPage({ params }: { params: { id: string 
     return (
       <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">Collection Not Found</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">Collection Not Found: {id}</h1>
           <Link href="/collections" className="text-[var(--color-primary-500)] hover:underline">
             Back to Collections
           </Link>
