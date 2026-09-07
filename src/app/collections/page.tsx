@@ -122,7 +122,7 @@ export default function CollectionsPage() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <Link href={`/collections/${collection.id}`}>
-                    <div className="h-48 relative overflow-hidden rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)] group hover:border-[var(--border-secondary)] transition-all">
+                    <div className="h-44 relative overflow-hidden rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)] group hover:border-[var(--border-secondary)] transition-all">
                       {/* Gradient Background */}
                       <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
                       
