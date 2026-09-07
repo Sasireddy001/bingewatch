@@ -25,7 +25,7 @@ const masterpieces = [
     description: 'After his hometown is destroyed and his mother is killed, young Eren Jaeger vows to cleanse the earth of the giant humanoid Titans.',
     type: 'anime',
     banner: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
-    poster: 'https://image.tmdb.org/t/p/w500/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/rX1jZ8tIzSYDg5uRkZLk9kq8j9z.jpg',
     rating: 9.8,
     year: 2013,
     whyItMattered: 'One of the most ambitious stories I have ever experienced.',
