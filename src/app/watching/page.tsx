@@ -22,8 +22,7 @@ export default function WatchingPage() {
           <p className="text-gray-500 text-sm">Mark items as "Watching" or "Playing" to see them here.</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:gap-6 justify-start"
-             style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 220px))' }}>
+        <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-4 sm:gap-6 justify-start">
           {watching.map((item) => (
             <MediaCard
               key={item.id}

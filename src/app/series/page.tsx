@@ -109,8 +109,7 @@ export default function SeriesPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="grid gap-4 sm:gap-6 justify-start"
-            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 220px))' }}
+            className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-4 sm:gap-6 justify-start"
           >
             {sortedSeries.map((item, index) => (
               <motion.div

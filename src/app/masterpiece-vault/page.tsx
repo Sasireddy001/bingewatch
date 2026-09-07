@@ -98,8 +98,7 @@ export default function MasterpieceVaultPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="grid gap-4 sm:gap-6 justify-start"
-            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 220px))' }}
+            className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-4 sm:gap-6 justify-start"
           >
             {masterpieces.map((item, index) => (
               <motion.div

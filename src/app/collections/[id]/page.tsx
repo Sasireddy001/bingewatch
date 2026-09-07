@@ -147,8 +147,7 @@ export default function CollectionDetailPage({ params }: { params: { id: string 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="grid gap-4 sm:gap-6 justify-start"
-            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 220px))' }}
+            className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-4 sm:gap-6 justify-start"
           >
             {collectionItems.map((item: any, index: number) => (
               <motion.div

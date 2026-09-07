@@ -45,10 +45,10 @@ export default function MediaCard({
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -4, scale: 1.02 }}
         transition={{ duration: 0.2 }}
-        className="group relative overflow-hidden rounded-[var(--card-radius)] bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] transition-all duration-[var(--transition-base)] w-full max-w-[220px]"
+        className="group relative flex flex-col w-full overflow-hidden rounded-xl bg-neutral-900 border border-neutral-800 hover:border-neutral-700 transition-all duration-300"
       >
         {/* Poster - Compact */}
-        <div className="relative aspect-[var(--card-poster-ratio)] overflow-hidden">
+        <div className="relative aspect-[2/3] w-full overflow-hidden bg-neutral-950">
           <img
             src={poster}
             alt={title}
@@ -69,17 +69,17 @@ export default function MediaCard({
         </div>
 
         {/* Content - Compact */}
-        <div className="p-[var(--card-padding)]">
-          <h3 
-            className="font-semibold text-[var(--text-primary)] text-sm mb-1 line-clamp-1"
+        <div className="p-3">
+          <h3
+            className="font-semibold text-white text-sm mb-1 line-clamp-1"
             style={{ fontFamily: 'var(--font-body)' }}
           >
             {title}
           </h3>
-          
+
           {year && (
-            <p 
-              className="text-xs text-[var(--text-tertiary)] mb-1"
+            <p
+              className="text-xs text-gray-400 mb-1"
               style={{ fontFamily: 'var(--font-body)' }}
             >
               {year}
@@ -91,7 +91,7 @@ export default function MediaCard({
               {collections.slice(0, 1).map((collection) => (
                 <span
                   key={collection}
-                  className="text-xs px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-tertiary)]"
+                  className="text-xs px-2 py-0.5 rounded bg-neutral-800 text-gray-400"
                   style={{ fontFamily: 'var(--font-body)' }}
                 >
                   {collection}
