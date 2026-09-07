@@ -23,6 +23,11 @@ function generateVisitorId(): string {
   return `visitor_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
+// Generate a session ID
+function generateSessionId(): string {
+  return `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+}
+
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const [totalVisits, setTotalVisits] = useState(0);
   const [uniqueVisitors, setUniqueVisitors] = useState(0);
@@ -40,17 +45,21 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     // Load analytics from localStorage
     const stored = localStorage.getItem('analytics');
     if (stored) {
-      const data = JSON.parse(stored);
-      setTotalVisits(data.totalVisits || 0);
-      setUniqueVisitors(data.uniqueVisitors || 0);
-      setHomepageViews(data.homepageViews || 0);
-      setCollectionViews(data.collectionViews || 0);
-      setMovieViews(data.movieViews || 0);
-      setAnimeViews(data.animeViews || 0);
-      setSeriesViews(data.seriesViews || 0);
-      setGameViews(data.gameViews || 0);
-      setPageViews(data.pageViews || {});
-      setContentViews(data.contentViews || {});
+      try {
+        const data = JSON.parse(stored);
+        setTotalVisits(data.totalVisits || 0);
+        setUniqueVisitors(data.uniqueVisitors || 0);
+        setHomepageViews(data.homepageViews || 0);
+        setCollectionViews(data.collectionViews || 0);
+        setMovieViews(data.movieViews || 0);
+        setAnimeViews(data.animeViews || 0);
+        setSeriesViews(data.seriesViews || 0);
+        setGameViews(data.gameViews || 0);
+        setPageViews(data.pageViews || {});
+        setContentViews(data.contentViews || {});
+      } catch (e) {
+        console.error('Failed to parse analytics data:', e);
+      }
     }
 
     // Check if this is a unique visitor
@@ -59,6 +68,18 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       const newId = generateVisitorId();
       localStorage.setItem('visitorId', newId);
       setUniqueVisitors((prev) => prev + 1);
+      // Save immediately
+      const currentData = localStorage.getItem('analytics');
+      const data = currentData ? JSON.parse(currentData) : {};
+      data.uniqueVisitors = (data.uniqueVisitors || 0) + 1;
+      localStorage.setItem('analytics', JSON.stringify(data));
+    }
+
+    // Generate session ID
+    const sessionId = localStorage.getItem('sessionId');
+    if (!sessionId) {
+      const newSessionId = generateSessionId();
+      localStorage.setItem('sessionId', newSessionId);
     }
 
     setIsInitialized(true);
@@ -67,44 +88,49 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const trackPageView = (page: string) => {
     if (!isInitialized) return;
 
-    setTotalVisits((prev) => prev + 1);
-    setPageViews((prev) => ({
-      ...prev,
-      [page]: (prev[page] || 0) + 1,
-    }));
+    setTotalVisits((prev) => {
+      const newTotal = prev + 1;
+      
+      setPageViews((prev) => ({
+        ...prev,
+        [page]: (prev[page] || 0) + 1,
+      }));
 
-    // Update category-specific counts
-    if (page === '/') {
-      setHomepageViews((prev) => prev + 1);
-    } else if (page.startsWith('/collections')) {
-      setCollectionViews((prev) => prev + 1);
-    } else if (page.startsWith('/movies')) {
-      setMovieViews((prev) => prev + 1);
-    } else if (page.startsWith('/anime')) {
-      setAnimeViews((prev) => prev + 1);
-    } else if (page.startsWith('/series')) {
-      setSeriesViews((prev) => prev + 1);
-    } else if (page.startsWith('/games')) {
-      setGameViews((prev) => prev + 1);
-    }
+      // Update category-specific counts
+      if (page === '/') {
+        setHomepageViews((prev) => prev + 1);
+      } else if (page.startsWith('/collections')) {
+        setCollectionViews((prev) => prev + 1);
+      } else if (page.startsWith('/movies')) {
+        setMovieViews((prev) => prev + 1);
+      } else if (page.startsWith('/anime')) {
+        setAnimeViews((prev) => prev + 1);
+      } else if (page.startsWith('/series')) {
+        setSeriesViews((prev) => prev + 1);
+      } else if (page.startsWith('/games')) {
+        setGameViews((prev) => prev + 1);
+      }
 
-    // Save to localStorage
-    const data = {
-      totalVisits: totalVisits + 1,
-      uniqueVisitors,
-      homepageViews: page === '/' ? homepageViews + 1 : homepageViews,
-      collectionViews: page.startsWith('/collections') ? collectionViews + 1 : collectionViews,
-      movieViews: page.startsWith('/movies') ? movieViews + 1 : movieViews,
-      animeViews: page.startsWith('/anime') ? animeViews + 1 : animeViews,
-      seriesViews: page.startsWith('/series') ? seriesViews + 1 : seriesViews,
-      gameViews: page.startsWith('/games') ? gameViews + 1 : gameViews,
-      pageViews: {
-        ...pageViews,
-        [page]: (pageViews[page] || 0) + 1,
-      },
-      contentViews,
-    };
-    localStorage.setItem('analytics', JSON.stringify(data));
+      // Save to localStorage
+      const stored = localStorage.getItem('analytics');
+      const data = stored ? JSON.parse(stored) : {};
+      data.totalVisits = newTotal;
+      data.uniqueVisitors = uniqueVisitors;
+      data.homepageViews = page === '/' ? (data.homepageViews || 0) + 1 : (data.homepageViews || 0);
+      data.collectionViews = page.startsWith('/collections') ? (data.collectionViews || 0) + 1 : (data.collectionViews || 0);
+      data.movieViews = page.startsWith('/movies') ? (data.movieViews || 0) + 1 : (data.movieViews || 0);
+      data.animeViews = page.startsWith('/anime') ? (data.animeViews || 0) + 1 : (data.animeViews || 0);
+      data.seriesViews = page.startsWith('/series') ? (data.seriesViews || 0) + 1 : (data.seriesViews || 0);
+      data.gameViews = page.startsWith('/games') ? (data.gameViews || 0) + 1 : (data.gameViews || 0);
+      data.pageViews = {
+        ...(data.pageViews || {}),
+        [page]: ((data.pageViews || {})[page] || 0) + 1,
+      };
+      data.contentViews = data.contentViews || {};
+      localStorage.setItem('analytics', JSON.stringify(data));
+
+      return newTotal;
+    });
   };
 
   const getTopPages = () => {

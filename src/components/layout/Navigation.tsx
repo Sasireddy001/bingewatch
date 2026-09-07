@@ -115,12 +115,12 @@ export default function Navigation() {
           <>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-black/90 backdrop-blur-md z-[1040]"
+              className="fixed inset-0 bg-black/90 backdrop-blur-md z-[1040] transition-opacity duration-300"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
             {/* Full-Screen Drawer */}
-            <div className="fixed inset-0 bg-black z-[1050] overflow-y-auto">
+            <div className="fixed inset-0 bg-black z-[1050] overflow-y-auto animate-in slide-in-from-left duration-300">
               <div className="flex items-center justify-between p-6 border-b border-white/10">
                 <span className="text-xl font-semibold text-white">Menu</span>
                 <button
@@ -140,7 +140,7 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-4 px-6 py-4 rounded-xl text-lg font-medium transition-all ${
+                      className={`flex items-center gap-4 px-6 py-5 rounded-xl text-lg font-medium transition-all ${
                         isActive
                           ? 'bg-white/10 text-white'
                           : 'text-gray-400 hover:text-white hover:bg-white/5'
