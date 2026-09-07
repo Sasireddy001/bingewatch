@@ -3,7 +3,7 @@
 import { useMediaStore } from '@/store/mediaStore';
 import { Film, Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { MediaCard } from '@/components/media/MediaCard';
+import MediaCard from '@/components/ui/MediaCard';
 import { useState } from 'react';
 
 export default function MoviesPage() {
@@ -23,44 +23,23 @@ export default function MoviesPage() {
     }
   });
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.4,
-      },
-    },
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-hero pb-12">
-      <div className="container">
+    <div className="min-h-screen bg-black pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12"
+          className="mb-12 pt-24"
         >
           <div className="flex items-center gap-3 mb-4">
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             >
-              <Film className="w-8 h-8 text-blue-400" />
+              <Film className="w-8 h-8 text-purple-500" />
             </motion.div>
-            <h1 className="h1 text-white">Movies</h1>
+            <h1 className="text-4xl font-bold text-white">Movies</h1>
           </div>
           <p className="text-gray-400 text-lg">Your movie collection</p>
         </motion.div>
@@ -87,7 +66,7 @@ export default function MoviesPage() {
                 onClick={() => setSortBy(option.value)}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                   sortBy === option.value
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white'
                     : 'bg-white/10 text-gray-400 hover:bg-white/20'
                 }`}
               >
@@ -103,9 +82,9 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-16 max-w-2xl mx-auto backdrop-blur-sm">
               <Film className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="h2 text-white mb-4">No movies yet</h2>
+              <h2 className="text-2xl font-bold text-white mb-4">No movies yet</h2>
               <p className="text-gray-400 mb-8">
                 Start adding your favorite movies to build your collection.
               </p>
@@ -113,14 +92,29 @@ export default function MoviesPage() {
           </motion.div>
         ) : (
           <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
           >
-            {sortedMovies.map((item) => (
-              <motion.div key={item.id} variants={itemVariants}>
-                <MediaCard item={item} />
+            {sortedMovies.map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 * index }}
+              >
+                <MediaCard
+                  id={item.id}
+                  title={item.title}
+                  poster={item.poster}
+                  banner={item.banner}
+                  type={item.type}
+                  rating={item.personalRating}
+                  year={item.releaseYear}
+                  whyItMattered={item.whyItMattered}
+                  collections={item.collections}
+                />
               </motion.div>
             ))}
           </motion.div>
