@@ -1,11 +1,13 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { validateMediaArtwork } from '@/lib/artworkValidation';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
 import { generateAutoTags } from '@/lib/tagGenerator';
 import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections, ensureCollectionsExist } from '@/lib/collectionEngine';
 import { detectMasterpiece, shouldAddToMasterpieces } from '@/lib/masterpieceDetector';
+
+// Trigger Vercel redeploy - v2
 
 interface MediaStore {
   items: MediaItem[];
@@ -89,8 +91,8 @@ const showcaseItems: MediaItem[] = [
     type: 'anime',
     category: 'Dark Fantasy',
     genres: ['Action', 'Drama', 'Fantasy'],
-    poster: 'https://image.tmdb.org/t/p/w500/2e8DsXBsWHk6G2e4rMYYJeUvDRY.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
+    banner: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
     releaseYear: 2013,
     status: 'completed',
     personalRating: 9.8,
@@ -668,6 +670,13 @@ export const useMediaStore = create<MediaStore>()(
 }),
 {
   name: 'media-storage',
+  skipHydration: true,
+  storage: createJSONStorage(() => localStorage),
+  version: 1,
+  migrate: (persistedState: any, version: number) => {
+    // Force reset to showcase items on version upgrade
+    return { items: showcaseItems, collections: [] };
+  },
 }
 ));
 
