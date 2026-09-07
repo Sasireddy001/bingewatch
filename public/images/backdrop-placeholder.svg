@@ -1,0 +1,8 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1920" height="1080" fill="#111111"/>
+  <rect x="1" y="1" width="1918" height="1078" stroke="#27272a" stroke-width="2"/>
+  <rect x="760" y="415" width="400" height="250" rx="12" fill="#27272a"/>
+  <path d="M860 515 L960 565 L1060 515" stroke="#71717a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="960" cy="495" r="12" fill="#71717a"/>
+  <text x="960" y="720" text-anchor="middle" fill="#71717a" font-size="24" font-family="Inter, sans-serif">Artwork Unavailable</text>
+</svg>

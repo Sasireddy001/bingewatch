@@ -152,7 +152,7 @@ export default function HomePage() {
                       initial={{ opacity: 0, x: -30 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.3 }}
-                      className="text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-4 leading-tight"
+                      className="h1 text-white mb-4"
                     >
                       {item.title}
                     </motion.h1>
@@ -248,16 +248,16 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
-        className="relative py-20 px-4"
+        className="relative py-12"
       >
-        <div className="max-w-7xl mx-auto">
+        <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Featured Universe</h2>
-            <p className="text-gray-400 text-lg">These are the stories that define me.</p>
+            <h2 className="h2 text-white mb-4">Featured Universe</h2>
+            <p className="body text-gray-400">These are the stories that define me.</p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -343,9 +343,9 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8 }}
-        className="relative py-20 px-4"
+        className="relative py-12"
       >
-        <div className="max-w-7xl mx-auto">
+        <div className="container">
           <div className="flex items-center gap-3 mb-8">
             <Users className="w-8 h-8 text-purple-400" />
             <h2 className="text-3xl font-bold text-white">Archive Visitors</h2>
@@ -353,22 +353,22 @@ export default function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="glass-card rounded-2xl p-6 text-center">
               <Eye className="w-8 h-8 text-purple-400 mx-auto mb-4" />
-              <p className="text-4xl font-bold text-white mb-2">{totalVisits}</p>
+              <p className="h3 text-white mb-2">{totalVisits}</p>
               <p className="text-gray-400 text-sm">Total Visits</p>
             </div>
             <div className="glass-card rounded-2xl p-6 text-center">
               <Users className="w-8 h-8 text-blue-400 mx-auto mb-4" />
-              <p className="text-4xl font-bold text-white mb-2">{uniqueVisitors}</p>
+              <p className="h3 text-white mb-2">{uniqueVisitors}</p>
               <p className="text-gray-400 text-sm">Unique Visitors</p>
             </div>
             <div className="glass-card rounded-2xl p-6 text-center">
               <Film className="w-8 h-8 text-green-400 mx-auto mb-4" />
-              <p className="text-4xl font-bold text-white mb-2">{movieViews}</p>
+              <p className="h3 text-white mb-2">{movieViews}</p>
               <p className="text-gray-400 text-sm">Movie Views</p>
             </div>
             <div className="glass-card rounded-2xl p-6 text-center">
               <Tv className="w-8 h-8 text-pink-400 mx-auto mb-4" />
-              <p className="text-4xl font-bold text-white mb-2">{animeViews}</p>
+              <p className="h3 text-white mb-2">{animeViews}</p>
               <p className="text-gray-400 text-sm">Anime Views</p>
             </div>
           </div>
@@ -380,15 +380,15 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9 }}
-        className="relative py-20 px-4"
+        className="relative py-12"
       >
-        <div className="max-w-7xl mx-auto">
+        <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">The Stories That Shaped Me</h2>
+            <h2 className="h2 text-white mb-4">The Stories That Shaped Me</h2>
             <p className="text-gray-400 text-lg">My DNA through entertainment</p>
           </motion.div>
 
@@ -419,14 +419,14 @@ export default function HomePage() {
       </motion.section>
 
       {/* Living Collections */}
-      <section className="relative py-20 px-4">
-        <div className="max-w-7xl mx-auto">
+      <section className="relative py-12">
+        <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Living Collections</h2>
+            <h2 className="h2 text-white mb-4">Living Collections</h2>
             <p className="text-gray-400 text-lg">My curated collections of meaningful content</p>
           </motion.div>
 
@@ -446,7 +446,7 @@ export default function HomePage() {
                 <div className={`w-16 h-16 ${card.bg} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
                   <card.icon className="w-8 h-8 text-white" />
                 </div>
-                <p className="text-4xl font-bold text-white mb-2">{card.value}</p>
+                <p className="h3 text-white mb-2">{card.value}</p>
                 <p className="text-gray-400 text-lg">{card.label}</p>
               </motion.div>
             ))}
@@ -456,8 +456,8 @@ export default function HomePage() {
 
       {/* My Masterpieces */}
       {masterpieces.length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -465,7 +465,7 @@ export default function HomePage() {
               className="flex items-center justify-between mb-8"
             >
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <h2 className="h2 text-white flex items-center gap-3 mb-2">
                   <Award className="w-8 h-8 text-yellow-400 fill-current" />
                   My Masterpieces
                 </h2>
@@ -486,15 +486,15 @@ export default function HomePage() {
 
       {/* Movies That Changed My Life */}
       {lifeChanging.length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+              <h2 className="h2 text-white flex items-center gap-3 mb-2">
                 <Zap className="w-8 h-8 text-blue-400" />
                 Movies That Changed My Life
               </h2>
@@ -511,15 +511,15 @@ export default function HomePage() {
 
       {/* Anime I Recommend To Everyone */}
       {masterpieces.filter((i) => i.type === 'anime').length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+              <h2 className="h2 text-white flex items-center gap-3 mb-2">
                 <Heart className="w-8 h-8 text-pink-400 fill-current" />
                 Anime I Recommend To Everyone
               </h2>
@@ -536,15 +536,15 @@ export default function HomePage() {
 
       {/* Series With Perfect Endings */}
       {perfectEndings.length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+              <h2 className="h2 text-white flex items-center gap-3 mb-2">
                 <Star className="w-8 h-8 text-green-400 fill-current" />
                 Series With Perfect Endings
               </h2>
@@ -561,15 +561,15 @@ export default function HomePage() {
 
       {/* Games I Couldn't Stop Playing */}
       {addictive.length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+              <h2 className="h2 text-white flex items-center gap-3 mb-2">
                 <Gamepad2 className="w-8 h-8 text-orange-400" />
                 Games I Couldn't Stop Playing
               </h2>
@@ -586,8 +586,8 @@ export default function HomePage() {
 
       {/* Currently Watching */}
       {(currentlyWatching.length > 0 || currentlyPlaying.length > 0) && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -595,7 +595,7 @@ export default function HomePage() {
               className="flex items-center justify-between mb-8"
             >
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <h2 className="h2 text-white flex items-center gap-3 mb-2">
                   <Clock className="w-8 h-8 text-purple-400" />
                   Currently Immersed
                 </h2>
@@ -616,15 +616,15 @@ export default function HomePage() {
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="mb-8"
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+              <h2 className="h2 text-white flex items-center gap-3 mb-2">
                 <TrendingUp className="w-8 h-8 text-green-400" />
                 Recently Added
               </h2>
@@ -641,8 +641,8 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section className="relative py-20 px-4">
-          <div className="max-w-7xl mx-auto">
+        <section className="relative py-12">
+          <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -650,7 +650,7 @@ export default function HomePage() {
               className="flex items-center justify-between mb-8"
             >
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3 mb-2">
+                <h2 className="h2 text-white flex items-center gap-3 mb-2">
                   <Heart className="w-8 h-8 text-red-400 fill-current" />
                   My Favorites
                 </h2>
@@ -671,7 +671,7 @@ export default function HomePage() {
 
       {/* Empty State */}
       {items.length === 0 && (
-        <section className="relative py-20 px-4">
+        <section className="relative py-12">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -686,7 +686,7 @@ export default function HomePage() {
               >
                 <Film className="w-24 h-24 text-gray-600" />
               </motion.div>
-              <h2 className="text-4xl font-bold text-white mb-4">My archive is empty</h2>
+              <h2 className="h3 text-white mb-4">My archive is empty</h2>
               <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
                 Every great archive starts with a single entry. Begin documenting your entertainment journey.
               </p>

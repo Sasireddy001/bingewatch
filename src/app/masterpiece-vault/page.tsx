@@ -37,8 +37,8 @@ export default function MasterpieceVaultPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black pt-20 pb-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-black pb-12">
+      <div className="container">
         {/* Header - Sacred Hall */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -52,7 +52,7 @@ export default function MasterpieceVaultPage() {
           >
             <Award className="w-20 h-20 text-yellow-400" />
           </motion.div>
-          <h1 className="text-6xl md:text-8xl font-bold text-white mb-4 tracking-tight">Masterpiece Vault</h1>
+          <h1 className="h1 text-white mb-4">Masterpiece Vault</h1>
           <p className="text-2xl text-gray-400 max-w-3xl mx-auto font-light">
             The sacred collection of content that achieved perfection.
           </p>
@@ -67,7 +67,7 @@ export default function MasterpieceVaultPage() {
             transition={{ delay: 0.2 }}
             className="mb-20"
           >
-            <h2 className="text-3xl font-bold text-white mb-8 text-center">Featured Masterpieces</h2>
+            <h2 className="h2 text-white mb-8 text-center">Featured Masterpieces</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {masterpieces.slice(0, 3).map((item, index) => (
                 <motion.div
@@ -153,7 +153,7 @@ export default function MasterpieceVaultPage() {
           >
             <div className="bg-gradient-to-br from-yellow-500/5 to-orange-500/5 border border-yellow-500/10 rounded-3xl p-16 max-w-2xl mx-auto">
               <Award className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-4">The Vault Awaits</h2>
+              <h2 className="h2 text-white mb-4">The Vault Awaits</h2>
               <p className="text-gray-400 mb-8">
                 The greatest stories of your life will earn a place here.
               </p>
@@ -177,7 +177,7 @@ export default function MasterpieceVaultPage() {
               >
                 <div className="flex items-center gap-3 mb-8">
                   <Film className="w-8 h-8 text-blue-400" />
-                  <h2 className="text-3xl font-bold text-white">Cinematic Masterpieces</h2>
+                  <h2 className="h2 text-white">Cinematic Masterpieces</h2>
                 </div>
                 <motion.div
                   variants={containerVariants}
@@ -204,7 +204,7 @@ export default function MasterpieceVaultPage() {
               >
                 <div className="flex items-center gap-3 mb-8">
                   <Tv className="w-8 h-8 text-purple-400" />
-                  <h2 className="text-3xl font-bold text-white">Anime Masterpieces</h2>
+                  <h2 className="h2 text-white">Anime Masterpieces</h2>
                 </div>
                 <motion.div
                   variants={containerVariants}
@@ -231,7 +231,7 @@ export default function MasterpieceVaultPage() {
               >
                 <div className="flex items-center gap-3 mb-8">
                   <Tv className="w-8 h-8 text-green-400" />
-                  <h2 className="text-3xl font-bold text-white">Series Masterpieces</h2>
+                  <h2 className="h2 text-white">Series Masterpieces</h2>
                 </div>
                 <motion.div
                   variants={containerVariants}
@@ -258,7 +258,7 @@ export default function MasterpieceVaultPage() {
               >
                 <div className="flex items-center gap-3 mb-8">
                   <Gamepad2 className="w-8 h-8 text-orange-400" />
-                  <h2 className="text-3xl font-bold text-white">Gaming Masterpieces</h2>
+                  <h2 className="h2 text-white">Gaming Masterpieces</h2>
                 </div>
                 <motion.div
                   variants={containerVariants}

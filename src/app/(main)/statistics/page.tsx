@@ -41,8 +41,8 @@ export default function StatisticsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-24 pb-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-hero pb-12">
+      <div className="container">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -56,7 +56,7 @@ export default function StatisticsPage() {
             >
               <BarChart3 className="w-8 h-8 text-purple-400" />
             </motion.div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white">Statistics</h1>
+            <h1 className="h1 text-white">Statistics</h1>
           </div>
           <p className="text-gray-400 text-lg">Your entertainment consumption analytics</p>
         </motion.div>

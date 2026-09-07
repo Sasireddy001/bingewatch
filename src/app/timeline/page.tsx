@@ -76,8 +76,8 @@ export default function TimelinePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-20 pb-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-hero pb-12">
+      <div className="container">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -91,7 +91,7 @@ export default function TimelinePage() {
           >
             <Clock className="w-16 h-16 text-purple-400" />
           </motion.div>
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-4">My Entertainment Journey</h1>
+          <h1 className="h1 text-white mb-4">My Entertainment Journey</h1>
           <p className="text-xl text-gray-300 max-w-2xl mx-auto">
             A timeline of my exploration through stories, worlds, and experiences.
           </p>
@@ -105,7 +105,7 @@ export default function TimelinePage() {
           >
             <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
               <Clock className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-4">Your story starts today.</h2>
+              <h2 className="h2 text-white mb-4">Your story starts today.</h2>
               <p className="text-gray-400 mb-8">
                 Every great archive begins with a single story.
               </p>

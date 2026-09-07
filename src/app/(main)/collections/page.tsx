@@ -79,8 +79,8 @@ export default function CollectionsPage() {
   const allCollections = [...predefinedCollections, ...collections];
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-24 pb-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-hero pb-12">
+      <div className="container">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -94,7 +94,7 @@ export default function CollectionsPage() {
             >
               <Sparkles className="w-8 h-8 text-purple-400" />
             </motion.div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white">Collections</h1>
+            <h1 className="h1 text-white">Collections</h1>
           </div>
           <p className="text-gray-400 text-lg">Curated collections of meaningful content</p>
         </motion.div>
@@ -107,7 +107,7 @@ export default function CollectionsPage() {
           >
             <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
               <Folder className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-4">Create Your First Collection</h2>
+              <h2 className="h2 text-white mb-4">Create Your First Collection</h2>
               <p className="text-gray-400 mb-8">
                 Build worlds, memories and recommendations worth sharing.
               </p>

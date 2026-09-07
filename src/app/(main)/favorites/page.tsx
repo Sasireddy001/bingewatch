@@ -12,7 +12,7 @@ export default function FavoritesPage() {
     <div className="container mx-auto px-4">
       <div className="flex items-center gap-3 mb-8">
         <Heart className="w-8 h-8 text-red-400 fill-current" />
-        <h1 className="text-4xl font-bold text-white">Favorites</h1>
+        <h1 className="h1 text-white">Favorites</h1>
       </div>
       
       {favorites.length === 0 ? (

@@ -45,8 +45,8 @@ export default function AnimePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-24 pb-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-hero pb-12">
+      <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -59,7 +59,7 @@ export default function AnimePage() {
             >
               <Tv className="w-8 h-8 text-purple-400" />
             </motion.div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white">Anime</h1>
+            <h1 className="h1 text-white">Anime</h1>
           </div>
           <p className="text-gray-400 text-lg">Your anime collection</p>
         </motion.div>
@@ -103,7 +103,7 @@ export default function AnimePage() {
           >
             <div className="glass-card rounded-3xl p-16 max-w-2xl mx-auto">
               <Tv className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-4">No anime yet</h2>
+              <h2 className="h2 text-white mb-4">No anime yet</h2>
               <p className="text-gray-400 mb-8">
                 Start adding your favorite anime to build your collection.
               </p>

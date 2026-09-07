@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { validateMediaArtwork } from '@/lib/artworkValidation';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
 import { generateAutoTags } from '@/lib/tagGenerator';
 import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
@@ -87,8 +88,8 @@ const showcaseItems: MediaItem[] = [
     type: 'anime',
     category: 'Dark Fantasy',
     genres: ['Action', 'Drama', 'Fantasy'],
-    poster: 'https://image.tmdb.org/t/p/w500/tt51E3d0N6B2J2J2J2J2J2J2J2J2J2J.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/jp4F2o2i5X8H7e6f5d4c3b2a1.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg',
+    banner: 'https://image.tmdb.org/t/p/original/sv1xJUazXeYqALzczSZ3O6nkH75.jpg',
     releaseYear: 2013,
     status: 'completed',
     personalRating: 9.8,
@@ -122,29 +123,14 @@ const showcaseItems: MediaItem[] = [
     createdAt: new Date('2018-04-01'),
     updatedAt: new Date('2018-04-01'),
   },
-  {
-    id: 'showcase-4',
-    title: 'Clash Royale',
-    description: 'Enter the Arena! From the creators of Clash of Clans comes a real-time multiplayer game starring your favorite Clash characters.',
-    type: 'game',
-    category: 'Strategy',
-    genres: ['Strategy', 'Card Game'],
-    poster: '',
-    banner: '',
-    releaseYear: 2016,
-    status: 'completed',
-    personalRating: 8.2,
-    personalReview: 'Addictive competitive strategy that I played for years. Simple to learn, impossible to master.',
-    whyItMattered: 'The game I kept coming back to for years.',
-    isFavorite: false,
-    platform: 'Mobile',
-    tags: ['Mobile', 'Strategy', 'Competitive', 'Multiplayer'],
-    collections: ['Games I Couldn\'t Stop Playing'],
-    watchHistory: [],
-    createdAt: new Date('2017-03-01'),
-    updatedAt: new Date('2017-03-01'),
-  },
-];
+].map(item => {
+  const validation = validateMediaArtwork(item.poster, item.banner, item.title);
+  return {
+    ...item,
+    poster: validation.poster.url,
+    banner: validation.backdrop.url,
+  };
+}) as MediaItem[];
 
 export const useMediaStore = create<MediaStore>()(
   persist(

@@ -77,15 +77,15 @@ function AdminPageContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-hero pt-24 pb-12 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-hero pb-12">
+      <div className="container">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-2 flex items-center gap-3">
+          <h1 className="h1 text-white mb-2 flex items-center gap-3">
             <LayoutDashboard className="w-10 h-10 text-purple-400" />
             Admin Dashboard
           </h1>
@@ -130,11 +130,11 @@ function AdminPageContent() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-white/5 rounded-xl p-4">
-                <p className="text-3xl font-bold text-white">{items.length}</p>
+                <p className="h3 text-white">{items.length}</p>
                 <p className="text-gray-400 text-sm">Total Items</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4">
-                <p className="text-3xl font-bold text-white">{collections.length}</p>
+                <p className="h3 text-white">{collections.length}</p>
                 <p className="text-gray-400 text-sm">Collections</p>
               </div>
             </div>
@@ -151,7 +151,7 @@ function AdminPageContent() {
               <FolderPlus className="w-6 h-6 text-pink-400" />
               <h3 className="text-xl font-bold text-white">Collections</h3>
             </div>
-            <p className="text-4xl font-bold text-white mb-2">{collections.length}</p>
+            <p className="h2 text-white mb-2">{collections.length}</p>
             <p className="text-gray-400 text-sm">Active collections</p>
           </motion.div>
 
@@ -201,7 +201,7 @@ function AdminPageContent() {
               className="glass-card rounded-3xl p-8 max-w-4xl w-full my-8"
             >
               <div className="flex items-center justify-between mb-8">
-                <h2 className="text-3xl font-bold text-white">Add to Archive</h2>
+                <h2 className="h3 text-white">Add to Archive</h2>
                 <button
                   onClick={() => setIsOpen(false)}
                   className="text-gray-400 hover:text-white transition-colors"
