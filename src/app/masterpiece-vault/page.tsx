@@ -11,36 +11,40 @@ export default function MasterpieceVaultPage() {
   const masterpieces = items.filter((item) => item.personalRating && item.personalRating >= 9);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12 text-center"
+          style={{ marginBottom: '48px', textAlign: 'center' }}
         >
-          <div className="inline-block mb-6">
-            <Award className="w-16 h-16 text-[var(--color-primary-500)]" />
+          <div style={{ display: 'inline-block', marginBottom: '24px' }}>
+            <Award style={{ width: '64px', height: '64px', color: '#a855f7' }} />
           </div>
           <h1 
-            className="font-bold text-[var(--text-primary)] mb-4"
             style={{ 
-              fontSize: 'var(--font-size-display-md)',
-              fontFamily: 'var(--font-display)'
+              fontWeight: 'bold',
+              color: '#fafafa',
+              marginBottom: '16px',
+              fontSize: 'clamp(36px, 4.5vw, 48px)',
+              fontFamily: 'Inter, sans-serif'
             }}
           >
             Masterpiece Vault
           </h1>
           <p 
-            className="text-[var(--text-secondary)] max-w-3xl mx-auto font-light"
             style={{ 
-              fontSize: 'var(--font-size-heading-lg)',
-              fontFamily: 'var(--font-heading)'
+              color: '#9ca3af',
+              maxWidth: '48rem',
+              margin: '0 auto',
+              fontSize: 'clamp(16px, 2vw, 20px)',
+              fontFamily: 'Inter, sans-serif'
             }}
           >
             The sacred collection of content that achieved perfection.
           </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-accent-500)] mx-auto mt-8" />
+          <div style={{ width: '96px', height: '4px', background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', margin: '32px auto 0' }} />
         </motion.div>
 
         {/* Stats */}
@@ -48,43 +52,47 @@ export default function MasterpieceVaultPage() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-2 gap-6 mb-12"
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '24px', marginBottom: '48px' }}
         >
-          <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6 text-center">
+          <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '24px', textAlign: 'center' }}>
             <p 
-              className="font-bold text-[var(--text-primary)] mb-2"
               style={{ 
-                fontSize: 'var(--font-size-display-lg)',
-                fontFamily: 'var(--font-display)'
+                fontWeight: 'bold',
+                color: '#fafafa',
+                marginBottom: '8px',
+                fontSize: 'clamp(32px, 4vw, 48px)',
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               {masterpieces.length}
             </p>
             <p 
-              className="text-[var(--text-secondary)]"
               style={{ 
-                fontSize: 'var(--font-size-body-sm)',
-                fontFamily: 'var(--font-body)'
+                color: '#9ca3af',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               Masterpieces
             </p>
           </div>
-          <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6 text-center">
+          <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '24px', textAlign: 'center' }}>
             <p 
-              className="font-bold text-[var(--text-primary)] mb-2"
               style={{ 
-                fontSize: 'var(--font-size-display-lg)',
-                fontFamily: 'var(--font-display)'
+                fontWeight: 'bold',
+                color: '#fafafa',
+                marginBottom: '8px',
+                fontSize: 'clamp(32px, 4vw, 48px)',
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               {masterpieces.length > 0 ? (masterpieces.reduce((acc, item) => acc + (item.personalRating || 0), 0) / masterpieces.length).toFixed(1) : '0'}
             </p>
             <p 
-              className="text-[var(--text-secondary)]"
               style={{ 
-                fontSize: 'var(--font-size-body-sm)',
-                fontFamily: 'var(--font-body)'
+                color: '#9ca3af',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               Avg Rating
@@ -98,7 +106,7 @@ export default function MasterpieceVaultPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 90px))', gap: '8px', justifyContent: 'start' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
           >
             {masterpieces.map((item, index) => (
               <motion.div
@@ -127,24 +135,27 @@ export default function MasterpieceVaultPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
+            style={{ textAlign: 'center', padding: '80px 0' }}
           >
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
-              <Award className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+            <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '48px', maxWidth: '32rem', margin: '0 auto' }}>
+              <Award style={{ width: '64px', height: '64px', color: '#525252', margin: '0 auto 24px' }} />
               <h2 
-                className="font-bold text-[var(--text-primary)] mb-4"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
+                  fontSize: '24px',
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  marginBottom: '16px',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 No masterpieces yet
               </h2>
               <p 
-                className="text-[var(--text-secondary)] mb-8"
                 style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
+                  color: '#9ca3af',
+                  fontSize: '16px',
+                  marginBottom: '32px',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 Rate your content 9.0 or higher to add it to the vault.
@@ -158,14 +169,19 @@ export default function MasterpieceVaultPage() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="text-center mt-16"
+          style={{ textAlign: 'center', marginTop: '64px' }}
         >
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-accent-500)] text-[var(--text-primary)] rounded-lg font-semibold hover:opacity-90 transition-opacity"
-            style={{ fontFamily: 'var(--font-body)' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 24px', background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', color: '#fafafa', borderRadius: '8px', fontWeight: '600', fontSize: '14px', fontFamily: 'Inter, sans-serif', textDecoration: 'none', transition: 'opacity 0.2s' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = '0.9';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = '1';
+            }}
           >
-            <Play className="w-5 h-5" />
+            <Play style={{ width: '20px', height: '20px' }} />
             Return to Home
           </Link>
         </motion.div>

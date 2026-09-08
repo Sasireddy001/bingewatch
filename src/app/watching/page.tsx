@@ -9,20 +9,22 @@ export default function WatchingPage() {
   const watching = items.filter((item) => item.status === 'watching' || item.status === 'playing');
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex items-center gap-3 mb-8">
-        <Clock className="w-8 h-8 text-purple-400" />
-        <h1 className="text-4xl font-bold text-white">Currently Watching / Playing</h1>
+    <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '48px 24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
+        <Clock style={{ width: '32px', height: '32px', color: '#a855f7' }} />
+        <h1 style={{ fontSize: 'clamp(28px, 3.5vw, 36px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+          Currently Watching / Playing
+        </h1>
       </div>
       
       {watching.length === 0 ? (
-        <div className="text-center py-20">
-          <Clock className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-          <p className="text-gray-400 mb-4">Nothing in progress.</p>
-          <p className="text-gray-500 text-sm">Mark items as "Watching" or "Playing" to see them here.</p>
+        <div style={{ textAlign: 'center', padding: '80px 0' }}>
+          <Clock style={{ width: '64px', height: '64px', color: '#525252', margin: '0 auto 16px' }} />
+          <p style={{ color: '#9ca3af', marginBottom: '16px', fontSize: '16px', fontFamily: 'Inter, sans-serif' }}>Nothing in progress.</p>
+          <p style={{ color: '#737373', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Mark items as "Watching" or "Playing" to see them here.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}>
           {watching.map((item) => (
             <MediaCard
               key={item.id}

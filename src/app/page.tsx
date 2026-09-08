@@ -26,7 +26,7 @@ export default function HomePage() {
 
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
-        <section style={{ padding: '64px 16px', backgroundColor: '#0a0a0a' }}>
+        <section style={{ padding: '64px 24px', backgroundColor: '#0a0a0a' }}>
           <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -61,7 +61,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 90px))', gap: '8px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
             >
               {masterpieces.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -122,7 +122,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 90px))', gap: '8px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
             >
               {recentlyAdded.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -151,7 +151,7 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section style={{ padding: '64px 16px', backgroundColor: '#0a0a0a' }}>
+        <section style={{ padding: '64px 24px', backgroundColor: '#0a0a0a' }}>
           <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -183,7 +183,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 90px))', gap: '8px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
             >
               {favorites.slice(0, 6).map((item, index) => (
                 <motion.div
