@@ -46,9 +46,30 @@ export function BulkEdit() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          backgroundColor: '#171717',
+          color: '#fafafa',
+          padding: '12px 24px',
+          borderRadius: '9999px',
+          fontSize: '14px',
+          fontWeight: '500',
+          fontFamily: 'Inter, sans-serif',
+          border: '1px solid #262626',
+          cursor: 'pointer',
+          transition: 'all 0.2s',
+          height: '44px'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
       >
-        <Edit2 className="w-4 h-4" />
+        <Edit2 style={{ width: '16px', height: '16px' }} />
         Bulk Edit
       </button>
 

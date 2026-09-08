@@ -70,40 +70,73 @@ export function DataBackup() {
     reader.readAsText(file);
   };
 
+  const buttonStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    backgroundColor: '#171717',
+    color: '#fafafa',
+    padding: '12px 24px',
+    borderRadius: '9999px',
+    fontSize: '14px',
+    fontWeight: '500',
+    fontFamily: 'Inter, sans-serif',
+    border: '1px solid #262626',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    height: '44px'
+  };
+
+  const buttonHoverStyle = {
+    backgroundColor: '#262626'
+  };
+
   return (
-    <div className="flex flex-wrap gap-3">
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
       <button
         onClick={handleCSVExport}
-        className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm"
+        style={buttonStyle}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
       >
-        <FileSpreadsheet className="w-4 h-4" />
+        <FileSpreadsheet style={{ width: '16px', height: '16px' }} />
         Export CSV
       </button>
-      <label className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer text-sm">
-        <FileSpreadsheet className="w-4 h-4" />
+      <label style={{ ...buttonStyle, cursor: 'pointer' }}>
+        <FileSpreadsheet style={{ width: '16px', height: '16px' }} />
         Import CSV
         <input
           type="file"
           accept=".csv"
           onChange={handleCSVImport}
-          className="hidden"
+          style={{ display: 'none' }}
         />
       </label>
       <button
         onClick={handleJSONExport}
-        className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm"
+        style={buttonStyle}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
       >
-        <Database className="w-4 h-4" />
+        <Database style={{ width: '16px', height: '16px' }} />
         Export JSON
       </button>
-      <label className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer text-sm">
-        <Database className="w-4 h-4" />
+      <label style={{ ...buttonStyle, cursor: 'pointer' }}>
+        <Database style={{ width: '16px', height: '16px' }} />
         Import JSON
         <input
           type="file"
           accept=".json"
           onChange={handleJSONImport}
-          className="hidden"
+          style={{ display: 'none' }}
         />
       </label>
     </div>

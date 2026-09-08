@@ -144,7 +144,7 @@ function AdminPageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px' }}
+          style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px', alignItems: 'center' }}
         >
           <SmartImportWizard />
           <DataBackup />
@@ -165,7 +165,8 @@ function AdminPageContent() {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              transition: 'opacity 0.2s'
+              transition: 'opacity 0.2s',
+              height: '44px'
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.opacity = '0.9';
