@@ -113,7 +113,7 @@ const showcaseItems: MediaItem[] = [
     category: 'Epic Fantasy',
     genres: ['Drama', 'Fantasy', 'Action'],
     poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
+    banner: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1200&h=600&fit=crop',
     releaseYear: 2011,
     status: 'completed',
     personalRating: 9.0,

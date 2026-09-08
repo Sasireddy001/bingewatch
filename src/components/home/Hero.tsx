@@ -15,7 +15,7 @@ export default function Hero() {
   const lanaDelRey = {
     id: 'lana-del-rey-featured',
     title: 'Lana Del Rey',
-    description: 'The goddess of sadness - Lana Del Rey. She is my everything, a human emotion I can\'t explain in words. Her music transcends time and space, touching the deepest parts of the soul.',
+    description: 'The goddess of sadness. Her music transcends time and space, touching the deepest parts of the soul.',
     type: 'music' as const,
     genres: ['Alternative', 'Indie', 'Pop'],
     poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Lana_Del_Rey_-_The_Weeknd_-_After_Hours_Tour_-_2019_%28cropped%29.jpg/440px-Lana_Del_Rey_-_The_Weeknd_-_After_Hours_Tour_-_2019_%28cropped%29.jpg',
@@ -30,7 +30,7 @@ export default function Hero() {
     tags: ['favorite', 'goddess'],
     platform: '',
     runtime: 0,
-    whyItMattered: 'The goddess of sadness - Lana Del Rey. She is my everything, a human emotion I can\'t explain in words.'
+    whyItMattered: 'The goddess of sadness. Her music transcends time and space, touching the deepest parts of the soul.'
   };
 
   // Use actual items from store, limit to top rated, plus Lana Del Rey
