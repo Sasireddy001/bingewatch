@@ -73,9 +73,7 @@ export default function Hero() {
     <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '60vh', minHeight: '400px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
-          activeIndex === index && (() => {
-            const currentItem = item;
-            return (
+          activeIndex === index && (
             <motion.div
               key={`${item.id}-${index}`}
               initial={{ opacity: 0 }}
@@ -123,7 +121,7 @@ export default function Hero() {
                         display: 'inline-block'
                       }}
                     >
-                      {currentItem.type}
+                      {item.type}
                     </span>
                   </motion.div>
 
@@ -142,7 +140,7 @@ export default function Hero() {
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
                   >
-                    {currentItem.title}
+                    {item.title}
                   </motion.h1>
 
                   <motion.div
@@ -153,13 +151,13 @@ export default function Hero() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
-                        <Star key={`${currentItem.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
+                        <Star key={`${item.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{currentItem.personalRating}/10</span>
+                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
                     <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px', margin: '0 8px' }}>•</span>
                     <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(13px, 1.4vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
-                      {currentItem.genres ? currentItem.genres.join(' • ') : 'Alternative • Indie • Pop'}
+                      {item.genres ? item.genres.join(' • ') : 'Alternative • Indie • Pop'}
                     </span>
                   </motion.div>
 
@@ -178,7 +176,7 @@ export default function Hero() {
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
                   >
-                    {currentItem.whyItMattered || currentItem.description}
+                    {item.whyItMattered || item.description}
                   </motion.p>
 
                   <motion.div
@@ -187,7 +185,7 @@ export default function Hero() {
                     transition={{ delay: 0.6 }}
                     style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
                   >
-                    {currentItem.id === 'lana-del-rey-featured' ? (
+                    {item.id === 'lana-del-rey-featured' ? (
                       <Link href="/music" style={{ textDecoration: 'none' }}>
                         <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
                           <Play style={{ width: '16px', height: '16px' }} />
@@ -195,7 +193,7 @@ export default function Hero() {
                         </Button>
                       </Link>
                     ) : (
-                      <Link href={`/${getTypePath(currentItem.type)}/${currentItem.id}`} style={{ textDecoration: 'none' }}>
+                      <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
                         <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore
@@ -230,8 +228,7 @@ export default function Hero() {
                 ))}
               </div>
             </motion.div>
-          );
-          })()}
+          )
         ))}
       </AnimatePresence>
     </section>
