@@ -98,7 +98,7 @@ export default function SearchPage() {
               style={{
                 width: '100%',
                 backgroundColor: '#171717',
-                border: '2px solid '#262626',
+                border: '2px solid #262626',
                 borderRadius: '12px',
                 padding: '16px 48px 16px 48px',
                 color: '#fafafa',
