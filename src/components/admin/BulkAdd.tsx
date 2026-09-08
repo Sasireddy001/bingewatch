@@ -163,32 +163,38 @@ export function BulkAdd() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               {items.map((item, index) => (
-                <div key={index} className="glass-card rounded-xl p-4 relative">
+                <div key={index} style={{ backgroundColor: 'rgba(38, 38, 38, 0.5)', border: '1px solid #404040', borderRadius: '12px', padding: '16px', position: 'relative' }}>
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
-                    className="absolute top-2 right-2 text-gray-400 hover:text-red-400"
+                    style={{ position: 'absolute', top: '8px', right: '8px', color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = '#ef4444';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = '#9ca3af';
+                    }}
                   >
-                    <X className="w-5 h-5" />
+                    <X style={{ width: '20px', height: '20px' }} />
                   </button>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Title</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Title</label>
                       <input
                         type="text"
                         value={item.title}
                         onChange={(e) => updateItem(index, 'title', e.target.value)}
                         required
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                         placeholder="Enter title..."
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Type</label>
                       <select
                         value={item.type}
                         onChange={(e) => {
@@ -196,7 +202,7 @@ export function BulkAdd() {
                           updateItem(index, 'category', '');
                           updateItem(index, 'genres', []);
                         }}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                       >
                         <option value="movie">Movie</option>
                         <option value="anime">Anime</option>
@@ -206,11 +212,11 @@ export function BulkAdd() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Category</label>
                       <select
                         value={item.category}
                         onChange={(e) => updateItem(index, 'category', e.target.value)}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                       >
                         <option value="">Select category...</option>
                         {categories[item.type].map((cat) => (
@@ -222,21 +228,21 @@ export function BulkAdd() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Release Year</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Release Year</label>
                       <input
                         type="number"
                         value={item.releaseYear}
                         onChange={(e) => updateItem(index, 'releaseYear', parseInt(e.target.value))}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Status</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Status</label>
                       <select
                         value={item.status}
                         onChange={(e) => updateItem(index, 'status', e.target.value)}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: none', cursor: 'pointer' }}
                       >
                         <option value="watching">Watching</option>
                         <option value="playing">Playing</option>
@@ -246,19 +252,26 @@ export function BulkAdd() {
                       </select>
                     </div>
 
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Genres</label>
-                      <div className="flex flex-wrap gap-2">
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Genres</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                         {categories[item.type].map((genre) => (
                           <button
                             key={genre}
                             type="button"
                             onClick={() => toggleGenre(index, genre)}
-                            className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                              item.genres.includes(genre)
-                                ? 'bg-purple-500 text-white'
-                                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                            }`}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '9999px',
+                              fontSize: '12px',
+                              fontWeight: '500',
+                              fontFamily: 'Inter, sans-serif',
+                              border: 'none',
+                              cursor: 'pointer',
+                              backgroundColor: item.genres.includes(genre) ? '#a855f7' : '#262626',
+                              color: item.genres.includes(genre) ? '#ffffff' : '#d1d5db',
+                              transition: 'all 0.2s'
+                            }}
                           >
                             {genre}
                           </button>
@@ -272,23 +285,82 @@ export function BulkAdd() {
               <button
                 type="button"
                 onClick={addItem}
-                className="w-full py-3 border-2 border-dashed border-gray-700 rounded-lg text-gray-400 hover:border-purple-500 hover:text-purple-400 transition-colors"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  border: '2px dashed #404040',
+                  color: '#9ca3af',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  backgroundColor: 'transparent',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#a855f7';
+                  e.currentTarget.style.color = '#a855f7';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#404040';
+                  e.currentTarget.style.color = '#9ca3af';
+                }}
               >
-                <Plus className="w-5 h-5 mx-auto mb-1" />
+                <Plus style={{ width: '20px', height: '20px' }} />
                 Add Another Item
               </button>
 
-              <div className="flex gap-4">
+              <div style={{ display: 'flex', gap: '16px' }}>
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="flex-1 px-6 py-3 rounded-lg bg-gray-700 text-white font-medium hover:bg-gray-600 transition-colors"
+                  style={{
+                    flex: 1,
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    backgroundColor: '#374151',
+                    color: '#fafafa',
+                    fontWeight: '600',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#4b5563';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#374151';
+                  }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:opacity-90 transition-opacity"
+                  style={{
+                    flex: 1,
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+                    color: '#ffffff',
+                    fontWeight: '600',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'opacity 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.opacity = '0.9';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.opacity = '1';
+                  }}
                 >
                   Add {items.filter((i) => i.title.trim() !== '').length} Items
                 </button>
