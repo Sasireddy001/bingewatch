@@ -39,7 +39,7 @@ export default function CollectionsPage() {
   const allCollections = [...predefinedCollections, ...collections];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12">
+    <div className="min-h-screen bg-[#0a0a0a] pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -48,22 +48,22 @@ export default function CollectionsPage() {
           className="mb-12"
         >
           <div className="flex items-center gap-3 mb-4">
-            <Sparkles className="w-6 h-6 text-[var(--color-primary-500)]" />
+            <Sparkles className="w-6 h-6 text-[#a855f7]" />
             <h1 
-              className="font-bold text-[var(--text-primary)]"
+              className="font-bold text-[#fafafa]"
               style={{ 
-                fontSize: 'var(--font-size-heading-xl)',
-                fontFamily: 'var(--font-heading)'
+                fontSize: '2.25rem',
+                fontFamily: 'Manrope, sans-serif'
               }}
             >
               Collections
             </h1>
           </div>
           <p 
-            className="text-[var(--text-secondary)]"
+            className="text-[#a3a3a3]"
             style={{ 
-              fontSize: 'var(--font-size-body-md)',
-              fontFamily: 'var(--font-body)'
+              fontSize: '1rem',
+              fontFamily: 'Inter, sans-serif'
             }}
           >
             Curated collections of meaningful content
@@ -76,30 +76,30 @@ export default function CollectionsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
-              <Folder className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+            <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
+              <Folder className="w-16 h-16 text-[#737373] mx-auto mb-6" />
               <h2 
-                className="font-bold text-[var(--text-primary)] mb-4"
+                className="font-bold text-[#fafafa] mb-4"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
+                  fontSize: '1.875rem',
+                  fontFamily: 'Manrope, sans-serif'
                 }}
               >
                 Create Your First Collection
               </h2>
               <p 
-                className="text-[var(--text-secondary)] mb-8"
+                className="text-[#a3a3a3] mb-8"
                 style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
+                  fontSize: '1rem',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 Build worlds, memories and recommendations worth sharing.
               </p>
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-accent-500)] text-[var(--text-primary)] rounded-lg font-semibold hover:opacity-90 transition-opacity"
-                style={{ fontFamily: 'var(--font-body)' }}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-[#fafafa] rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                style={{ fontFamily: 'Inter, sans-serif' }}
               >
                 Create Collection
               </Link>
