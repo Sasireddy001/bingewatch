@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Award, Menu, X } from 'lucide-react';
+import { Search, Award, Menu, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -95,8 +95,24 @@ export default function Navigation() {
             </div>
           )}
 
-          {/* Right: Mobile Menu */}
+          {/* Right: Search & Mobile Menu */}
           <div className="flex items-center gap-4">
+            {/* Search - Desktop Only */}
+            {!isMobile && (
+              <Link
+                href="/search"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-elevated)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] transition-all duration-[var(--transition-base)]"
+              >
+                <Search className="w-4 h-4 text-[var(--text-secondary)]" />
+                <span 
+                  className="text-sm font-medium text-[var(--text-secondary)]"
+                  style={{ fontFamily: 'var(--font-body)' }}
+                >
+                  Search
+                </span>
+              </Link>
+            )}
+
             {/* Mobile Menu Button - Mobile Only */}
             {isMobile && (
               <button
