@@ -52,18 +52,30 @@ export default function Navigation() {
   }, [mobileMenuOpen]);
 
   return (
-    <nav className="sticky top-0 z-[var(--z-sticky)] bg-[var(--bg-primary)]/95 backdrop-blur-xl border-b border-[var(--border-primary)]">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+      <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
           {/* Left: Brand */}
-          <div className="flex-shrink-0">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-accent-500)] flex items-center justify-center group-hover:scale-105 transition-transform duration-[var(--transition-base)]">
-                <Award className="w-6 h-6 text-[var(--text-primary)]" />
+          <div style={{ flexShrink: 0 }}>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'scale(1.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                }}
+              >
+                <Award style={{ width: '24px', height: '24px', color: '#fafafa' }} />
               </div>
               <span 
-                className="text-xl font-bold text-[var(--text-primary)] tracking-tight"
-                style={{ fontFamily: 'var(--font-heading)' }}
+                style={{ 
+                  fontSize: '20px',
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  fontFamily: 'Manrope, sans-serif',
+                  letterSpacing: '-0.025em'
+                }}
               >
                 The Archive
               </span>
@@ -72,21 +84,25 @@ export default function Navigation() {
 
           {/* Center: Navigation - Desktop Only */}
           {!isMobile && (
-            <div className="flex items-center" style={{ gap: 'var(--space-6)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-sm font-medium transition-colors duration-[var(--transition-base)] whitespace-nowrap"
                   style={{ 
-                    color: pathname === item.href ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    fontFamily: 'var(--font-body)'
+                    fontSize: '14px',
+                    fontWeight: '500',
+                    color: pathname === item.href ? '#fafafa' : '#a3a3a3',
+                    fontFamily: 'Inter, sans-serif',
+                    textDecoration: 'none',
+                    transition: 'color 0.2s',
+                    whiteSpace: 'nowrap'
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.color = 'var(--text-primary)';
+                    e.currentTarget.style.color = '#fafafa';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.color = pathname === item.href ? 'var(--text-primary)' : 'var(--text-secondary)';
+                    e.currentTarget.style.color = pathname === item.href ? '#fafafa' : '#a3a3a3';
                   }}
                 >
                   {item.label}
@@ -96,17 +112,39 @@ export default function Navigation() {
           )}
 
           {/* Right: Search & Mobile Menu */}
-          <div className="flex items-center gap-4">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             {/* Search - Desktop Only */}
             {!isMobile && (
               <Link
                 href="/search"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-elevated)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] transition-all duration-[var(--transition-base)]"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                }}
               >
-                <Search className="w-4 h-4 text-[var(--text-secondary)]" />
+                <Search style={{ width: '16px', height: '16px', color: '#a3a3a3' }} />
                 <span 
-                  className="text-sm font-medium text-[var(--text-secondary)]"
-                  style={{ fontFamily: 'var(--font-body)' }}
+                  style={{ 
+                    fontSize: '14px',
+                    fontWeight: '500',
+                    color: '#a3a3a3',
+                    fontFamily: 'Inter, sans-serif'
+                  }}
                 >
                   Search
                 </span>
@@ -117,9 +155,15 @@ export default function Navigation() {
             {isMobile && (
               <button
                 onClick={() => setMobileMenuOpen(true)}
-                className="p-2 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
+                style={{ padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
               >
-                <Menu className="w-6 h-6 text-[var(--text-primary)]" />
+                <Menu style={{ width: '24px', height: '24px', color: '#fafafa' }} />
               </button>
             )}
           </div>
@@ -136,7 +180,7 @@ export default function Navigation() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+              style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)', zIndex: 50 }}
               onClick={() => setMobileMenuOpen(false)}
             />
 
@@ -146,40 +190,61 @@ export default function Navigation() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 right-0 w-full max-w-sm bg-[var(--bg-primary)] z-50 shadow-2xl"
+              style={{ position: 'fixed', insetY: 0, right: 0, width: '100%', maxWidth: '24rem', backgroundColor: '#0a0a0a', zIndex: 50, boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)' }}
             >
               {/* Close Button */}
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="absolute top-6 right-6 p-2 rounded-full bg-[var(--bg-secondary)] hover:bg-[var(--bg-elevated)] transition-colors"
+                style={{ position: 'absolute', top: '24px', right: '24px', padding: '8px', borderRadius: '50%', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                }}
               >
-                <X className="w-6 h-6 text-[var(--text-primary)]" />
+                <X style={{ width: '24px', height: '24px', color: '#fafafa' }} />
               </button>
 
               {/* Menu Content */}
-              <div className="h-full flex flex-col justify-center px-8">
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 32px' }}>
                 {/* Brand */}
-                <div className="mb-12">
+                <div style={{ marginBottom: '48px' }}>
                   <h2 
-                    className="text-3xl font-bold text-[var(--text-primary)] mb-2"
-                    style={{ fontFamily: 'var(--font-display)' }}
+                    style={{ 
+                      fontSize: '48px',
+                      fontWeight: 'bold',
+                      color: '#fafafa',
+                      marginBottom: '8px',
+                      fontFamily: 'Manrope, sans-serif'
+                    }}
                   >
                     The Archive
                   </h2>
-                  <p className="text-[var(--text-secondary)] text-sm">Your personal entertainment collection</p>
+                  <p style={{ color: '#a3a3a3', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Your personal entertainment collection</p>
                 </div>
 
                 {/* Navigation Items */}
-                <div className="flex flex-col gap-2">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {navItems.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="text-2xl font-medium py-4 transition-colors"
                       style={{ 
-                        color: pathname === item.href ? 'var(--color-primary-500)' : 'var(--text-primary)',
-                        fontFamily: 'var(--font-heading)'
+                        fontSize: '24px',
+                        fontWeight: '500',
+                        padding: '16px 0',
+                        color: pathname === item.href ? '#a855f7' : '#fafafa',
+                        fontFamily: 'Manrope, sans-serif',
+                        textDecoration: 'none',
+                        transition: 'color 0.2s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#a855f7';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = pathname === item.href ? '#a855f7' : '#fafafa';
                       }}
                     >
                       {item.label}
