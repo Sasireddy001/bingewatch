@@ -10,7 +10,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 export default function MoviesPage() {
   const { items, filterByType } = useMediaStore();
   const movies = filterByType('movie');
-  const [viewBy, setViewBy] = useState<'all' | 'director' | 'genre' | 'language'>('all');
+  const [viewBy, setViewBy] = useState<'all' | 'director' | 'genre' | 'language' | 'year'>('all');
   const [selectedDirector, setSelectedDirector] = useState<string>('');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
@@ -45,12 +45,14 @@ export default function MoviesPage() {
     return acc;
   }, {} as Record<string, typeof movies>);
 
-  const displayedMovies = viewBy === 'director' && selectedDirector 
+  const displayedMovies = viewBy === 'director' && selectedDirector
     ? directorsMap[selectedDirector]
     : viewBy === 'genre' && selectedGenre
     ? genresMap[selectedGenre]
     : viewBy === 'language' && selectedLanguage
     ? languagesMap[selectedLanguage]
+    : viewBy === 'year'
+    ? [...movies].sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0))
     : movies;
 
   const viewOptions = [
@@ -58,11 +60,12 @@ export default function MoviesPage() {
     { value: 'director' as const, label: 'By Director' },
     { value: 'genre' as const, label: 'By Genre' },
     { value: 'language' as const, label: 'By Language' },
+    { value: 'year' as const, label: 'By Year' },
   ];
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
-      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }} className="page-header">
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }} className="page-content">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -113,7 +116,7 @@ export default function MoviesPage() {
         </motion.div>
 
         {/* Back button when viewing specific director/genre/language */}
-        {(selectedDirector || selectedGenre || selectedLanguage) && (
+        {(selectedDirector || selectedGenre || selectedLanguage || viewBy === 'year') && (
           <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -121,6 +124,7 @@ export default function MoviesPage() {
               setSelectedDirector('');
               setSelectedGenre('');
               setSelectedLanguage('');
+              if (viewBy === 'year') setViewBy('all');
             }}
             style={{
               padding: '8px 16px',
@@ -134,7 +138,7 @@ export default function MoviesPage() {
               marginBottom: '24px'
             }}
           >
-            ← Back to {viewBy === 'director' ? 'Directors' : 'Genres'}
+            ← Back to {viewBy === 'director' ? 'Directors' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'year' ? 'All Movies' : 'All Movies'}
           </motion.button>
         )}
 
@@ -144,6 +148,7 @@ export default function MoviesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {directors.map((director) => {
@@ -218,6 +223,7 @@ export default function MoviesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {languages.map((language) => (
@@ -275,6 +281,7 @@ export default function MoviesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {genres.map((genre) => (
@@ -327,7 +334,7 @@ export default function MoviesPage() {
         )}
 
         {/* Movies Grid */}
-        {(viewBy === 'all' || selectedDirector || selectedGenre || selectedLanguage) && (
+        {(viewBy === 'all' || viewBy === 'year' || selectedDirector || selectedGenre || selectedLanguage) && (
           <>
             {(selectedDirector || selectedGenre || selectedLanguage) && (
               <motion.h2
@@ -342,6 +349,21 @@ export default function MoviesPage() {
                 }}
               >
                 {selectedDirector || selectedGenre || selectedLanguage}
+              </motion.h2>
+            )}
+            {viewBy === 'year' && (
+              <motion.h2
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ 
+                  fontSize: '24px', 
+                  fontWeight: 'bold', 
+                  color: '#fafafa', 
+                  marginBottom: '24px',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
+                By Year
               </motion.h2>
             )}
             {displayedMovies.length === 0 ? (
@@ -380,6 +402,7 @@ export default function MoviesPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
+                className="media-grid"
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
               >
                 {displayedMovies.map((item, index) => (

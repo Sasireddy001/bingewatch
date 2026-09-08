@@ -10,7 +10,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 export default function SeriesPage() {
   const { items, filterByType } = useMediaStore();
   const series = filterByType('series');
-  const [viewBy, setViewBy] = useState<'all' | 'network' | 'genre' | 'language' | 'episodes'>('all');
+  const [viewBy, setViewBy] = useState<'all' | 'network' | 'genre' | 'language' | 'episodes' | 'year'>('all');
   const [selectedNetwork, setSelectedNetwork] = useState<string>('');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
@@ -45,7 +45,7 @@ export default function SeriesPage() {
     return acc;
   }, {} as Record<string, typeof series>);
 
-  const displayedSeries = viewBy === 'network' && selectedNetwork 
+  const displayedSeries = viewBy === 'network' && selectedNetwork
     ? networksMap[selectedNetwork]
     : viewBy === 'genre' && selectedGenre
     ? genresMap[selectedGenre]
@@ -53,6 +53,8 @@ export default function SeriesPage() {
     ? languagesMap[selectedLanguage]
     : viewBy === 'episodes'
     ? [...series].sort((a, b) => (b.providerMetadata?.episodes || 0) - (a.providerMetadata?.episodes || 0))
+    : viewBy === 'year'
+    ? [...series].sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0))
     : series;
 
   const viewOptions = [
@@ -61,11 +63,12 @@ export default function SeriesPage() {
     { value: 'genre' as const, label: 'By Genre' },
     { value: 'language' as const, label: 'By Language' },
     { value: 'episodes' as const, label: 'By Episodes' },
+    { value: 'year' as const, label: 'By Year' },
   ];
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
-      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }} className="page-header">
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }} className="page-content">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -116,7 +119,7 @@ export default function SeriesPage() {
         </motion.div>
 
         {/* Back button when viewing specific network/genre/language */}
-        {(selectedNetwork || selectedGenre || selectedLanguage || viewBy === 'episodes') && (
+        {(selectedNetwork || selectedGenre || selectedLanguage || viewBy === 'episodes' || viewBy === 'year') && (
           <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -124,7 +127,7 @@ export default function SeriesPage() {
               setSelectedNetwork('');
               setSelectedGenre('');
               setSelectedLanguage('');
-              if (viewBy === 'episodes') setViewBy('all');
+              if (viewBy === 'episodes' || viewBy === 'year') setViewBy('all');
             }}
             style={{
               padding: '8px 16px',
@@ -138,7 +141,7 @@ export default function SeriesPage() {
               marginBottom: '24px'
             }}
           >
-            ← Back to {viewBy === 'network' ? 'Networks' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'episodes' ? 'All Series' : 'All Series'}
+            ← Back to {viewBy === 'network' ? 'Networks' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'episodes' ? 'All Series' : viewBy === 'year' ? 'All Series' : 'All Series'}
           </motion.button>
         )}
 
@@ -148,6 +151,7 @@ export default function SeriesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {networks.map((network) => {
@@ -222,6 +226,7 @@ export default function SeriesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {languages.map((language) => (
@@ -279,6 +284,7 @@ export default function SeriesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {genres.map((genre) => (
@@ -331,7 +337,7 @@ export default function SeriesPage() {
         )}
 
         {/* Series Grid */}
-        {(viewBy === 'all' || viewBy === 'episodes' || selectedNetwork || selectedGenre || selectedLanguage) && (
+        {(viewBy === 'all' || viewBy === 'episodes' || viewBy === 'year' || selectedNetwork || selectedGenre || selectedLanguage) && (
           <>
             {(selectedNetwork || selectedGenre || selectedLanguage) && (
               <motion.h2
@@ -361,6 +367,21 @@ export default function SeriesPage() {
                 }}
               >
                 By Episodes
+              </motion.h2>
+            )}
+            {viewBy === 'year' && (
+              <motion.h2
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ 
+                  fontSize: '24px', 
+                  fontWeight: 'bold', 
+                  color: '#fafafa', 
+                  marginBottom: '24px',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
+                By Year
               </motion.h2>
             )}
             {displayedSeries.length === 0 ? (
@@ -399,6 +420,7 @@ export default function SeriesPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
+                className="media-grid"
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
               >
                 {displayedSeries.map((item, index) => (

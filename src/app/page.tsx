@@ -20,26 +20,39 @@ export default function HomePage() {
   const favorites = items.filter((item) => item.isFavorite);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a' }}>
       {/* Hero Section - Controlled Height */}
       <Hero />
 
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
-        <section className="px-4 py-16 bg-[#0a0a0a] sm:px-6 lg:px-8">
-          <div className="w-full max-w-5xl mx-auto">
+        <section style={{ padding: '64px 24px', backgroundColor: '#0a0a0a' }}>
+          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
+              style={{ marginBottom: '32px' }}
             >
-              <div className="flex items-center gap-3 mb-4">
-                <Award className="w-6 h-6 text-purple-500" />
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                <Award style={{ width: '24px', height: '24px', color: '#a855f7' }} />
+                <h2 
+                  style={{ 
+                    fontSize: 'clamp(24px, 3vw, 32px)',
+                    fontWeight: 'bold',
+                    color: '#fafafa',
+                    fontFamily: 'Inter, sans-serif'
+                  }}
+                >
                   Masterpieces
                 </h2>
               </div>
-              <p className="text-sm sm:text-base lg:text-lg text-[#9ca3af] font-inter">
+              <p 
+                style={{ 
+                  color: '#9ca3af',
+                  fontSize: 'clamp(14px, 1.6vw, 18px)',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
                 The highest-rated experiences in my collection ({masterpieces.length} items).
               </p>
             </motion.div>
@@ -48,7 +61,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
             >
               {masterpieces.map((item, index) => (
                 <motion.div
@@ -77,17 +90,30 @@ export default function HomePage() {
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section className="px-4 py-16 bg-[#171717] sm:px-6 lg:px-8">
-          <div className="w-full max-w-5xl mx-auto">
+        <section style={{ padding: '64px 16px', backgroundColor: '#171717' }}>
+          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
+              style={{ marginBottom: '32px' }}
             >
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+              <h2 
+                style={{ 
+                  fontSize: 'clamp(24px, 3vw, 32px)',
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
                 Recently Added
               </h2>
-              <p className="text-sm sm:text-base lg:text-lg text-[#9ca3af] font-inter">
+              <p 
+                style={{ 
+                  color: '#9ca3af',
+                  fontSize: 'clamp(14px, 1.6vw, 18px)',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
                 The latest additions to my archive ({recentlyAdded.length} items).
               </p>
             </motion.div>
@@ -96,7 +122,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
             >
               {recentlyAdded.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -125,17 +151,30 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section className="px-4 py-16 bg-[#0a0a0a] sm:px-6 lg:px-8">
-          <div className="w-full max-w-5xl mx-auto">
+        <section style={{ padding: '64px 24px', backgroundColor: '#0a0a0a' }}>
+          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
+              style={{ marginBottom: '32px' }}
             >
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+              <h2 
+                style={{ 
+                  fontSize: 'clamp(24px, 3vw, 32px)',
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
                 Favorites
               </h2>
-              <p className="text-sm sm:text-base lg:text-lg text-[#9ca3af] font-inter">
+              <p 
+                style={{ 
+                  color: '#9ca3af',
+                  fontSize: 'clamp(14px, 1.6vw, 18px)',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
                 My personal favorites ({favorites.length} items).
               </p>
             </motion.div>
@@ -144,7 +183,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
             >
               {favorites.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -172,19 +211,26 @@ export default function HomePage() {
       )}
 
       {/* Browse by Category */}
-      <section className="px-4 py-16 bg-[#0a0a0a] sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto">
+      <section style={{ padding: '64px 16px', backgroundColor: '#0a0a0a' }}>
+        <div style={{ maxWidth: '80rem', margin: '0 auto' }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            style={{ marginBottom: '32px' }}
           >
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+            <h2 
+              style={{ 
+                fontSize: 'clamp(24px, 3vw, 32px)',
+                fontWeight: 'bold',
+                color: '#fafafa',
+                fontFamily: 'Inter, sans-serif'
+              }}
+            >
               Browse by Category
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
             {[
               { label: 'Movies', href: '/movies', count: filterByType('movie').length },
               { label: 'Anime', href: '/anime', count: filterByType('anime').length },
@@ -192,15 +238,44 @@ export default function HomePage() {
               { label: 'Games', href: '/games', count: filterByType('game').length },
               { label: 'Music', href: '/music', count: filterByType('music').length },
             ].map((category) => (
-              <Link key={category.href} href={category.href} className="no-underline">
+              <Link key={category.href} href={category.href} style={{ textDecoration: 'none' }}>
                 <motion.div
                   whileHover={{ y: -4 }}
-                  className="relative overflow-hidden rounded-2xl bg-[#171717] border border-[#262626] p-6 transition-all duration-200 cursor-pointer hover:border-[#404040]"
+                  style={{ 
+                    position: 'relative',
+                    overflow: 'hidden',
+                    borderRadius: '16px',
+                    backgroundColor: '#171717',
+                    border: '1px solid #262626',
+                    padding: '24px',
+                    transition: 'all 0.2s',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = '#404040';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#262626';
+                  }}
                 >
-                  <h3 className="text-xl font-bold text-[#fafafa] mb-2 font-inter">
+                  <h3 
+                    style={{ 
+                      fontSize: '20px',
+                      fontWeight: 'bold',
+                      color: '#fafafa',
+                      marginBottom: '8px',
+                      fontFamily: 'Inter, sans-serif'
+                    }}
+                  >
                     {category.label}
                   </h3>
-                  <p className="text-sm text-[#9ca3af] font-inter">
+                  <p 
+                    style={{ 
+                      color: '#9ca3af',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif'
+                    }}
+                  >
                     {category.count === 1 ? '1 item' : `${category.count} items`}
                   </p>
                 </motion.div>

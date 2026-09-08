@@ -310,3 +310,66 @@
   background: rgba(168, 85, 247, 0.3);
   color: white;
 }
+
+/* Responsive Media Grid */
+@media (max-width: 640px) {
+  .media-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  
+  .media-grid-card {
+    min-width: unset !important;
+  }
+  
+  .filter-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+  
+  .page-header {
+    padding-top: 80px !important;
+  }
+  
+  .page-content {
+    padding: 0 16px !important;
+  }
+  
+  h1 {
+    font-size: 24px !important;
+  }
+  
+  h2 {
+    font-size: 20px !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  .media-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  
+  .filter-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .media-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+  
+  .filter-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 180px)) !important;
+  }
+  
+  .filter-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+  }
+}

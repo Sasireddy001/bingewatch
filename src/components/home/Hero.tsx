@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#0a0a0a] h-[60vh] min-h-[400px]">
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '60vh', minHeight: '400px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -81,7 +81,7 @@ export default function Hero() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.8 }}
-              className="absolute inset-0"
+              style={{ position: 'absolute', inset: 0 }}
             >
               {/* Backdrop Image */}
               <motion.img
@@ -91,23 +91,37 @@ export default function Hero() {
                 initial={{ scale: 1 }}
                 animate={{ scale: 1.05 }}
                 transition={{ duration: 12, ease: "linear" }}
-                className="absolute w-full h-full object-cover z-10"
+                style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', zIndex: 1 }}
               />
               
               {/* Dark Gradient Overlay - Netflix Style */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent z-20" />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent z-20" />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%)', zIndex: 2 }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div className="relative z-30 h-full flex items-end px-6 py-6 sm:px-12 sm:py-12 lg:px-24 lg:py-16">
-                <div className="max-w-2xl w-full">
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(24px, 3vw, 96px) clamp(24px, 3vw, 48px)' }}>
+                <div style={{ maxWidth: '42rem', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="mb-3"
+                    style={{ marginBottom: '12px' }}
                   >
-                    <span className="inline-block px-3 py-1.5 rounded-full bg-red-600/90 text-white text-xs sm:text-xs font-bold uppercase tracking-widest border border-white/20 font-inter">
+                    <span 
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '9999px',
+                        backgroundColor: 'rgba(229, 9, 20, 0.9)',
+                        color: '#ffffff',
+                        fontSize: 'clamp(11px, 1.2vw, 12px)',
+                        fontWeight: '700',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        fontFamily: 'Inter, sans-serif',
+                        display: 'inline-block'
+                      }}
+                    >
                       {item.type}
                     </span>
                   </motion.div>
@@ -116,7 +130,16 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="font-extrabold text-white mb-4 tracking-tight leading-tight text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-inter drop-shadow-lg"
+                    style={{
+                      fontWeight: '800',
+                      color: '#ffffff',
+                      marginBottom: '16px',
+                      letterSpacing: '-0.02em',
+                      lineHeight: 1.1,
+                      fontSize: 'clamp(2.5rem, 5vw, 4rem)',
+                      fontFamily: 'Inter, sans-serif',
+                      textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
+                    }}
                   >
                     {item.title}
                   </motion.h1>
@@ -125,16 +148,16 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="flex items-center gap-3 mb-4"
+                    style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}
                   >
-                    <div className="flex items-center gap-1">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
-                        <Star key={`${item.id}-star-${i}`} className="w-4 h-4 text-amber-400 fill-amber-400" />
+                        <Star key={`${item.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span className="text-base sm:text-lg font-bold text-white drop-shadow-md">{item.personalRating}/10</span>
-                    <span className="text-white/80 text-sm mx-2">•</span>
-                    <span className="text-white/80 text-sm sm:text-base drop-shadow-md">
+                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px', margin: '0 8px' }}>•</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(13px, 1.4vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
                       {item.genres ? item.genres.join(' • ') : 'Alternative • Indie • Pop'}
                     </span>
                   </motion.div>
@@ -143,7 +166,16 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="text-gray-200 mb-6 leading-relaxed max-w-lg font-normal text-sm sm:text-base font-inter drop-shadow-md"
+                    style={{
+                      color: '#e5e5e5',
+                      marginBottom: '24px',
+                      lineHeight: 1.6,
+                      maxWidth: '28rem',
+                      fontWeight: '400',
+                      fontSize: 'clamp(13px, 1.4vw, 16px)',
+                      fontFamily: 'Inter, sans-serif',
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
+                    }}
                   >
                     {item.whyItMattered || item.description}
                   </motion.p>
@@ -152,25 +184,25 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
-                    className="flex flex-wrap gap-3"
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
                   >
                     {item.id === 'lana-del-rey-featured' ? (
-                      <Link href="/music" className="no-underline">
-                        <Button size="md" variant="primary" className="gap-2 text-sm px-6 py-2.5">
-                          <Play className="w-4 h-4" />
+                      <Link href="/music" style={{ textDecoration: 'none' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                          <Play style={{ width: '16px', height: '16px' }} />
                           Explore Music
                         </Button>
                       </Link>
                     ) : (
-                      <Link href={`/${getTypePath(item.type)}/${item.id}`} className="no-underline">
-                        <Button size="md" variant="primary" className="gap-2 text-sm px-6 py-2.5">
-                          <Play className="w-4 h-4" />
+                      <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                          <Play style={{ width: '16px', height: '16px' }} />
                           Explore
                         </Button>
                       </Link>
                     )}
-                    <Button size="md" variant="secondary" className="gap-2 text-sm px-6 py-2.5">
-                      <Award className="w-4 h-4" />
+                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                      <Award style={{ width: '16px', height: '16px' }} />
                       Save
                     </Button>
                   </motion.div>
@@ -178,14 +210,20 @@ export default function Hero() {
               </div>
 
               {/* Slide Indicators */}
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-30">
+              <div style={{ position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
                 {allFeaturedItems.map((_, idx) => (
                   <button
                     key={`indicator-${idx}`}
                     onClick={() => setActiveIndex(idx)}
-                    className={`h-1 rounded-full transition-all duration-300 cursor-pointer border-none ${
-                      idx === activeIndex ? 'bg-white w-12' : 'bg-white/40 w-6'
-                    }`}
+                    style={{
+                      height: '4px',
+                      borderRadius: '9999px',
+                      transition: 'all 0.3s',
+                      backgroundColor: idx === activeIndex ? '#ffffff' : 'rgba(255, 255, 255, 0.4)',
+                      width: idx === activeIndex ? '48px' : '24px',
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
                     aria-label={`Go to slide ${idx + 1}`}
                   />
                 ))}

@@ -10,7 +10,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 export default function AnimePage() {
   const { items, filterByType } = useMediaStore();
   const anime = filterByType('anime');
-  const [viewBy, setViewBy] = useState<'all' | 'studio' | 'genre' | 'language' | 'episodes'>('all');
+  const [viewBy, setViewBy] = useState<'all' | 'studio' | 'genre' | 'language' | 'episodes' | 'year'>('all');
   const [selectedStudio, setSelectedStudio] = useState<string>('');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
@@ -45,7 +45,7 @@ export default function AnimePage() {
     return acc;
   }, {} as Record<string, typeof anime>);
 
-  const displayedAnime = viewBy === 'studio' && selectedStudio 
+  const displayedAnime = viewBy === 'studio' && selectedStudio
     ? studiosMap[selectedStudio]
     : viewBy === 'genre' && selectedGenre
     ? genresMap[selectedGenre]
@@ -53,6 +53,8 @@ export default function AnimePage() {
     ? languagesMap[selectedLanguage]
     : viewBy === 'episodes'
     ? [...anime].sort((a, b) => (b.providerMetadata?.episodes || 0) - (a.providerMetadata?.episodes || 0))
+    : viewBy === 'year'
+    ? [...anime].sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0))
     : anime;
 
   const viewOptions = [
@@ -61,11 +63,12 @@ export default function AnimePage() {
     { value: 'genre' as const, label: 'By Genre' },
     { value: 'language' as const, label: 'By Language' },
     { value: 'episodes' as const, label: 'By Episodes' },
+    { value: 'year' as const, label: 'By Year' },
   ];
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
-      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }} className="page-header">
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }} className="page-content">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -116,7 +119,7 @@ export default function AnimePage() {
         </motion.div>
 
         {/* Back button when viewing specific studio/genre/language */}
-        {(selectedStudio || selectedGenre || selectedLanguage || viewBy === 'episodes') && (
+        {(selectedStudio || selectedGenre || selectedLanguage || viewBy === 'episodes' || viewBy === 'year') && (
           <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -124,7 +127,7 @@ export default function AnimePage() {
               setSelectedStudio('');
               setSelectedGenre('');
               setSelectedLanguage('');
-              if (viewBy === 'episodes') setViewBy('all');
+              if (viewBy === 'episodes' || viewBy === 'year') setViewBy('all');
             }}
             style={{
               padding: '8px 16px',
@@ -138,7 +141,7 @@ export default function AnimePage() {
               marginBottom: '24px'
             }}
           >
-            ← Back to {viewBy === 'studio' ? 'Studios' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'episodes' ? 'All Anime' : 'All Anime'}
+            ← Back to {viewBy === 'studio' ? 'Studios' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'episodes' ? 'All Anime' : viewBy === 'year' ? 'All Anime' : 'All Anime'}
           </motion.button>
         )}
 
@@ -148,6 +151,7 @@ export default function AnimePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {studios.map((studio) => {
@@ -222,6 +226,7 @@ export default function AnimePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {languages.map((language) => (
@@ -279,6 +284,7 @@ export default function AnimePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="filter-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {genres.map((genre) => (
@@ -331,7 +337,7 @@ export default function AnimePage() {
         )}
 
         {/* Anime Grid */}
-        {(viewBy === 'all' || viewBy === 'episodes' || selectedStudio || selectedGenre || selectedLanguage) && (
+        {(viewBy === 'all' || viewBy === 'episodes' || viewBy === 'year' || selectedStudio || selectedGenre || selectedLanguage) && (
           <>
             {(selectedStudio || selectedGenre || selectedLanguage) && (
               <motion.h2
@@ -361,6 +367,21 @@ export default function AnimePage() {
                 }}
               >
                 By Episodes
+              </motion.h2>
+            )}
+            {viewBy === 'year' && (
+              <motion.h2
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ 
+                  fontSize: '24px', 
+                  fontWeight: 'bold', 
+                  color: '#fafafa', 
+                  marginBottom: '24px',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
+                By Year
               </motion.h2>
             )}
             {displayedAnime.length === 0 ? (
@@ -399,6 +420,7 @@ export default function AnimePage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
+                className="media-grid"
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
               >
                 {displayedAnime.map((item, index) => (
