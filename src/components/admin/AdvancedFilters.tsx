@@ -39,41 +39,61 @@ export function AdvancedFilters() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          backgroundColor: '#171717',
+          border: '1px solid #262626',
+          borderRadius: '8px',
+          padding: '8px 16px',
+          color: '#fafafa',
+          fontFamily: 'Inter, sans-serif',
+          fontSize: '14px',
+          outline: 'none',
+          cursor: 'pointer',
+          transition: 'background-color 0.2s'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
       >
-        <Filter className="w-4 h-4" />
+        <Filter style={{ width: '16px', height: '16px' }} />
         Advanced Filters
-        {hasActiveFilters && <span className="w-2 h-2 bg-purple-500 rounded-full" />}
+        {hasActiveFilters && <span style={{ width: '8px', height: '8px', backgroundColor: '#a855f7', borderRadius: '50%' }} />}
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="glass-card rounded-2xl p-6 max-w-2xl w-full my-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">Advanced Filters</h2>
-              <div className="flex gap-2">
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}>
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '42rem', width: '100%', margin: '32px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Manrope, sans-serif' }}>Advanced Filters</h2>
+              <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   onClick={clearFilters}
-                  className="text-gray-400 hover:text-white text-sm"
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', fontSize: '14px', fontFamily: 'Inter, sans-serif', cursor: 'pointer' }}
                 >
                   Clear All
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="text-gray-400 hover:text-white"
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer' }}
                 >
-                  <X className="w-6 h-6" />
+                  <X style={{ width: '24px', height: '24px' }} />
                 </button>
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Type</label>
                 <select
                   value={filters.type || ''}
                   onChange={(e) => setFilters({ ...filters, type: e.target.value as MediaType })}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none', cursor: 'pointer' }}
                 >
                   <option value="">All Types</option>
                   <option value="movie">Movie</option>
@@ -84,11 +104,11 @@ export function AdvancedFilters() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Status</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Status</label>
                 <select
                   value={filters.status || ''}
                   onChange={(e) => setFilters({ ...filters, status: e.target.value as MediaStatus })}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none', cursor: 'pointer' }}
                 >
                   <option value="">All Status</option>
                   <option value="watching">Watching</option>
@@ -100,11 +120,11 @@ export function AdvancedFilters() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Genre</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Genre</label>
                 <select
                   value={filters.genre || ''}
                   onChange={(e) => setFilters({ ...filters, genre: e.target.value })}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none', cursor: 'pointer' }}
                 >
                   <option value="">All Genres</option>
                   {allGenres.map((genre) => (
@@ -116,11 +136,11 @@ export function AdvancedFilters() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Tag</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Tag</label>
                 <select
                   value={filters.tag || ''}
                   onChange={(e) => setFilters({ ...filters, tag: e.target.value })}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none', cursor: 'pointer' }}
                 >
                   <option value="">All Tags</option>
                   {allTags.map((tag) => (
@@ -132,11 +152,11 @@ export function AdvancedFilters() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Collection</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Collection</label>
                 <select
                   value={filters.collection || ''}
                   onChange={(e) => setFilters({ ...filters, collection: e.target.value })}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none', cursor: 'pointer' }}
                 >
                   <option value="">All Collections</option>
                   {collections.map((col) => (
@@ -148,9 +168,9 @@ export function AdvancedFilters() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Rating Range</label>
-                <div className="flex gap-4">
-                  <div className="flex-1">
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Rating Range</label>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  <div style={{ flex: 1 }}>
                     <input
                       type="number"
                       min="0"
@@ -163,11 +183,11 @@ export function AdvancedFilters() {
                           rating: { ...filters.rating, min: parseFloat(e.target.value) || undefined },
                         })
                       }
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none' }}
                       placeholder="Min"
                     />
                   </div>
-                  <div className="flex-1">
+                  <div style={{ flex: 1 }}>
                     <input
                       type="number"
                       min="0"
@@ -180,7 +200,7 @@ export function AdvancedFilters() {
                           rating: { ...filters.rating, max: parseFloat(e.target.value) || undefined },
                         })
                       }
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none' }}
                       placeholder="Max"
                     />
                   </div>
@@ -188,9 +208,9 @@ export function AdvancedFilters() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Year Range</label>
-                <div className="flex gap-4">
-                  <div className="flex-1">
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Year Range</label>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  <div style={{ flex: 1 }}>
                     <input
                       type="number"
                       value={filters.year?.min || ''}
@@ -200,11 +220,11 @@ export function AdvancedFilters() {
                           year: { ...filters.year, min: parseInt(e.target.value) || undefined },
                         })
                       }
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none' }}
                       placeholder="Min"
                     />
                   </div>
-                  <div className="flex-1">
+                  <div style={{ flex: 1 }}>
                     <input
                       type="number"
                       value={filters.year?.max || ''}
@@ -214,23 +234,35 @@ export function AdvancedFilters() {
                           year: { ...filters.year, max: parseInt(e.target.value) || undefined },
                         })
                       }
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', backgroundColor: 'rgba(31, 41, 55, 0.5)', border: '1px solid #374151', borderRadius: '8px', padding: '8px 16px', color: '#fafafa', fontFamily: 'Inter, sans-serif', fontSize: '14px', outline: 'none' }}
                       placeholder="Max"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex gap-4">
+              <div style={{ display: 'flex', gap: '16px' }}>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="flex-1 px-6 py-3 rounded-lg bg-gray-700 text-white font-medium hover:bg-gray-600 transition-colors"
+                  style={{ flex: 1, padding: '12px 24px', borderRadius: '8px', backgroundColor: '#374151', color: '#fafafa', fontWeight: '500', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#4b5563';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#374151';
+                  }}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={applyFilters}
-                  className="flex-1 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:opacity-90 transition-opacity"
+                  style={{ flex: 1, padding: '12px 24px', borderRadius: '8px', background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', color: '#fafafa', fontWeight: '500', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'opacity 0.2s' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.opacity = '0.9';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.opacity = '1';
+                  }}
                 >
                   Apply Filters
                 </button>
