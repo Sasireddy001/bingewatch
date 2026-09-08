@@ -64,15 +64,15 @@ export default function Hero() {
                 initial={{ scale: 1 }}
                 animate={{ scale: 1.05 }}
                 transition={{ duration: 12, ease: "linear" }}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', zIndex: 1 }}
               />
               
               {/* Dark Gradient Overlay - Netflix Style */}
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)' }} />
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%)' }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%)', zIndex: 2 }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 20, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(24px, 3vw, 96px) clamp(24px, 3vw, 48px)' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(24px, 3vw, 96px) clamp(24px, 3vw, 48px)' }}>
                 <div style={{ maxWidth: '42rem', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -84,15 +84,15 @@ export default function Hero() {
                       style={{
                         padding: '6px 12px',
                         borderRadius: '9999px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        backgroundColor: 'rgba(229, 9, 20, 0.9)',
                         color: '#ffffff',
                         fontSize: 'clamp(11px, 1.2vw, 12px)',
-                        fontWeight: '600',
+                        fontWeight: '700',
                         textTransform: 'uppercase',
                         letterSpacing: '0.1em',
-                        backdropFilter: 'blur(4px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        fontFamily: 'Inter, sans-serif'
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        fontFamily: 'Inter, sans-serif',
+                        display: 'inline-block'
                       }}
                     >
                       {item.type}
@@ -104,13 +104,14 @@ export default function Hero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
                     style={{
-                      fontWeight: 'bold',
+                      fontWeight: '800',
                       color: '#ffffff',
                       marginBottom: '16px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
-                      fontSize: 'clamp(2.75rem, 5vw, 4.5rem)',
-                      fontFamily: 'Manrope, sans-serif'
+                      fontSize: 'clamp(2.5rem, 5vw, 4rem)',
+                      fontFamily: 'Inter, sans-serif',
+                      textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
                   >
                     {item.title}
@@ -127,9 +128,9 @@ export default function Hero() {
                         <Star key={`${item.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: 'bold', color: '#ffffff' }}>{item.personalRating}/10</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '14px', margin: '0 8px' }}>•</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 'clamp(13px, 1.4vw, 16px)' }}>{item.genres.join(' • ')}</span>
+                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px', margin: '0 8px' }}>•</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(13px, 1.4vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.genres.join(' • ')}</span>
                   </motion.div>
 
                   <motion.p
@@ -137,13 +138,14 @@ export default function Hero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
                     style={{
-                      color: 'rgba(255, 255, 255, 0.8)',
+                      color: '#e5e5e5',
                       marginBottom: '24px',
                       lineHeight: 1.6,
                       maxWidth: '28rem',
                       fontWeight: '400',
                       fontSize: 'clamp(13px, 1.4vw, 16px)',
-                      fontFamily: 'Inter, sans-serif'
+                      fontFamily: 'Inter, sans-serif',
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
                   >
                     {item.whyItMattered || item.description}
@@ -170,7 +172,7 @@ export default function Hero() {
               </div>
 
               {/* Slide Indicators */}
-              <div style={{ position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px' }}>
+              <div style={{ position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
                 {featuredItems.map((_, idx) => (
                   <button
                     key={`indicator-${idx}`}
