@@ -10,7 +10,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 export default function MusicPage() {
   const { items, filterByType } = useMediaStore();
   const music = filterByType('music');
-  const [sortBy, setSortBy] = useState<'recent' | 'rating' | 'title'>('recent');
+  const [sortBy, setSortBy] = useState<'recent' | 'rating' | 'title' | 'year' | 'artist' | 'genre'>('recent');
 
   const sortedMusic = [...music].sort((a, b) => {
     switch (sortBy) {
@@ -18,6 +18,12 @@ export default function MusicPage() {
         return (b.personalRating || 0) - (a.personalRating || 0);
       case 'title':
         return a.title.localeCompare(b.title);
+      case 'year':
+        return (b.releaseYear || 0) - (a.releaseYear || 0);
+      case 'artist':
+        return (a.tags[0] || '').localeCompare(b.tags[0] || '');
+      case 'genre':
+        return (a.genres[0] || '').localeCompare(b.genres[0] || '');
       case 'recent':
       default:
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -28,6 +34,9 @@ export default function MusicPage() {
     { value: 'recent' as const, label: 'Recent' },
     { value: 'rating' as const, label: 'Rating' },
     { value: 'title' as const, label: 'Title' },
+    { value: 'year' as const, label: 'Year' },
+    { value: 'artist' as const, label: 'Artist' },
+    { value: 'genre' as const, label: 'Genre' },
   ];
 
   return (

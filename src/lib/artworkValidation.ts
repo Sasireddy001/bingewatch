@@ -29,24 +29,24 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
     backdrop: '/lana-del-rey.jpg',
   },
   'Dragon City': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Dragon_City_logo_2022.png',
+    backdrop: 'https://static.wikia.nocookie.net/logopedia/images/1/1c/Dragon_City_Logo_2022.png/revision/latest?cb=20240413120801',
   },
   'Clash Royale': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/en/b/b8/Clash_Royale_game_logo.png',
+    backdrop: 'https://cdn.wikioasis.org/logomediawiki/2/2e/Clash_Royale_logo.webp',
   },
   'Free Fire': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Free_fire.jpg',
+    backdrop: 'https://dl.dir.freefiremobile.com/common/web_event/ffuniversenew/img/logo.c7fec21.png',
   },
   'Shape of You': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/en/4/45/Divide_cover.png',
+    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Divide_-_Ed_Sheeran_2017_album_logo.svg/3000px-Divide_-_Ed_Sheeran_2017_album_logo.svg.png',
   },
   'Perfect': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/en/4/45/Divide_cover.png',
+    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Divide_-_Ed_Sheeran_2017_album_logo.svg/3000px-Divide_-_Ed_Sheeran_2017_album_logo.svg.png',
   },
 };
 
@@ -133,6 +133,8 @@ export function validateArtwork(
     'images.unsplash.com',
     'upload.wikimedia.org',
     'cdn.wikioasis.org',
+    'static.wikia.nocookie.net',
+    'dl.dir.freefiremobile.com',
     'localhost',
   ];
 
