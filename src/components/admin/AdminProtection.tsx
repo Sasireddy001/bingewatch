@@ -2,28 +2,117 @@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 
 export default function AdminProtection({ children }: { children: React.ReactNode }) {
-  const { isAdmin, isLoading } = useAuth();
+  const { isAdmin, isLoading, login } = useAuth();
   const router = useRouter();
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isLoading && !isAdmin) {
-      router.push('/');
+      setShowLoginModal(true);
     }
-  }, [isAdmin, isLoading, router]);
+  }, [isAdmin, isLoading]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    const success = await login(email);
+    if (success) {
+      setShowLoginModal(false);
+    } else {
+      setError('Invalid email. Please use your admin email.');
+    }
+  };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+      <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ color: '#fafafa' }}>Loading...</div>
       </div>
     );
   }
 
   if (!isAdmin) {
-    return null;
+    return (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)' }}>
+        <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '32px', maxWidth: '400px', width: '100%', margin: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Admin Login</h2>
+            <button
+              onClick={() => router.push('/')}
+              style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', color: '#a3a3a3' }}
+            >
+              <X style={{ width: '24px', height: '24px' }} />
+            </button>
+          </div>
+          
+          <form onSubmit={handleLogin}>
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>
+                Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your admin email"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  backgroundColor: '#262626',
+                  border: '1px solid #404040',
+                  color: '#fafafa',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  outline: 'none'
+                }}
+              />
+            </div>
+            
+            {error && (
+              <div style={{ color: '#ef4444', fontSize: '14px', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
+                {error}
+              </div>
+            )}
+            
+            <button
+              type="submit"
+              style={{
+                width: '100%',
+                padding: '12px',
+                borderRadius: '8px',
+                background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+                color: '#ffffff',
+                fontWeight: '600',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'opacity 0.2s'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.opacity = '0.9';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.opacity = '1';
+              }}
+            >
+              Login
+            </button>
+          </form>
+          
+          <p style={{ marginTop: '16px', fontSize: '12px', color: '#737373', fontFamily: 'Inter, sans-serif', textAlign: 'center' }}>
+            Use your admin email to access the panel
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return <>{children}</>;
