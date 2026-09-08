@@ -39,19 +39,20 @@ export default function CollectionsPage() {
   const allCollections = [...predefinedCollections, ...collections];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12"
+          style={{ marginBottom: '48px' }}
         >
-          <div className="flex items-center gap-3 mb-4">
-            <Sparkles className="w-6 h-6 text-[#a855f7]" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            <Sparkles style={{ width: '24px', height: '24px', color: '#a855f7' }} />
             <h1 
-              className="font-bold text-[#fafafa]"
               style={{ 
+                fontWeight: 'bold',
+                color: '#fafafa',
                 fontSize: '2.25rem',
                 fontFamily: 'Manrope, sans-serif'
               }}
@@ -60,8 +61,8 @@ export default function CollectionsPage() {
             </h1>
           </div>
           <p 
-            className="text-[#a3a3a3]"
             style={{ 
+              color: '#a3a3a3',
               fontSize: '1rem',
               fontFamily: 'Inter, sans-serif'
             }}
@@ -74,13 +75,15 @@ export default function CollectionsPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
+            style={{ textAlign: 'center', padding: '80px 0' }}
           >
-            <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
-              <Folder className="w-16 h-16 text-[#737373] mx-auto mb-6" />
+            <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '48px', maxWidth: '42rem', margin: '0 auto' }}>
+              <Folder style={{ width: '64px', height: '64px', color: '#737373', margin: '0 auto 24px' }} />
               <h2 
-                className="font-bold text-[#fafafa] mb-4"
                 style={{ 
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  marginBottom: '16px',
                   fontSize: '1.875rem',
                   fontFamily: 'Manrope, sans-serif'
                 }}
@@ -88,8 +91,9 @@ export default function CollectionsPage() {
                 Create Your First Collection
               </h2>
               <p 
-                className="text-[#a3a3a3] mb-8"
                 style={{ 
+                  color: '#a3a3a3',
+                  marginBottom: '32px',
                   fontSize: '1rem',
                   fontFamily: 'Inter, sans-serif'
                 }}
@@ -98,15 +102,25 @@ export default function CollectionsPage() {
               </p>
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-[#fafafa] rounded-lg font-semibold hover:opacity-90 transition-opacity"
-                style={{ fontFamily: 'Inter, sans-serif' }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '12px 24px',
+                  background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
+                  color: '#fafafa',
+                  borderRadius: '8px',
+                  fontWeight: '600',
+                  fontFamily: 'Inter, sans-serif',
+                  textDecoration: 'none'
+                }}
               >
                 Create Collection
               </Link>
             </div>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '24px' }}>
             {allCollections.map((collection, index) => {
               const collectionItems = (collection as any).items || filterByCollection(collection.id);
               const gradient = (collection as any).gradient || 'from-purple-600 to-pink-500';
@@ -121,30 +135,43 @@ export default function CollectionsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <a href={`/collections/${collection.id}`} className="block">
-                    <div className="h-44 relative overflow-hidden rounded-xl bg-[#171717] border border-[#262626] group hover:border-[#404040] transition-all">
+                  <a href={`/collections/${collection.id}`} style={{ display: 'block', textDecoration: 'none' }}>
+                    <div style={{ height: '176px', position: 'relative', overflow: 'hidden', borderRadius: '12px', backgroundColor: '#171717', border: '1px solid #262626', transition: 'all 0.3s' }}>
                       {/* Gradient Background */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
+                      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom right, ${gradient})`, opacity: 0.1 }} />
                       
                       {/* Icon */}
-                      <div className="absolute top-4 left-4 text-4xl group-hover:scale-110 transition-transform duration-300">{icon}</div>
+                      <div style={{ position: 'absolute', top: '16px', left: '16px', fontSize: '24px' }}>{icon}</div>
                       
                       {/* Content */}
-                      <div className="absolute bottom-0 left-0 right-0 p-4">
+                      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '16px' }}>
                         <h3 
-                          className="font-bold text-[#fafafa] mb-1 text-lg"
-                          style={{ fontFamily: 'Manrope, sans-serif' }}
+                          style={{ 
+                            fontWeight: 'bold',
+                            color: '#fafafa',
+                            marginBottom: '4px',
+                            fontSize: '18px',
+                            fontFamily: 'Manrope, sans-serif'
+                          }}
                         >
                           {collection.name}
                         </h3>
                         <p 
-                          className="text-[#a3a3a3] text-sm mb-3 line-clamp-2"
-                          style={{ fontFamily: 'Inter, sans-serif' }}
+                          style={{ 
+                            color: '#a3a3a3',
+                            fontSize: '14px',
+                            marginBottom: '12px',
+                            fontFamily: 'Inter, sans-serif',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden'
+                          }}
                         >
                           {collection.description}
                         </p>
-                        <div className="flex items-center gap-2 text-[#737373] text-sm">
-                          <Film className="w-4 h-4" />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#737373', fontSize: '14px' }}>
+                          <Film style={{ width: '16px', height: '16px' }} />
                           <span style={{ fontFamily: 'Inter, sans-serif' }}>{collectionItems.length} items</span>
                         </div>
                       </div>

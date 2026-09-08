@@ -80,10 +80,22 @@ export default function SearchPage() {
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-20"
+                style={{
+                  position: 'absolute',
+                  right: '16px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: '#737373',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '8px',
+                  cursor: 'pointer',
+                  zIndex: 20
+                }}
                 title="Clear search"
               >
-                <X className="w-5 h-5" />
+                <X style={{ width: '20px', height: '20px' }} />
               </button>
             )}
           </div>

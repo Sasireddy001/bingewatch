@@ -60,10 +60,10 @@ export default function CollectionDetailPage() {
 
   if (!collection) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#fafafa] mb-4">Collection Not Found: {id}</h1>
-          <Link href="/collections" className="text-[#a855f7] hover:underline">
+      <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fafafa', marginBottom: '16px' }}>Collection Not Found: {id}</h1>
+          <Link href="/collections" style={{ color: '#a855f7', textDecoration: 'underline' }}>
             Back to Collections
           </Link>
         </div>
@@ -74,28 +74,37 @@ export default function CollectionDetailPage() {
   const gradient = (collection as any).gradient || 'from-purple-600 to-pink-500';
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pb-12 pt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          style={{ marginBottom: '32px' }}
         >
           <Link
             href="/collections"
-            className="inline-flex items-center gap-2 text-[#a3a3a3] hover:text-[#fafafa] mb-6 transition-colors"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              color: '#a3a3a3',
+              marginBottom: '24px',
+              textDecoration: 'none',
+              transition: 'color 0.3s'
+            }}
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft style={{ width: '16px', height: '16px' }} />
             Back to Collections
           </Link>
 
-          <div className="flex items-center gap-4 mb-4">
-            <div className="text-6xl">{collection.icon}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
+            <div style={{ fontSize: '96px' }}>{collection.icon}</div>
             <div>
               <h1 
-                className="font-bold text-[#fafafa]"
                 style={{ 
+                  fontWeight: 'bold',
+                  color: '#fafafa',
                   fontSize: '2.25rem',
                   fontFamily: 'Manrope, sans-serif'
                 }}
@@ -103,8 +112,8 @@ export default function CollectionDetailPage() {
                 {collection.name}
               </h1>
               <p 
-                className="text-[#a3a3a3]"
                 style={{ 
+                  color: '#a3a3a3',
                   fontSize: '1rem',
                   fontFamily: 'Inter, sans-serif'
                 }}
@@ -114,8 +123,8 @@ export default function CollectionDetailPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[#737373]">
-            <span className="text-sm">{collectionItems.length} items</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: '#737373' }}>
+            <span style={{ fontSize: '14px' }}>{collectionItems.length} items</span>
           </div>
         </motion.div>
 
@@ -123,13 +132,15 @@ export default function CollectionDetailPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
+            style={{ textAlign: 'center', padding: '80px 0' }}
           >
-            <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
-              <Award className="w-16 h-16 text-[#737373] mx-auto mb-6" />
+            <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '48px', maxWidth: '42rem', margin: '0 auto' }}>
+              <Award style={{ width: '64px', height: '64px', color: '#737373', margin: '0 auto 24px' }} />
               <h2 
-                className="font-bold text-[#fafafa] mb-4"
                 style={{ 
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  marginBottom: '16px',
                   fontSize: '1.875rem',
                   fontFamily: 'Manrope, sans-serif'
                 }}
@@ -137,8 +148,8 @@ export default function CollectionDetailPage() {
                 No items in this collection yet
               </h2>
               <p 
-                className="text-[#a3a3a3]"
                 style={{ 
+                  color: '#a3a3a3',
                   fontSize: '1rem',
                   fontFamily: 'Inter, sans-serif'
                 }}
@@ -152,7 +163,7 @@ export default function CollectionDetailPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', justifyContent: 'start' }}
           >
             {collectionItems.map((item: any, index: number) => (
               <motion.div
