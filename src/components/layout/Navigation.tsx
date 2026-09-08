@@ -58,26 +58,39 @@ export default function Navigation() {
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 0.2s' }}
+              <div style={{ 
+                width: '36px', 
+                height: '36px', 
+                borderRadius: '8px', 
+                background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(229, 9, 20, 0.3)',
+                transition: 'transform 0.2s, box-shadow 0.2s'
+              }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'scale(1.05)';
+                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(229, 9, 20, 0.4)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(229, 9, 20, 0.3)';
                 }}
               >
-                <Award style={{ width: '24px', height: '24px', color: '#fafafa' }} />
+                <Award style={{ width: '20px', height: '20px', color: '#ffffff' }} />
               </div>
               <span 
                 style={{ 
-                  fontSize: '20px',
-                  fontWeight: 'bold',
-                  color: '#fafafa',
-                  fontFamily: 'Manrope, sans-serif',
-                  letterSpacing: '-0.025em'
+                  fontSize: '22px',
+                  fontWeight: '800',
+                  color: '#ffffff',
+                  fontFamily: 'Inter, sans-serif',
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1
                 }}
               >
-                The Archive
+                ARCHIVE
               </span>
             </Link>
           </div>
@@ -212,16 +225,18 @@ export default function Navigation() {
                 <div style={{ marginBottom: '48px' }}>
                   <h2 
                     style={{ 
-                      fontSize: '48px',
-                      fontWeight: 'bold',
-                      color: '#fafafa',
+                      fontSize: '42px',
+                      fontWeight: '800',
+                      color: '#ffffff',
                       marginBottom: '8px',
-                      fontFamily: 'Manrope, sans-serif'
+                      fontFamily: 'Inter, sans-serif',
+                      letterSpacing: '-0.03em',
+                      lineHeight: 1
                     }}
                   >
-                    The Archive
+                    ARCHIVE
                   </h2>
-                  <p style={{ color: '#a3a3a3', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Your personal entertainment collection</p>
+                  <p style={{ color: '#a3a3a3', fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: '400' }}>Your personal entertainment collection</p>
                 </div>
 
                 {/* Navigation Items */}
