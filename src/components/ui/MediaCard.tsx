@@ -16,6 +16,8 @@ interface MediaCardProps {
   collections?: string[];
   isMasterpiece?: boolean;
   showFullDetails?: boolean;
+  language?: string;
+  episodeCount?: number;
 }
 
 export default function MediaCard({
@@ -30,6 +32,8 @@ export default function MediaCard({
   collections,
   isMasterpiece = false,
   showFullDetails = false,
+  language,
+  episodeCount,
 }: MediaCardProps) {
   // Convert type to plural for routing
   const getTypePath = (type: string) => {
@@ -57,82 +61,39 @@ export default function MediaCard({
   const masterpieceType = getMasterpieceType();
 
   return (
-    <Link href={`/${getTypePath(type)}/${id}`} style={{ textDecoration: 'none' }}>
+    <Link href={`/${getTypePath(type)}/${id}`} className="no-underline">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -8, scale: 1.03 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        style={{
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          width: '100%',
-          overflow: 'hidden',
-          borderRadius: '8px',
-          backgroundColor: '#171717',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
-          transition: 'all 0.3s ease-out',
-          cursor: 'pointer'
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-          e.currentTarget.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.4)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
-          e.currentTarget.style.boxShadow = 'none';
-        }}
+        className="relative flex flex-col w-full overflow-hidden rounded-lg bg-[#171717] border border-white/5 transition-all duration-300 ease-out cursor-pointer hover:border-white/15 hover:shadow-2xl hover:shadow-black/40"
       >
         {/* Poster - Netflix Style */}
-        <div style={{ position: 'relative', aspectRatio: '2/3', width: '100%', overflow: 'hidden', backgroundColor: '#0a0a0a' }}>
+        <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0a0a0a]">
           <img
             src={poster}
             alt={title}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s ease-out' }}
+            className="w-full h-full object-cover transition-transform duration-300 ease-out"
             loading="lazy"
           />
           
           {/* Netflix-style Gradient Overlay */}
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 100%)' }} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
           
           {/* Rating Badge - Netflix Style */}
           {rating && (
-            <div style={{ 
-              position: 'absolute', 
-              top: '8px', 
-              right: '8px', 
-              padding: '4px 8px', 
-              borderRadius: '4px', 
-              backgroundColor: 'rgba(0, 0, 0, 0.8)', 
-              backdropFilter: 'blur(8px)',
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '4px',
-              border: '1px solid rgba(255, 255, 255, 0.1)'
-            }}>
-              <Star style={{ width: '12px', height: '12px', color: '#fbbf24', fill: '#fbbf24' }} />
-              <span style={{ fontSize: 'clamp(10px, 1.1vw, 12px)', fontWeight: '600', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>{rating}</span>
+            <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded bg-black/80 backdrop-blur-sm border border-white/10">
+              <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+              <span className="text-xs sm:text-xs font-semibold text-white font-inter">{rating}</span>
             </div>
           )}
 
           {/* Masterpiece Badge - Netflix Style */}
           {isMasterpiece && masterpieceType && (
-            <div style={{ 
-              position: 'absolute', 
-              top: '8px', 
-              left: '8px', 
-              padding: '4px 8px', 
-              borderRadius: '4px', 
-              background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)', 
-              backdropFilter: 'blur(8px)',
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '4px',
-              border: '1px solid rgba(255, 255, 255, 0.1)'
-            }}>
-              <Award style={{ width: '12px', height: '12px', color: '#ffffff', fill: '#ffffff' }} />
-              <span style={{ fontSize: '10px', fontWeight: '700', color: '#ffffff', fontFamily: 'Inter, sans-serif', lineHeight: 1, textTransform: 'uppercase' }}>
+            <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded bg-gradient-to-br from-red-600 to-red-800 backdrop-blur-sm border border-white/10">
+              <Award className="w-3 h-3 text-white fill-white" />
+              <span className="text-[10px] font-bold text-white font-inter leading-none uppercase">
                 {masterpieceType}
               </span>
             </div>
@@ -140,75 +101,42 @@ export default function MediaCard({
         </div>
 
         {/* Content - Netflix Style */}
-        <div style={{ padding: '12px' }}>
-          <h3
-            style={{
-              fontWeight: '600',
-              color: '#ffffff',
-              fontSize: 'clamp(11px, 1.3vw, 13px)',
-              marginBottom: '4px',
-              fontFamily: 'Inter, sans-serif',
-              lineHeight: 1.3,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              display: '-webkit-box',
-              WebkitLineClamp: 1,
-              WebkitBoxOrient: 'vertical'
-            }}
-          >
+        <div className="p-3">
+          <h3 className="font-semibold text-white text-xs sm:text-sm font-inter leading-tight line-clamp-1 mb-1">
             {title}
           </h3>
 
           {year && (
-            <p
-              style={{
-                fontSize: 'clamp(10px, 1.1vw, 11px)',
-                color: '#9ca3af',
-                marginBottom: '8px',
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: '400'
-              }}
-            >
+            <p className="text-xs text-gray-400 mb-1 font-inter font-normal">
               {year}
+            </p>
+          )}
+
+          {language && (
+            <p className="text-xs text-gray-500 mb-1 font-inter font-normal">
+              {language}
+            </p>
+          )}
+
+          {episodeCount && (
+            <p className="text-xs text-gray-500 mb-2 font-inter font-normal">
+              {episodeCount} {episodeCount === 1 ? 'episode' : 'episodes'}
             </p>
           )}
 
           {/* Description for masterpieces */}
           {showFullDetails && whyItMattered && (
-            <p
-              style={{
-                fontSize: '11px',
-                color: '#9ca3af',
-                marginBottom: '8px',
-                fontFamily: 'Inter, sans-serif',
-                lineHeight: 1.4,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical'
-              }}
-            >
+            <p className="text-xs text-gray-400 mb-2 font-inter leading-relaxed line-clamp-2">
               {whyItMattered}
             </p>
           )}
 
           {collections && collections.length > 0 && !showFullDetails && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+            <div className="flex flex-wrap gap-1">
               {collections.slice(0, 1).map((collection) => (
                 <span
                   key={collection}
-                  style={{
-                    fontSize: '10px',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    color: '#9ca3af',
-                    fontFamily: 'Inter, sans-serif',
-                    fontWeight: '500',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.02em'
-                  }}
+                  className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-gray-400 font-inter font-medium uppercase tracking-wider"
                 >
                   {collection}
                 </span>

@@ -47,6 +47,11 @@ export interface MediaItem {
   posterSmall?: string; // NEW
   banner: string;
   logo?: string; // NEW
+  artistImage?: string; // NEW - for music artist images
+  albumImage?: string; // NEW - for music album images
+  directorImage?: string; // NEW - for movie director images
+  studioImage?: string; // NEW - for anime studio images
+  networkImage?: string; // NEW - for series network images
   releaseYear: number;
   releaseDate?: string; // NEW
   status: MediaStatus;
@@ -63,6 +68,7 @@ export interface MediaItem {
   recommendation?: RecommendationType;
   runtime?: number;
   platform?: string;
+  language?: string;
   tags: string[];
   collections: string[];
   watchHistory: WatchHistoryEntry[];

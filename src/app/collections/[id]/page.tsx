@@ -10,54 +10,11 @@ import { MediaItem } from '@/types/media';
 
 export default function CollectionDetailPage() {
   const params = useParams();
-  const { items, filterByCollection, collections } = useMediaStore();
+  const { items, collections } = useMediaStore();
   const id = params.id as string;
 
-  // Find the collection
-  const predefinedCollections = [
-    {
-      id: 'mind-blowing',
-      name: 'Mind-Blowing Stories',
-      description: 'Stories that shattered my perception of reality',
-      icon: '🤯',
-      gradient: 'from-purple-600 to-pink-500',
-    },
-    {
-      id: 'masterpieces',
-      name: 'Masterpieces',
-      description: 'The absolute best of the best',
-      icon: '🏆',
-      gradient: 'from-yellow-500 to-orange-500',
-    },
-    {
-      id: 'peak-fiction',
-      name: 'Peak Fiction',
-      description: 'Storytelling at its finest',
-      icon: '📚',
-      gradient: 'from-blue-500 to-cyan-500',
-    },
-  ];
-
-  const collection = predefinedCollections.find(c => c.id === id) ||
-                    collections.find(c => c.id === id);
-
-  // Calculate items for predefined collections
-  let collectionItems: MediaItem[] = [];
-  if (collection) {
-    const predefined = predefinedCollections.find(c => c.id === id);
-    if (predefined) {
-      // Calculate items based on predefined collection logic
-      if (id === 'mind-blowing') {
-        collectionItems = items.filter((i) => i.personalRating && i.personalRating >= 8.5);
-      } else if (id === 'masterpieces') {
-        collectionItems = items.filter((i) => i.personalRating && i.personalRating >= 9);
-      } else if (id === 'peak-fiction') {
-        collectionItems = items.filter((i) => i.personalRating && i.personalRating >= 8);
-      }
-    } else {
-      collectionItems = filterByCollection(id);
-    }
-  }
+  // Find the collection from the store
+  const collection = collections.find(c => c.id === id);
 
   if (!collection) {
     return (
@@ -72,7 +29,8 @@ export default function CollectionDetailPage() {
     );
   }
 
-  const gradient = (collection as { gradient?: string }).gradient || 'from-purple-600 to-pink-500';
+  // Filter items by collection name
+  const collectionItems = items.filter(item => item.collections && item.collections.includes(collection.name));
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>

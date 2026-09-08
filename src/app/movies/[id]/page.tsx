@@ -11,8 +11,24 @@ import Button from '@/components/ui/Button';
 
 export default function MovieDetailPage() {
   const params = useParams();
+  const id = params?.id as string;
   const { items, updateItem } = useMediaStore();
-  const item = items.find((i) => i.id === params.id);
+  
+  if (!id) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+        <div className="text-center">
+          <Film className="w-20 h-20 text-[var(--text-tertiary)] mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Invalid ID</h2>
+          <Link href="/movies" className="text-[var(--color-primary-500)] hover:underline mt-4 inline-block">
+            Back to Movies
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const item = items?.find((i: any) => i?.id === id);
 
   const [isFavorite, setIsFavorite] = useState(item?.isFavorite || false);
 
@@ -242,7 +258,7 @@ export default function MovieDetailPage() {
                   Collections
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {item.collections.map((collection) => (
+                  {Array.isArray(item.collections) ? item.collections.map((collection) => (
                     <span
                       key={collection}
                       className="px-4 py-2 rounded-full bg-[var(--color-accent-500)]/20 text-[var(--color-accent-400)] text-sm"
@@ -250,46 +266,74 @@ export default function MovieDetailPage() {
                     >
                       {collection}
                     </span>
-                  ))}
+                  )) : null}
                 </div>
               </motion.div>
             )}
           </div>
 
           {/* Right Column */}
-          <div className="space-y-8">
+          <div className="space-y-6">
             {/* Statistics */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6"
+              className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-2xl p-8"
             >
+              <div className="mb-6 pb-6 border-b border-[var(--border-primary)]">
+                <h1 
+                  className="font-black text-[var(--text-primary)] mb-3 text-3xl"
+                  style={{ 
+                    fontFamily: 'var(--font-display)',
+                    lineHeight: '1.2'
+                  }}
+                >
+                  {item.title}
+                </h1>
+                <div className="flex items-center gap-3">
+                  <span 
+                    className="px-4 py-1.5 rounded-full bg-[var(--color-primary-500)]/20 text-[var(--color-primary-400)] text-sm font-semibold uppercase tracking-wider"
+                    style={{ fontFamily: 'var(--font-body)' }}
+                  >
+                    Movie
+                  </span>
+                  {item.releaseYear && (
+                    <span className="text-[var(--text-tertiary)] text-sm font-medium">{item.releaseYear}</span>
+                  )}
+                </div>
+              </div>
+              
               <h3 
-                className="font-bold text-[var(--text-primary)] mb-4 flex items-center gap-2"
+                className="font-bold text-[var(--text-primary)] mb-6 text-xl flex items-center gap-3"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
+                  fontFamily: 'var(--font-display)'
                 }}
               >
                 <TrendingUp className="w-5 h-5 text-[var(--color-primary-500)]" />
                 Details
               </h3>
               <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-[var(--text-tertiary)]">Status</span>
-                  <span className="text-[var(--text-primary)] capitalize" style={{ fontFamily: 'var(--font-body)' }}>{item.status}</span>
+                <div className="flex justify-between items-center py-2 border-b border-[var(--border-primary)]/50">
+                  <span className="text-[var(--text-tertiary)] font-medium">Status</span>
+                  <span className="text-[var(--text-primary)] font-semibold capitalize" style={{ fontFamily: 'var(--font-body)' }}>{item.status}</span>
                 </div>
                 {item.releaseYear && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-[var(--text-tertiary)]">Release Year</span>
-                    <span className="text-[var(--text-primary)]" style={{ fontFamily: 'var(--font-body)' }}>{item.releaseYear}</span>
+                  <div className="flex justify-between items-center py-2 border-b border-[var(--border-primary)]/50">
+                    <span className="text-[var(--text-tertiary)] font-medium">Release Year</span>
+                    <span className="text-[var(--text-primary)] font-semibold" style={{ fontFamily: 'var(--font-body)' }}>{item.releaseYear}</span>
                   </div>
                 )}
                 {item.runtime && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-[var(--text-tertiary)]">Runtime</span>
-                    <span className="text-[var(--text-primary)]" style={{ fontFamily: 'var(--font-body)' }}>{item.runtime} min</span>
+                  <div className="flex justify-between items-center py-2 border-b border-[var(--border-primary)]/50">
+                    <span className="text-[var(--text-tertiary)] font-medium">Runtime</span>
+                    <span className="text-[var(--text-primary)] font-semibold" style={{ fontFamily: 'var(--font-body)' }}>{item.runtime} min</span>
+                  </div>
+                )}
+                {item.language && (
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-[var(--text-tertiary)] font-medium">Language</span>
+                    <span className="text-[var(--text-primary)] font-semibold" style={{ fontFamily: 'var(--font-body)' }}>{item.language}</span>
                   </div>
                 )}
               </div>

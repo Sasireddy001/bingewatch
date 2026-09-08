@@ -117,13 +117,13 @@ export interface AutoCategoryResult {
   primaryGenre: string;
   subgenres: string[];
   confidence: number;
-  contentCategory: 'movie' | 'anime' | 'series' | 'game';
+  contentCategory: 'movie' | 'anime' | 'series' | 'game' | 'music';
 }
 
 export function autoCategorize(
   title: string,
   description: string,
-  type: 'movie' | 'anime' | 'series' | 'game'
+  type: 'movie' | 'anime' | 'series' | 'game' | 'music'
 ): AutoCategoryResult {
   const text = `${title} ${description}`.toLowerCase();
   
@@ -165,7 +165,7 @@ export function autoCategorize(
 export function suggestCategory(
   title: string,
   description: string,
-  type: 'movie' | 'anime' | 'series' | 'game'
+  type: 'movie' | 'anime' | 'series' | 'game' | 'music'
 ): string {
   const result = autoCategorize(title, description, type);
   

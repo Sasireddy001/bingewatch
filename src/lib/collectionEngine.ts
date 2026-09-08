@@ -13,96 +13,97 @@ export interface CollectionRule {
 }
 
 const collectionRules: CollectionRule[] = [
-  {
-    name: 'Masterpieces',
-    conditions: {
-      rating: { min: 9 },
-    },
-    priority: 1,
-  },
-  {
-    name: 'Must Watch',
-    conditions: {
-      rating: { min: 8, max: 8.9 },
-    },
-    priority: 2,
-  },
-  {
-    name: 'Must Play',
-    conditions: {
-      type: 'game',
-      rating: { min: 8 },
-    },
-    priority: 2,
-  },
-  {
-    name: 'Mind-Blowing',
-    conditions: {
-      tags: ['Mind-Bending', 'Complex', 'Psychological'],
-    },
-    priority: 3,
-  },
-  {
-    name: 'Hidden Gems',
-    conditions: {
-      rating: { min: 7, max: 8.4 },
-      tags: ['Indie', 'Underrated', 'Cult Classic'],
-    },
-    priority: 4,
-  },
-  {
-    name: 'Top Movies',
-    conditions: {
-      type: 'movie',
-      rating: { min: 8 },
-    },
-    priority: 5,
-  },
-  {
-    name: 'Top Anime',
-    conditions: {
-      type: 'anime',
-      rating: { min: 8 },
-    },
-    priority: 5,
-  },
-  {
-    name: 'Top Series',
-    conditions: {
-      type: 'series',
-      rating: { min: 8 },
-    },
-    priority: 5,
-  },
-  {
-    name: 'Top Games',
-    conditions: {
-      type: 'game',
-      rating: { min: 8 },
-    },
-    priority: 5,
-  },
-  {
-    name: 'Classics',
-    conditions: {
-      year: { max: 2000 },
-      rating: { min: 8 },
-    },
-    priority: 6,
-  },
-  {
-    name: 'Recent Favorites',
-    conditions: {
-      year: { min: 2020 },
-      rating: { min: 7 },
-    },
-    priority: 7,
-  },
+  // DISABLED: All auto-collection logic - manual control only
+  // {
+  //   name: 'Masterpieces',
+  //   conditions: {
+  //     rating: { min: 9 },
+  //   },
+  //   priority: 1,
+  // },
+  // {
+  //   name: 'Must Watch',
+  //   conditions: {
+  //     rating: { min: 8, max: 8.9 },
+  //   },
+  //   priority: 2,
+  // },
+  // {
+  //   name: 'Must Play',
+  //   conditions: {
+  //     type: 'game',
+  //     rating: { min: 8 },
+  //   },
+  //   priority: 2,
+  // },
+  // {
+  //   name: 'Mind-Blowing',
+  //   conditions: {
+  //     tags: ['Mind-Bending', 'Complex', 'Psychological'],
+  //   },
+  //   priority: 3,
+  // },
+  // {
+  //   name: 'Hidden Gems',
+  //   conditions: {
+  //     rating: { min: 7, max: 8.4 },
+  //     tags: ['Indie', 'Underrated', 'Cult Classic'],
+  //   },
+  //   priority: 4,
+  // },
+  // {
+  //   name: 'Top Movies',
+  //   conditions: {
+  //     type: 'movie',
+  //     rating: { min: 8 },
+  //   },
+  //   priority: 5,
+  // },
+  // {
+  //   name: 'Top Anime',
+  //   conditions: {
+  //     type: 'anime',
+  //     rating: { min: 8 },
+  //   },
+  //   priority: 5,
+  // },
+  // {
+  //   name: 'Top Series',
+  //   conditions: {
+  //     type: 'series',
+  //     rating: { min: 8 },
+  //   },
+  //   priority: 5,
+  // },
+  // {
+  //   name: 'Top Games',
+  //   conditions: {
+  //     type: 'game',
+  //     rating: { min: 8 },
+  //   },
+  //   priority: 5,
+  // },
+  // {
+  //   name: 'Classics',
+  //   conditions: {
+  //     year: { max: 2000 },
+  //     rating: { min: 8 },
+  //   },
+  //   priority: 6,
+  // },
+  // {
+  //   name: 'Recent Favorites',
+  //   conditions: {
+  //     year: { min: 2020 },
+  //     rating: { min: 7 },
+  //   },
+  //   priority: 7,
+  // },
 ];
 
 export function autoAssignCollections(
   title: string,
-  type: 'movie' | 'anime' | 'series' | 'game',
+  type: 'movie' | 'anime' | 'series' | 'game' | 'music',
   genres: string[],
   tags: string[],
   rating: number,
@@ -169,7 +170,8 @@ export function autoAssignCollections(
 
 export function ensureCollectionsExist(existingCollections: string[]): string[] {
   const requiredCollections = [
-    'Masterpieces',
+    // DISABLED: Masterpieces should only be manually created
+    // 'Masterpieces',
     'Must Watch',
     'Must Play',
     'Mind-Blowing',

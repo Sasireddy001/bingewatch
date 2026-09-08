@@ -8,35 +8,11 @@ import Link from 'next/link';
 export default function CollectionsPage() {
   const { collections, filterByCollection, items } = useMediaStore();
 
-  // Predefined collections
-  const predefinedCollections = [
-    {
-      id: 'mind-blowing',
-      name: 'Mind-Blowing Stories',
-      description: 'Stories that shattered my perception of reality',
-      icon: '🤯',
-      gradient: 'from-purple-600 to-pink-500',
-      items: items.filter((i) => i.personalRating && i.personalRating >= 8.5),
-    },
-    {
-      id: 'masterpieces',
-      name: 'Masterpieces',
-      description: 'The absolute best of the best',
-      icon: '🏆',
-      gradient: 'from-yellow-500 to-orange-500',
-      items: items.filter((i) => i.personalRating && i.personalRating >= 9),
-    },
-    {
-      id: 'peak-fiction',
-      name: 'Peak Fiction',
-      description: 'Storytelling at its finest',
-      icon: '📚',
-      gradient: 'from-blue-500 to-cyan-500',
-      items: items.filter((i) => i.personalRating && i.personalRating >= 8),
-    },
-  ];
-
-  const allCollections = [...predefinedCollections, ...collections];
+  // Use actual collections from the store
+  const allCollections = collections.map(collection => ({
+    ...collection,
+    items: items.filter(item => item.collections && item.collections.includes(collection.name))
+  }));
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
@@ -123,7 +99,7 @@ export default function CollectionsPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '24px' }}>
             {allCollections.map((collection, index) => {
               const collectionItems = (collection as { items?: any[] }).items || filterByCollection(collection.id);
-              const gradient = (collection as { gradient?: string }).gradient || 'from-purple-600 to-pink-500';
+              const color = (collection as { color?: string }).color || '#a855f7';
               const icon = (collection as { icon?: string }).icon || '📁';
 
               if (collectionItems.length === 0) return null;
@@ -137,8 +113,8 @@ export default function CollectionsPage() {
                 >
                   <a href={`/collections/${collection.id}`} style={{ display: 'block', textDecoration: 'none' }}>
                     <div style={{ height: '176px', position: 'relative', overflow: 'hidden', borderRadius: '12px', backgroundColor: '#171717', border: '1px solid #262626', transition: 'all 0.3s' }}>
-                      {/* Gradient Background */}
-                      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom right, ${gradient})`, opacity: 0.1 }} />
+                      {/* Color Background */}
+                      <div style={{ position: 'absolute', inset: 0, background: color, opacity: 0.1 }} />
                       
                       {/* Icon */}
                       <div style={{ position: 'absolute', top: '16px', left: '16px', fontSize: '24px' }}>{icon}</div>

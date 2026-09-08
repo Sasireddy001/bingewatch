@@ -135,11 +135,22 @@ export function validateArtwork(
     'cdn.wikioasis.org',
     'static.wikia.nocookie.net',
     'dl.dir.freefiremobile.com',
+    'via.placeholder.com',
+    'placeholder.com',
+    'i.imgur.com',
     'localhost',
   ];
 
   const urlObj = new URL(url);
   const isTrusted = trustedDomains.some(domain => urlObj.hostname.includes(domain));
+
+  // Allow placeholder URLs
+  if (url.includes('placeholder')) {
+    return {
+      isValid: true,
+      url,
+    };
+  }
 
   if (!isTrusted) {
     return {

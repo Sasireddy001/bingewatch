@@ -1,65 +1,48 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Music } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Music, ChevronDown, ChevronUp } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
-import MediaCard from '@/components/ui/MediaCard';
-import SegmentedControl from '@/components/ui/SegmentedControl';
+import MusicSongCard from '@/components/ui/MusicSongCard';
 
 export default function MusicPage() {
   const { items, filterByType } = useMediaStore();
   const music = filterByType('music');
-  const [sortBy, setSortBy] = useState<'recent' | 'rating' | 'title' | 'year' | 'artist' | 'genre'>('recent');
-  const [filterBy, setFilterBy] = useState<'all' | 'artist' | 'album' | 'genre'>('all');
-  const [selectedFilter, setSelectedFilter] = useState<string>('');
+  const [expandedArtists, setExpandedArtists] = useState<Set<string>>(new Set());
 
-  // Get unique values for filters
-  const artists = [...new Set(music.map(item => item.tags[0] || 'Unknown'))].filter(a => a !== 'Unknown');
-  const albums = [...new Set(music.map(item => item.category))].filter(a => a);
-  const genres = [...new Set(music.flatMap(item => item.genres))];
+  // Group by artist
+  const artistsMap = music.reduce((acc, item) => {
+    const artist = item.tags[0] || 'Unknown';
+    if (!acc[artist]) acc[artist] = [];
+    acc[artist].push(item);
+    return acc;
+  }, {} as Record<string, typeof music>);
 
-  const filteredMusic = music.filter(item => {
-    if (filterBy === 'all') return true;
-    if (filterBy === 'artist' && selectedFilter) return item.tags.includes(selectedFilter);
-    if (filterBy === 'album' && selectedFilter) return item.category === selectedFilter;
-    if (filterBy === 'genre' && selectedFilter) return item.genres.includes(selectedFilter);
-    return true;
-  });
+  const artists = Object.keys(artistsMap).sort();
 
-  const sortedMusic = [...filteredMusic].sort((a, b) => {
-    switch (sortBy) {
-      case 'rating':
-        return (b.personalRating || 0) - (a.personalRating || 0);
-      case 'title':
-        return a.title.localeCompare(b.title);
-      case 'year':
-        return (b.releaseYear || 0) - (a.releaseYear || 0);
-      case 'artist':
-        return (a.tags[0] || '').localeCompare(b.tags[0] || '');
-      case 'genre':
-        return (a.genres[0] || '').localeCompare(b.genres[0] || '');
-      case 'recent':
-      default:
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    }
-  });
+  const toggleArtist = (artist: string) => {
+    setExpandedArtists(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(artist)) {
+        newSet.delete(artist);
+      } else {
+        newSet.add(artist);
+      }
+      return newSet;
+    });
+  };
 
-  const sortOptions = [
-    { value: 'recent' as const, label: 'Recent' },
-    { value: 'rating' as const, label: 'Rating' },
-    { value: 'title' as const, label: 'Title' },
-    { value: 'year' as const, label: 'Year' },
-    { value: 'artist' as const, label: 'Artist' },
-    { value: 'genre' as const, label: 'Genre' },
-  ];
+  const expandAll = () => {
+    setExpandedArtists(new Set(artists));
+  };
 
-  const filterOptions = [
-    { value: 'all' as const, label: 'All' },
-    { value: 'artist' as const, label: 'Artist' },
-    { value: 'album' as const, label: 'Album' },
-    { value: 'genre' as const, label: 'Genre' },
-  ];
+  const collapseAll = () => {
+    setExpandedArtists(new Set());
+  };
+
+  const totalSongs = music.length;
+  const totalArtists = artists.length;
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
@@ -90,78 +73,69 @@ export default function MusicPage() {
               fontFamily: 'Inter, sans-serif'
             }}
           >
-            Your music collection ({music.length} items)
+            Your music collection ({totalArtists} artists, {totalSongs} songs)
           </p>
         </motion.div>
 
-        {/* Filter Options */}
+        {/* Expand/Collapse All */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          style={{ marginBottom: '16px' }}
+          style={{ marginBottom: '24px', display: 'flex', gap: '12px' }}
         >
-          <SegmentedControl
-            options={filterOptions}
-            value={filterBy}
-            onChange={(value) => {
-              setFilterBy(value as typeof filterBy);
-              setSelectedFilter('');
+          <button
+            onClick={expandAll}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              color: '#fafafa',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: 'pointer',
+              transition: 'all 0.2s'
             }}
-          />
-        </motion.div>
-
-        {/* Filter Selection */}
-        {filterBy !== 'all' && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            style={{ marginBottom: '16px' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = '#a855f7';
+              e.currentTarget.style.backgroundColor = '#1f1f1f';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#262626';
+              e.currentTarget.style.backgroundColor = '#171717';
+            }}
           >
-            <select
-              value={selectedFilter}
-              onChange={(e) => setSelectedFilter(e.target.value)}
-              style={{
-                padding: '8px 16px',
-                borderRadius: '8px',
-                backgroundColor: '#171717',
-                border: '1px solid #262626',
-                color: '#fafafa',
-                fontSize: '14px',
-                fontFamily: 'Inter, sans-serif',
-                cursor: 'pointer'
-              }}
-            >
-              <option value="">Select {filterBy}</option>
-              {filterBy === 'artist' && artists.map(artist => (
-                <option key={artist} value={artist}>{artist}</option>
-              ))}
-              {filterBy === 'album' && albums.map(album => (
-                <option key={album} value={album}>{album}</option>
-              ))}
-              {filterBy === 'genre' && genres.map(genre => (
-                <option key={genre} value={genre}>{genre}</option>
-              ))}
-            </select>
-          </motion.div>
-        )}
-
-        {/* Sort Options */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          style={{ marginBottom: '32px' }}
-        >
-          <SegmentedControl
-            options={sortOptions}
-            value={sortBy}
-            onChange={(value) => setSortBy(value as typeof sortBy)}
-          />
+            Expand All
+          </button>
+          <button
+            onClick={collapseAll}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              color: '#fafafa',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: 'pointer',
+              transition: 'all 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = '#a855f7';
+              e.currentTarget.style.backgroundColor = '#1f1f1f';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#262626';
+              e.currentTarget.style.backgroundColor = '#171717';
+            }}
+          >
+            Collapse All
+          </button>
         </motion.div>
 
-        {music.length === 0 ? (
+        {/* Artists */}
+        {artists.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -193,33 +167,124 @@ export default function MusicPage() {
             </div>
           </motion.div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
-          >
-            {sortedMusic.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * index }}
-              >
-                <MediaCard
-                  id={item.id}
-                  title={item.title}
-                  poster={item.poster}
-                  banner={item.banner}
-                  type={item.type}
-                  rating={item.personalRating}
-                  year={item.releaseYear}
-                  whyItMattered={item.whyItMattered}
-                  collections={item.collections}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {artists.map((artist, index) => {
+              const artistSongs = artistsMap[artist];
+              const isExpanded = expandedArtists.has(artist);
+              const firstSong = artistSongs[0];
+              const hasMasterpiece = artistSongs.some(song => 
+                song.collections && song.collections.includes('Masterpieces')
+              );
+
+              return (
+                <motion.div
+                  key={artist}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * index }}
+                >
+                  {/* Artist Card */}
+                  <motion.div
+                    onClick={() => toggleArtist(artist)}
+                    style={{
+                      padding: '20px 24px',
+                      borderRadius: '12px',
+                      backgroundColor: '#171717',
+                      border: '1px solid #262626',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '16px'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = '#a855f7';
+                      e.currentTarget.style.backgroundColor = '#1f1f1f';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = '#262626';
+                      e.currentTarget.style.backgroundColor = '#171717';
+                    }}
+                  >
+                    {/* Artist Image */}
+                    {firstSong.artistImage && (
+                      <img
+                        src={firstSong.artistImage}
+                        alt={artist}
+                        style={{
+                          width: '60px',
+                          height: '60px',
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                          border: '3px solid #262626',
+                          flexShrink: 0
+                        }}
+                      />
+                    )}
+
+                    {/* Artist Info */}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <h3 style={{ 
+                        fontSize: '18px', 
+                        fontWeight: '600', 
+                        color: '#fafafa', 
+                        marginBottom: '4px',
+                        fontFamily: 'Inter, sans-serif'
+                      }}>
+                        {artist}
+                      </h3>
+                      <p style={{ 
+                        fontSize: '14px', 
+                        color: '#9ca3af', 
+                        fontFamily: 'Inter, sans-serif' 
+                      }}>
+                        {artistSongs.length} song{artistSongs.length !== 1 ? 's' : ''}
+                        {firstSong.language && ` • ${firstSong.language}`}
+                        {hasMasterpiece && ` • Masterpiece`}
+                      </p>
+                    </div>
+
+                    {/* Expand/Collapse Icon */}
+                    <div style={{ flexShrink: 0 }}>
+                      {isExpanded ? (
+                        <ChevronUp style={{ width: '24px', height: '24px', color: '#9ca3af' }} />
+                      ) : (
+                        <ChevronDown style={{ width: '24px', height: '24px', color: '#9ca3af' }} />
+                      )}
+                    </div>
+                  </motion.div>
+
+                  {/* Songs */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <div style={{ paddingTop: '16px', paddingLeft: '24px', paddingRight: '24px' }}>
+                          {artistSongs.map((song, songIndex) => (
+                            <MusicSongCard
+                              key={song.id}
+                              id={song.id}
+                              title={song.title}
+                              album={song.category}
+                              rating={song.personalRating}
+                              year={song.releaseYear}
+                              language={song.language}
+                              isMasterpiece={song.collections && song.collections.includes('Masterpieces')}
+                            />
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

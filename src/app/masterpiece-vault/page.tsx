@@ -8,7 +8,7 @@ import MediaCard from '@/components/ui/MediaCard';
 
 export default function MasterpieceVaultPage() {
   const { items } = useMediaStore();
-  const masterpieces = items.filter((item) => item.personalRating && item.personalRating >= 9);
+  const masterpieces = items.filter((item) => item.collections && item.collections.includes('Masterpieces'));
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>

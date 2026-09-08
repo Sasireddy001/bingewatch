@@ -97,7 +97,7 @@ export interface MasterpieceResult {
 
 export function detectMasterpiece(
   title: string,
-  type: 'movie' | 'anime' | 'series' | 'game',
+  type: 'movie' | 'anime' | 'series' | 'game' | 'music',
   genres: string[],
   tags: string[],
   rating: number,
