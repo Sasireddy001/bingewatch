@@ -74,32 +74,50 @@ export function BulkEdit() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="glass-card rounded-2xl p-6 max-w-4xl w-full my-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">Bulk Edit Items</h2>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}>
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Bulk Edit Items</h2>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-white"
+                style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#fafafa';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#9ca3af';
+                }}
               >
-                <X className="w-6 h-6" />
+                <X style={{ width: '24px', height: '24px' }} />
               </button>
             </div>
 
-            <div className="mb-4 flex gap-2">
+            <div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
               <button
                 onClick={selectAll}
-                className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm"
+                style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#404040';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#262626';
+                }}
               >
                 Select All ({items.length})
               </button>
               <button
                 onClick={clearSelection}
-                className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm"
+                style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#404040';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#262626';
+                }}
               >
                 Clear Selection
               </button>
-              <span className="ml-auto text-gray-400 text-sm self-center">
+              <span style={{ marginLeft: 'auto', color: '#9ca3af', fontSize: '14px', alignSelf: 'center', fontFamily: 'Inter, sans-serif' }}>
                 {selectedIds.length} selected
               </span>
             </div>

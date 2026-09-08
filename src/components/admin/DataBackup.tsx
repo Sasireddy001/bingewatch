@@ -106,16 +106,26 @@ export function DataBackup() {
         <FileSpreadsheet style={{ width: '16px', height: '16px' }} />
         Export CSV
       </button>
-      <label style={{ ...buttonStyle, cursor: 'pointer' }}>
+      <button
+        onClick={() => document.getElementById('csv-input')?.click()}
+        style={buttonStyle}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
+      >
         <FileSpreadsheet style={{ width: '16px', height: '16px' }} />
         Import CSV
-        <input
-          type="file"
-          accept=".csv"
-          onChange={handleCSVImport}
-          style={{ display: 'none' }}
-        />
-      </label>
+      </button>
+      <input
+        id="csv-input"
+        type="file"
+        accept=".csv"
+        onChange={handleCSVImport}
+        style={{ display: 'none' }}
+      />
       <button
         onClick={handleJSONExport}
         style={buttonStyle}
@@ -129,16 +139,26 @@ export function DataBackup() {
         <Database style={{ width: '16px', height: '16px' }} />
         Export JSON
       </button>
-      <label style={{ ...buttonStyle, cursor: 'pointer' }}>
+      <button
+        onClick={() => document.getElementById('json-input')?.click()}
+        style={buttonStyle}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
+      >
         <Database style={{ width: '16px', height: '16px' }} />
         Import JSON
-        <input
-          type="file"
-          accept=".json"
-          onChange={handleJSONImport}
-          style={{ display: 'none' }}
-        />
-      </label>
+      </button>
+      <input
+        id="json-input"
+        type="file"
+        accept=".json"
+        onChange={handleJSONImport}
+        style={{ display: 'none' }}
+      />
     </div>
   );
 }

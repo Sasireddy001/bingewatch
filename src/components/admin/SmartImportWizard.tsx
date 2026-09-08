@@ -306,11 +306,11 @@ export function SmartImportWizard() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="glass-card rounded-2xl p-6 max-w-3xl w-full my-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-purple-400" />
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}>
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '48rem', width: '100%', margin: '32px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Sparkles style={{ width: '24px', height: '24px', color: '#a855f7' }} />
                 Smart Import Wizard
               </h2>
               <button
@@ -321,9 +321,15 @@ export function SmartImportWizard() {
                   setResults([]);
                   setSelectedResult(null);
                 }}
-                className="text-gray-400 hover:text-white"
+                style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#fafafa';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#9ca3af';
+                }}
               >
-                <X className="w-6 h-6" />
+                <X style={{ width: '24px', height: '24px' }} />
               </button>
             </div>
 
