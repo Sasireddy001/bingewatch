@@ -14,6 +14,7 @@ const navItems = [
   { href: '/series', label: 'Series' },
   { href: '/collections', label: 'Collections' },
   { href: '/favorites', label: 'Favorites' },
+  { href: '/admin', label: 'Admin' },
 ];
 
 export default function Navigation() {
