@@ -9,7 +9,7 @@ import { AnalyticsProvider } from "@/contexts/AnalyticsContext";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "The Archive of Sasidhar - Premium Entertainment Archive",
+  title: "SasiHub - Premium Entertainment Archive",
   description: "Every movie, anime, series, and game I've explored, organized in one place.",
 };
 

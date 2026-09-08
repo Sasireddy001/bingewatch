@@ -23,7 +23,7 @@ export function Footer() {
                 letterSpacing: '-0.03em'
               }}
             >
-              ARCHIVE
+              SasiHub
             </p>
             <p style={{ color: '#6b7280', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Personal entertainment archive</p>
           </div>

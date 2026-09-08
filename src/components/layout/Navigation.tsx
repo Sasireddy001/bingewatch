@@ -90,7 +90,7 @@ export default function Navigation() {
                   lineHeight: 1
                 }}
               >
-                ARCHIVE
+                SasiHub
               </span>
             </Link>
           </div>
@@ -234,7 +234,7 @@ export default function Navigation() {
                       lineHeight: 1
                     }}
                   >
-                    ARCHIVE
+                    SasiHub
                   </h2>
                   <p style={{ color: '#a3a3a3', fontSize: '14px', fontFamily: 'Inter, sans-serif', fontWeight: '400' }}>Your personal entertainment collection</p>
                 </div>
