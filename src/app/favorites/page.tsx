@@ -10,31 +10,32 @@ export default function FavoritesPage() {
   const favorites = items.filter((item) => item.isFavorite);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-12"
+          style={{ marginBottom: '32px' }}
         >
-          <div className="flex items-center gap-3 mb-4">
-            <Heart className="w-6 h-6 text-[var(--color-accent-500)] fill-current" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            <Heart style={{ width: '24px', height: '24px', color: '#ec4899', fill: '#ec4899' }} />
             <h1 
-              className="font-bold text-[var(--text-primary)]"
               style={{ 
-                fontSize: 'var(--font-size-heading-xl)',
-                fontFamily: 'var(--font-heading)'
+                fontSize: 'clamp(28px, 3.5vw, 36px)',
+                fontWeight: 'bold',
+                color: '#fafafa',
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               Favorites
             </h1>
           </div>
           <p 
-            className="text-[var(--text-secondary)]"
             style={{ 
-              fontSize: 'var(--font-size-body-md)',
-              fontFamily: 'var(--font-body)'
+              color: '#9ca3af',
+              fontSize: 'clamp(14px, 1.6vw, 18px)',
+              fontFamily: 'Inter, sans-serif'
             }}
           >
             Your personal favorites ({favorites.length} items)
@@ -45,24 +46,27 @@ export default function FavoritesPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
+            style={{ textAlign: 'center', padding: '80px 0' }}
           >
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
-              <Heart className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+            <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '48px', maxWidth: '32rem', margin: '0 auto' }}>
+              <Heart style={{ width: '64px', height: '64px', color: '#525252', margin: '0 auto 24px' }} />
               <h2 
-                className="font-bold text-[var(--text-primary)] mb-4"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
+                  fontSize: '24px',
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  marginBottom: '16px',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 No favorites yet
               </h2>
               <p 
-                className="text-[var(--text-secondary)]"
                 style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
+                  color: '#9ca3af',
+                  fontSize: '16px',
+                  marginBottom: '32px',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 Mark items as favorites to see them here.
@@ -74,7 +78,7 @@ export default function FavoritesPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 90px))', gap: '8px', justifyContent: 'start' }}
           >
             {favorites.map((item, index) => (
               <motion.div

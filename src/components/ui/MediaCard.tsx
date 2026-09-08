@@ -38,6 +38,7 @@ export default function MediaCard({
       'anime': 'anime',
       'series': 'series',
       'game': 'games',
+      'music': 'music',
     };
     return typeMap[type] || type;
   };

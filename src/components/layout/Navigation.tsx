@@ -63,7 +63,7 @@ export default function Navigation() {
 
   return (
     <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-      <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
+      <div style={{ width: '100%', maxWidth: '100rem', margin: '0 auto', padding: '0 24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
