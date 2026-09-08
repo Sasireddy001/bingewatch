@@ -24,6 +24,62 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
     poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
     backdrop: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
   },
+  'Lana Del Rey': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Dragon City': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Clash Royale': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Free Fire': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Shape of You': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Perfect': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Cinnamon Girl': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Young & Beautiful': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'High by the Beach': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Summertime Sadness': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Dark Paradise': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Brooklyn Baby': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Chemtrails Over the Country Club': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
+  'Ed Sheeran': {
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
+  },
 };
 
 // Blacklisted artwork URLs that should NEVER be used (wrong artwork for different titles)
