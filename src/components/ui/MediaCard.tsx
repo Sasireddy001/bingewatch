@@ -101,32 +101,32 @@ export default function MediaCard({
         </div>
 
         {/* Content - Netflix Style */}
-        <div className="p-3">
-          <h3 className="font-semibold text-white text-xs sm:text-sm font-inter leading-tight line-clamp-1 mb-1">
+        <div className="p-3 sm:p-3">
+          <h3 className="font-semibold text-white text-sm sm:text-sm font-inter leading-tight line-clamp-1 mb-1">
             {title}
           </h3>
 
           {year && (
-            <p className="text-xs text-gray-400 mb-1 font-inter font-normal">
+            <p className="text-xs sm:text-xs text-gray-400 mb-1 font-inter font-normal">
               {year}
             </p>
           )}
 
           {language && (
-            <p className="text-xs text-gray-500 mb-1 font-inter font-normal">
+            <p className="text-xs sm:text-xs text-gray-500 mb-1 font-inter font-normal">
               {language}
             </p>
           )}
 
           {episodeCount && (
-            <p className="text-xs text-gray-500 mb-2 font-inter font-normal">
+            <p className="text-xs sm:text-xs text-gray-500 mb-2 font-inter font-normal">
               {episodeCount} {episodeCount === 1 ? 'episode' : 'episodes'}
             </p>
           )}
 
           {/* Description for masterpieces */}
           {showFullDetails && whyItMattered && (
-            <p className="text-xs text-gray-400 mb-2 font-inter leading-relaxed line-clamp-2">
+            <p className="text-xs sm:text-xs text-gray-400 mb-2 font-inter leading-relaxed line-clamp-2">
               {whyItMattered}
             </p>
           )}
@@ -136,7 +136,7 @@ export default function MediaCard({
               {collections.slice(0, 1).map((collection) => (
                 <span
                   key={collection}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-gray-400 font-inter font-medium uppercase tracking-wider"
+                  className="text-[10px] sm:text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-gray-400 font-inter font-medium uppercase tracking-wider"
                 >
                   {collection}
                 </span>
