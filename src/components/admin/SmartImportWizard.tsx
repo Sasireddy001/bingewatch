@@ -464,30 +464,30 @@ export function SmartImportWizard() {
             )}
 
             {step === 'review' && (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <Check className="w-5 h-5 text-green-400" />
-                  <p className="text-gray-300">Data fetched successfully. Review and edit before saving.</p>
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                  <Check style={{ width: '20px', height: '20px', color: '#4ade80' }} />
+                  <p style={{ color: '#d1d5db', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Data fetched successfully. Review and edit before saving.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Title</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Title</label>
                     <input
                       type="text"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Type</label>
                     <select
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as MediaType })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                     >
                       <option value="movie">Movie</option>
                       <option value="anime">Anime</option>
@@ -497,11 +497,11 @@ export function SmartImportWizard() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Category</label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                     >
                       <option value="">Select category...</option>
                       {categories[formData.type].map((cat) => (
@@ -513,21 +513,21 @@ export function SmartImportWizard() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Release Year</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Release Year</label>
                     <input
                       type="number"
                       value={formData.releaseYear}
                       onChange={(e) => setFormData({ ...formData, releaseYear: parseInt(e.target.value) })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Status</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Status</label>
                     <select
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value as MediaStatus })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                     >
                       <option value="watching">Watching</option>
                       <option value="playing">Playing</option>
@@ -537,39 +537,39 @@ export function SmartImportWizard() {
                     </select>
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Poster URL</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Poster URL</label>
                     <input
                       type="url"
                       value={formData.poster}
                       onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Banner URL</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Banner URL</label>
                     <input
                       type="url"
                       value={formData.banner}
                       onChange={(e) => setFormData({ ...formData, banner: e.target.value })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Description</label>
                     <textarea
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={4}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', resize: 'vertical' }}
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Genres</label>
-                    <div className="flex flex-wrap gap-2">
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Genres</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       {categories[formData.type].map((genre) => (
                         <button
                           key={genre}
@@ -582,11 +582,18 @@ export function SmartImportWizard() {
                                 : [...formData.genres, genre],
                             });
                           }}
-                          className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                            formData.genres.includes(genre)
-                              ? 'bg-purple-500 text-white'
-                              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                          }`}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '9999px',
+                            fontSize: '12px',
+                            fontWeight: '500',
+                            fontFamily: 'Inter, sans-serif',
+                            border: 'none',
+                            cursor: 'pointer',
+                            backgroundColor: formData.genres.includes(genre) ? '#a855f7' : '#262626',
+                            color: formData.genres.includes(genre) ? '#ffffff' : '#d1d5db',
+                            transition: 'all 0.2s'
+                          }}
                         >
                           {genre}
                         </button>
@@ -596,42 +603,42 @@ export function SmartImportWizard() {
 
                   {(formData.type === 'movie' || formData.type === 'series') && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Runtime (minutes)</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Runtime (minutes)</label>
                       <input
                         type="number"
                         value={formData.runtime}
                         onChange={(e) => setFormData({ ...formData, runtime: parseInt(e.target.value) || 0 })}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       />
                     </div>
                   )}
 
                   {formData.type === 'game' && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Platform</label>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Platform</label>
                       <input
                         type="text"
                         value={formData.platform}
                         onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
-                        className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       />
                     </div>
                   )}
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Tags (comma-separated)</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Tags (comma-separated)</label>
                     <input
                       type="text"
                       value={formData.tags.join(', ')}
                       onChange={(e) => setFormData({ ...formData, tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })}
-                      className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       placeholder="e.g., must-watch, classic"
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Collections</label>
-                    <div className="flex flex-wrap gap-2">
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Collections</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       {collections.map((collection) => (
                         <button
                           key={collection.id}
@@ -644,16 +651,18 @@ export function SmartImportWizard() {
                                 : [...formData.collections, collection.id],
                             });
                           }}
-                          className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-                            formData.collections.includes(collection.id)
-                              ? 'bg-purple-500 text-white'
-                              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                          }`}
-                          style={
-                            formData.collections.includes(collection.id)
-                              ? { backgroundColor: collection.color }
-                              : {}
-                          }
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '9999px',
+                            fontSize: '12px',
+                            fontWeight: '500',
+                            fontFamily: 'Inter, sans-serif',
+                            border: 'none',
+                            cursor: 'pointer',
+                            backgroundColor: formData.collections.includes(collection.id) ? collection.color : '#262626',
+                            color: formData.collections.includes(collection.id) ? '#ffffff' : '#d1d5db',
+                            transition: 'all 0.2s'
+                          }}
                         >
                           {collection.name}
                         </button>
@@ -662,17 +671,53 @@ export function SmartImportWizard() {
                   </div>
                 </div>
 
-                <div className="flex gap-4">
+                <div style={{ display: 'flex', gap: '16px' }}>
                   <button
                     type="button"
                     onClick={() => setStep('search')}
-                    className="flex-1 px-6 py-3 rounded-lg bg-gray-700 text-white font-medium hover:bg-gray-600 transition-colors"
+                    style={{
+                      flex: 1,
+                      padding: '12px 24px',
+                      borderRadius: '8px',
+                      backgroundColor: '#374151',
+                      color: '#fafafa',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'background-color 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#4b5563';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '#374151';
+                    }}
                   >
                     Back
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:opacity-90 transition-opacity"
+                    style={{
+                      flex: 1,
+                      padding: '12px 24px',
+                      borderRadius: '8px',
+                      background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+                      color: '#ffffff',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'opacity 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.opacity = '0.9';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.opacity = '1';
+                    }}
                   >
                     Save to Archive
                   </button>
