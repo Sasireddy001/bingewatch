@@ -59,8 +59,8 @@ export default function Navigation() {
           <div style={{ flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
               <div style={{ 
-                width: '36px', 
-                height: '36px', 
+                width: 'clamp(32px, 4vw, 36px)', 
+                height: 'clamp(32px, 4vw, 36px)', 
                 borderRadius: '8px', 
                 background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
                 display: 'flex', 
@@ -78,11 +78,11 @@ export default function Navigation() {
                   e.currentTarget.style.boxShadow = '0 4px 12px rgba(229, 9, 20, 0.3)';
                 }}
               >
-                <Award style={{ width: '20px', height: '20px', color: '#ffffff' }} />
+                <Award style={{ width: 'clamp(18px, 2.2vw, 24px)', height: 'clamp(18px, 2.2vw, 24px)', color: '#ffffff' }} />
               </div>
               <span 
                 style={{ 
-                  fontSize: '22px',
+                  fontSize: 'clamp(18px, 2.2vw, 22px)',
                   fontWeight: '800',
                   color: '#ffffff',
                   fontFamily: 'Inter, sans-serif',
@@ -97,13 +97,13 @@ export default function Navigation() {
 
           {/* Center: Navigation - Desktop Only */}
           {!isMobile && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 2vw, 24px)' }}>
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   style={{ 
-                    fontSize: '14px',
+                    fontSize: 'clamp(13px, 1.4vw, 14px)',
                     fontWeight: '500',
                     color: pathname === item.href ? '#fafafa' : '#a3a3a3',
                     fontFamily: 'Inter, sans-serif',
@@ -134,7 +134,7 @@ export default function Navigation() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  padding: '8px 16px',
+                  padding: 'clamp(6px, 0.8vw, 8px) clamp(12px, 1.4vw, 16px)',
                   borderRadius: '8px',
                   backgroundColor: 'rgba(255, 255, 255, 0.05)',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
@@ -153,7 +153,7 @@ export default function Navigation() {
                 <Search style={{ width: '16px', height: '16px', color: '#a3a3a3' }} />
                 <span 
                   style={{ 
-                    fontSize: '14px',
+                    fontSize: 'clamp(13px, 1.4vw, 14px)',
                     fontWeight: '500',
                     color: '#a3a3a3',
                     fontFamily: 'Inter, sans-serif'

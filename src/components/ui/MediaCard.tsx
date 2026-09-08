@@ -111,7 +111,7 @@ export default function MediaCard({
               border: '1px solid rgba(255, 255, 255, 0.1)'
             }}>
               <Star style={{ width: '12px', height: '12px', color: '#fbbf24', fill: '#fbbf24' }} />
-              <span style={{ fontSize: '12px', fontWeight: '600', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>{rating}</span>
+              <span style={{ fontSize: 'clamp(10px, 1.1vw, 12px)', fontWeight: '600', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>{rating}</span>
             </div>
           )}
 
@@ -144,7 +144,7 @@ export default function MediaCard({
             style={{
               fontWeight: '600',
               color: '#ffffff',
-              fontSize: '13px',
+              fontSize: 'clamp(11px, 1.3vw, 13px)',
               marginBottom: '4px',
               fontFamily: 'Inter, sans-serif',
               lineHeight: 1.3,
@@ -161,7 +161,7 @@ export default function MediaCard({
           {year && (
             <p
               style={{
-                fontSize: '11px',
+                fontSize: 'clamp(10px, 1.1vw, 11px)',
                 color: '#9ca3af',
                 marginBottom: '8px',
                 fontFamily: 'Inter, sans-serif',
