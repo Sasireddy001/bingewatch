@@ -37,7 +37,7 @@ export default function Navigation() {
     if (!isMobile && mobileMenuOpen) {
       setMobileMenuOpen(false);
     }
-  }, [isMobile, mobileMenuOpen]);
+  }, [isMobile, mobileMenuOpen, setMobileMenuOpen]);
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
@@ -203,7 +203,7 @@ export default function Navigation() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              style={{ position: 'fixed', insetY: 0, right: 0, width: '100%', maxWidth: '24rem', backgroundColor: '#0a0a0a', zIndex: 50, boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)' }}
+              style={{ position: 'fixed', top: 0, bottom: 0, right: 0, width: '100%', maxWidth: '24rem', backgroundColor: '#0a0a0a', zIndex: 50, boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)' }}
             >
               {/* Close Button */}
               <button

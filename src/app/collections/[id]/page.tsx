@@ -6,6 +6,7 @@ import { ArrowLeft, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import MediaCard from '@/components/ui/MediaCard';
+import { MediaItem } from '@/types/media';
 
 export default function CollectionDetailPage() {
   const params = useParams();
@@ -41,7 +42,7 @@ export default function CollectionDetailPage() {
                     collections.find(c => c.id === id);
 
   // Calculate items for predefined collections
-  let collectionItems: any[] = [];
+  let collectionItems: MediaItem[] = [];
   if (collection) {
     const predefined = predefinedCollections.find(c => c.id === id);
     if (predefined) {
@@ -71,7 +72,7 @@ export default function CollectionDetailPage() {
     );
   }
 
-  const gradient = (collection as any).gradient || 'from-purple-600 to-pink-500';
+  const gradient = (collection as { gradient?: string }).gradient || 'from-purple-600 to-pink-500';
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>

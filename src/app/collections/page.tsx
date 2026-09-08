@@ -122,9 +122,9 @@ export default function CollectionsPage() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '24px' }}>
             {allCollections.map((collection, index) => {
-              const collectionItems = (collection as any).items || filterByCollection(collection.id);
-              const gradient = (collection as any).gradient || 'from-purple-600 to-pink-500';
-              const icon = (collection as any).icon || '📁';
+              const collectionItems = (collection as { items?: any[] }).items || filterByCollection(collection.id);
+              const gradient = (collection as { gradient?: string }).gradient || 'from-purple-600 to-pink-500';
+              const icon = (collection as { icon?: string }).icon || '📁';
 
               if (collectionItems.length === 0) return null;
 
