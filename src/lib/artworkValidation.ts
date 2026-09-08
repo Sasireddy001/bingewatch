@@ -56,6 +56,13 @@ export function validateArtwork(
 
   // Check if URL is valid
   try {
+    // Allow relative URLs (local files) - skip all other checks
+    if (url.startsWith('/')) {
+      return {
+        isValid: true,
+        url: url,
+      };
+    }
     new URL(url);
   } catch {
     return {
@@ -85,7 +92,15 @@ export function validateArtwork(
     };
   }
 
-  // Check if URL is from trusted source
+  // Check if URL is from trusted source (skip for relative URLs)
+  if (url.startsWith('/')) {
+    // Relative URLs are always valid
+    return {
+      isValid: true,
+      url: url,
+    };
+  }
+
   const trustedDomains = [
     'image.tmdb.org',
     'cdn.cloudflare.steamstatic.com',
@@ -93,6 +108,7 @@ export function validateArtwork(
     'raw.githubusercontent.com',
     'images.unsplash.com',
     'upload.wikimedia.org',
+    'localhost',
   ];
 
   const urlObj = new URL(url);
