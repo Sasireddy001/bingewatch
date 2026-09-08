@@ -37,9 +37,9 @@ export default function CollectionDetailPage() {
     },
   ];
 
-  const collection = predefinedCollections.find(c => c.id === id) || 
+  const collection = predefinedCollections.find(c => c.id === id) ||
                     collections.find(c => c.id === id);
-  
+
   // Calculate items for predefined collections
   let collectionItems: any[] = [];
   if (collection) {
@@ -60,10 +60,10 @@ export default function CollectionDetailPage() {
 
   if (!collection) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">Collection Not Found: {id}</h1>
-          <Link href="/collections" className="text-[var(--color-primary-500)] hover:underline">
+          <h1 className="text-2xl font-bold text-[#fafafa] mb-4">Collection Not Found: {id}</h1>
+          <Link href="/collections" className="text-[#a855f7] hover:underline">
             Back to Collections
           </Link>
         </div>
@@ -71,9 +71,12 @@ export default function CollectionDetailPage() {
     );
   }
 
+  const gradient = (collection as any).gradient || 'from-purple-600 to-pink-500';
+
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
+    <div className="min-h-screen bg-[#0a0a0a] pb-12 pt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -81,7 +84,7 @@ export default function CollectionDetailPage() {
         >
           <Link
             href="/collections"
-            className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-[#a3a3a3] hover:text-[#fafafa] mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Collections
@@ -91,19 +94,19 @@ export default function CollectionDetailPage() {
             <div className="text-6xl">{collection.icon}</div>
             <div>
               <h1 
-                className="font-bold text-[var(--text-primary)]"
+                className="font-bold text-[#fafafa]"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-xl)',
-                  fontFamily: 'var(--font-heading)'
+                  fontSize: '2.25rem',
+                  fontFamily: 'Manrope, sans-serif'
                 }}
               >
                 {collection.name}
               </h1>
               <p 
-                className="text-[var(--text-secondary)]"
+                className="text-[#a3a3a3]"
                 style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
+                  fontSize: '1rem',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 {collection.description}
@@ -111,7 +114,7 @@ export default function CollectionDetailPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[var(--text-tertiary)]">
+          <div className="flex items-center gap-4 text-[#737373]">
             <span className="text-sm">{collectionItems.length} items</span>
           </div>
         </motion.div>
@@ -122,22 +125,22 @@ export default function CollectionDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20"
           >
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
-              <Award className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+            <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
+              <Award className="w-16 h-16 text-[#737373] mx-auto mb-6" />
               <h2 
-                className="font-bold text-[var(--text-primary)] mb-4"
+                className="font-bold text-[#fafafa] mb-4"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
+                  fontSize: '1.875rem',
+                  fontFamily: 'Manrope, sans-serif'
                 }}
               >
                 No items in this collection yet
               </h2>
               <p 
-                className="text-[var(--text-secondary)]"
+                className="text-[#a3a3a3]"
                 style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
+                  fontSize: '1rem',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 Add content to see it here.
