@@ -272,9 +272,15 @@ export default function GameDetailPage() {
 
             <Link
               href="/games"
-              className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#9ca3af', textDecoration: 'none', transition: 'color 0.2s', fontFamily: 'Inter, sans-serif', marginTop: '32px' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#fafafa';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = '#9ca3af';
+              }}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft style={{ width: '16px', height: '16px' }} />
               Back to Games
             </Link>
           </div>

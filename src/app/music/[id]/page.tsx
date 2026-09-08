@@ -328,7 +328,7 @@ export default function MusicDetailPage() {
 
             <Link
               href="/music"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#9ca3af', textDecoration: 'none', transition: 'color 0.2s', fontFamily: 'Inter, sans-serif' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#9ca3af', textDecoration: 'none', transition: 'color 0.2s', fontFamily: 'Inter, sans-serif', marginTop: '32px' }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.color = '#fafafa';
               }}

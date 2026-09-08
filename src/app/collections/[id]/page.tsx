@@ -92,7 +92,8 @@ export default function CollectionDetailPage() {
               color: '#a3a3a3',
               marginBottom: '24px',
               textDecoration: 'none',
-              transition: 'color 0.3s'
+              transition: 'color 0.3s',
+              marginTop: '32px'
             }}
           >
             <ArrowLeft style={{ width: '16px', height: '16px' }} />
