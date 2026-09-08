@@ -47,35 +47,74 @@ export default function SearchPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pb-12 pt-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+      <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '16px' }}>
         {/* Header */}
-        <div className="text-center mb-12">
+        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
           <h1
-            className="font-bold text-[#fafafa] mb-2 text-3xl"
-            style={{ fontFamily: 'Manrope, sans-serif' }}
+            style={{
+              fontWeight: 'bold',
+              color: '#fafafa',
+              marginBottom: '8px',
+              fontSize: '30px',
+              fontFamily: 'Manrope, sans-serif'
+            }}
           >
             Search
           </h1>
           <p
-            className="text-[#a3a3a3]"
-            style={{ fontFamily: 'Inter, sans-serif' }}
+            style={{
+              color: '#a3a3a3',
+              fontFamily: 'Inter, sans-serif'
+            }}
           >
             Find your favorite movies, anime, series, and games
           </p>
         </div>
         
-        {/* Search Bar - Modern Centered Design */}
-        <div className="relative mb-8">
-          <div className="relative max-w-2xl mx-auto">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373] w-5 h-5 pointer-events-none z-10" />
+        {/* Search Bar - Netflix/Amazon Style */}
+        <div style={{ marginBottom: '32px' }}>
+          <div style={{ position: 'relative', maxWidth: '48rem', margin: '0 auto' }}>
+            <Search 
+              style={{ 
+                position: 'absolute',
+                left: '16px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: query ? '#737373' : '#a3a3a3',
+                width: '20px',
+                height: '20px',
+                pointerEvents: 'none',
+                zIndex: 10,
+                opacity: query ? 0.3 : 1,
+                transition: 'opacity 0.2s'
+              }} 
+            />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
-              className="w-full bg-[#171717] border-2 border-[#262626] rounded-2xl py-4 pl-12 pr-16 text-[#fafafa] placeholder-[#737373] focus:outline-none focus:border-[#a855f7] focus:ring-4 focus:ring-[#a855f7]/20 transition-all text-lg"
-              style={{ fontFamily: 'Inter, sans-serif' }}
+              style={{
+                width: '100%',
+                backgroundColor: '#171717',
+                border: '2px solid '#262626',
+                borderRadius: '12px',
+                padding: '16px 48px 16px 48px',
+                color: '#fafafa',
+                fontSize: '16px',
+                fontFamily: 'Inter, sans-serif',
+                outline: 'none',
+                transition: 'border-color 0.2s, box-shadow 0.2s'
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#a855f7';
+                e.target.style.boxShadow = '0 0 0 4px rgba(168, 85, 247, 0.2)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = '#262626';
+                e.target.style.boxShadow = 'none';
+              }}
             />
             {query && (
               <button
@@ -91,7 +130,10 @@ export default function SearchPage() {
                   borderRadius: '8px',
                   padding: '8px',
                   cursor: 'pointer',
-                  zIndex: 20
+                  zIndex: 20,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
                 }}
                 title="Clear search"
               >
@@ -101,15 +143,24 @@ export default function SearchPage() {
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-8">
-          <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[#737373]" />
+        {/* Filters - Netflix/Amazon Style */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Filter style={{ width: '20px', height: '20px', color: '#737373' }} />
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value as MediaType | 'all')}
-              className="bg-[#171717] border border-[#262626] rounded-lg px-4 py-2 text-[#fafafa] focus:outline-none focus:ring-2 focus:ring-[#a855f7]"
-              style={{ fontFamily: 'Inter, sans-serif' }}
+              style={{
+                backgroundColor: '#171717',
+                border: '1px solid #262626',
+                borderRadius: '8px',
+                padding: '8px 16px',
+                color: '#fafafa',
+                fontFamily: 'Inter, sans-serif',
+                fontSize: '14px',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
             >
               <option value="all">All Types</option>
               <option value="movie">Movies</option>
@@ -122,8 +173,17 @@ export default function SearchPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as MediaStatus | 'all')}
-            className="bg-[#171717] border border-[#262626] rounded-lg px-4 py-2 text-[#fafafa] focus:outline-none focus:ring-2 focus:ring-[#a855f7]"
-            style={{ fontFamily: 'Inter, sans-serif' }}
+            style={{
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              borderRadius: '8px',
+              padding: '8px 16px',
+              color: '#fafafa',
+              fontFamily: 'Inter, sans-serif',
+              fontSize: '14px',
+              outline: 'none',
+              cursor: 'pointer'
+            }}
           >
             <option value="all">All Status</option>
             <option value="watching">Watching</option>
@@ -137,33 +197,42 @@ export default function SearchPage() {
         </div>
 
         {/* Results */}
-        <div className="mb-4">
+        <div style={{ marginBottom: '16px' }}>
           <p
-            className="text-[#a3a3a3] text-sm"
-            style={{ fontFamily: 'Inter, sans-serif' }}
+            style={{
+              color: '#a3a3a3',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif'
+            }}
           >
             {filteredItems.length} {filteredItems.length === 1 ? 'result' : 'results'}
           </p>
         </div>
 
         {filteredItems.length === 0 ? (
-          <div className="text-center py-20">
-            <Search className="w-16 h-16 text-[#737373] mx-auto mb-4" />
+          <div style={{ textAlign: 'center', padding: '80px 0' }}>
+            <Search style={{ width: '64px', height: '64px', color: '#737373', margin: '0 auto 16px' }} />
             <p
-              className="text-[#a3a3a3] mb-4"
-              style={{ fontFamily: 'Inter, sans-serif' }}
+              style={{
+                color: '#a3a3a3',
+                marginBottom: '16px',
+                fontFamily: 'Inter, sans-serif'
+              }}
             >
               No results found.
             </p>
             <p
-              className="text-[#737373] text-sm"
-              style={{ fontFamily: 'Inter, sans-serif' }}
+              style={{
+                color: '#737373',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif'
+              }}
             >
               Try adjusting your search or filters.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', justifyContent: 'start' }}>
             {filteredItems.map((item) => (
               <MediaCard
                 key={item.id}
