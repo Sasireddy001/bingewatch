@@ -91,6 +91,8 @@ export function validateArtwork(
     'cdn.cloudflare.steamstatic.com',
     'play-lh.googleusercontent.com',
     'raw.githubusercontent.com',
+    'images.unsplash.com',
+    'upload.wikimedia.org',
   ];
 
   const urlObj = new URL(url);
