@@ -29,24 +29,24 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
     backdrop: '/lana-del-rey.jpg',
   },
   'Dragon City': {
-    poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Dragon_City_logo_2022.png/440px-Dragon_City_logo_2022.png',
+    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Dragon_City_logo_2022.png/1200px-Dragon_City_logo_2022.png',
   },
   'Clash Royale': {
-    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
+    poster: 'https://cdn.wikioasis.org/logomediawiki/thumb/2/2e/Clash_Royale_logo.webp/300px-Clash_Royale_logo.webp.png',
+    backdrop: 'https://cdn.wikioasis.org/logomediawiki/thumb/2/2e/Clash_Royale_logo.webp/1200px-Clash_Royale_logo.webp.png',
   },
   'Free Fire': {
-    poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Free_Fire_New_Logo.svg/440px-Free_Fire_New_Logo.svg.png',
+    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Free_Fire_New_Logo.svg/1200px-Free_Fire_New_Logo.svg.png',
   },
   'Shape of You': {
-    poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/440px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
+    backdrop: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/1200px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
   },
   'Perfect': {
-    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
+    poster: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/440px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
+    backdrop: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/1200px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
   },
 };
 
@@ -132,6 +132,7 @@ export function validateArtwork(
     'raw.githubusercontent.com',
     'images.unsplash.com',
     'upload.wikimedia.org',
+    'cdn.wikioasis.org',
     'localhost',
   ];
 
