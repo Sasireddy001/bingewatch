@@ -334,20 +334,38 @@ export function SmartImportWizard() {
             </div>
 
             {step === 'search' && (
-              <div className="space-y-6">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Type</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Type</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
                     {(['movie', 'anime', 'series', 'game'] as MediaType[]).map((type) => (
                       <button
                         key={type}
                         type="button"
                         onClick={() => setSelectedType(type)}
-                        className={`py-3 px-4 rounded-lg font-medium capitalize transition-all flex items-center justify-center gap-2 ${
-                          selectedType === type
-                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                            : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                        }`}
+                        style={{
+                          padding: '12px 16px',
+                          borderRadius: '8px',
+                          fontSize: '14px',
+                          fontWeight: '500',
+                          fontFamily: 'Inter, sans-serif',
+                          textTransform: 'capitalize',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          border: 'none',
+                          cursor: 'pointer',
+                          backgroundColor: selectedType === type ? 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)' : '#262626',
+                          color: selectedType === type ? '#ffffff' : '#d1d5db',
+                          transition: 'all 0.2s'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (selectedType !== type) e.currentTarget.style.backgroundColor = '#404040';
+                        }}
+                        onMouseLeave={(e) => {
+                          if (selectedType !== type) e.currentTarget.style.backgroundColor = '#262626';
+                        }}
                       >
                         {getTypeIcon(type)}
                         {type}
@@ -357,22 +375,37 @@ export function SmartImportWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Search Title</label>
-                  <div className="flex gap-2">
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Search Title</label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
                     <input
                       type="text"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                       placeholder={`e.g., ${selectedType === 'movie' ? 'Interstellar' : selectedType === 'anime' ? 'Attack on Titan' : selectedType === 'series' ? 'Breaking Bad' : 'Elden Ring'}`}
-                      className="flex-1 bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      style={{ flex: 1, padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                     <button
                       onClick={handleSearch}
                       disabled={isSearching || !query.trim()}
-                      className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      style={{
+                        padding: '12px 24px',
+                        borderRadius: '8px',
+                        background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
+                        color: '#ffffff',
+                        fontWeight: '600',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                        border: 'none',
+                        cursor: isSearching || !query.trim() ? 'not-allowed' : 'pointer',
+                        opacity: isSearching || !query.trim() ? 0.5 : 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        transition: 'opacity 0.2s'
+                      }}
                     >
-                      {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                      {isSearching ? <Loader2 style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} /> : <Search style={{ width: '16px', height: '16px' }} />}
                       Search
                     </button>
                   </div>
@@ -380,30 +413,48 @@ export function SmartImportWizard() {
 
                 {results.length > 0 && (
                   <div>
-                    <h3 className="text-lg font-bold text-white mb-4">Top Matches</h3>
-                    <div className="space-y-3">
+                    <h3 style={{ fontSize: '18px', fontWeight: 'bold', color: '#fafafa', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>Top Matches</h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       {results.map((result) => (
                         <button
                           key={result.id}
                           onClick={() => handleSelectResult(result)}
-                          className="w-full flex items-center gap-4 p-4 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors text-left"
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '16px',
+                            padding: '16px',
+                            borderRadius: '8px',
+                            backgroundColor: 'rgba(38, 38, 38, 0.5)',
+                            border: '1px solid #404040',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s',
+                            textAlign: 'left'
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = 'rgba(64, 64, 64, 0.5)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'rgba(38, 38, 38, 0.5)';
+                          }}
                         >
                           {result.poster ? (
                             <img
                               src={result.poster}
                               alt={result.title}
-                              className="w-16 h-24 object-cover rounded"
+                              style={{ width: '64px', height: '96px', objectFit: 'cover', borderRadius: '8px' }}
                             />
                           ) : (
-                            <div className="w-16 h-24 bg-gray-700 rounded flex items-center justify-center">
+                            <div style={{ width: '64px', height: '96px', backgroundColor: '#374151', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               {getTypeIcon(result.type)}
                             </div>
                           )}
-                          <div className="flex-1">
-                            <p className="text-white font-medium">{result.title}</p>
-                            <p className="text-gray-400 text-sm">{result.year}</p>
+                          <div style={{ flex: 1 }}>
+                            <p style={{ color: '#fafafa', fontWeight: '500', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>{result.title}</p>
+                            <p style={{ color: '#9ca3af', fontSize: '12px', fontFamily: 'Inter, sans-serif' }}>{result.year}</p>
                           </div>
-                          <Check className="w-5 h-5 text-gray-400" />
+                          <Check style={{ width: '20px', height: '20px', color: '#9ca3af' }} />
                         </button>
                       ))}
                     </div>
