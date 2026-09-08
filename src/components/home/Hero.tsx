@@ -36,6 +36,7 @@ export default function Hero() {
   // Use actual items from store, limit to top rated, plus Lana Del Rey
   const featuredItems = items
     .filter(item => item.personalRating && item.personalRating >= 9)
+    .filter(item => ['Attack on Titan', 'Fight Club', 'Game of Thrones'].includes(item.title))
     .sort((a, b) => (b.personalRating || 0) - (a.personalRating || 0))
     .slice(0, 3);
 

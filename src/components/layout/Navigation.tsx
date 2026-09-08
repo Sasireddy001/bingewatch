@@ -144,50 +144,8 @@ export default function Navigation() {
             </div>
           )}
 
-          {/* Right: Search & Mobile Menu */}
+          {/* Right: Mobile Menu */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            {/* Search - Desktop Only */}
-            {!isMobile && (
-              <Link
-                href="/search"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: 'clamp(6px, 0.8vw, 8px) clamp(12px, 1.4vw, 16px)',
-                  borderRadius: '8px',
-                  backgroundColor: isActive('/search') ? 'rgba(229, 9, 20, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                  border: isActive('/search') ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s'
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive('/search')) {
-                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive('/search')) {
-                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                  }
-                }}
-              >
-                <Search style={{ width: '16px', height: '16px', color: isActive('/search') ? '#e50914' : '#a3a3a3' }} />
-                <span 
-                  style={{ 
-                    fontSize: 'clamp(13px, 1.4vw, 14px)',
-                    fontWeight: '500',
-                    color: isActive('/search') ? '#fafafa' : '#a3a3a3',
-                    fontFamily: 'Inter, sans-serif'
-                  }}
-                >
-                  Search
-                </span>
-              </Link>
-            )}
-
             {/* Mobile Menu Button - Mobile Only */}
             {isMobile && (
               <button

@@ -29,56 +29,24 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
     backdrop: '/lana-del-rey.jpg',
   },
   'Dragon City': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
   },
   'Clash Royale': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
   },
   'Free Fire': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
   },
   'Shape of You': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
   },
   'Perfect': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Cinnamon Girl': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Young & Beautiful': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'High by the Beach': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Summertime Sadness': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Dark Paradise': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Brooklyn Baby': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Chemtrails Over the Country Club': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
-  },
-  'Ed Sheeran': {
-    poster: '/lana-del-rey.jpg',
-    backdrop: '/lana-del-rey.jpg',
+    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
   },
 };
 
