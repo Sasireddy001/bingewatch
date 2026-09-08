@@ -68,19 +68,19 @@ export default function SearchPage() {
         {/* Search Bar - Modern Centered Design */}
         <div className="relative mb-8">
           <div className="relative max-w-2xl mx-auto">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] w-5 h-5 pointer-events-none z-10" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373] w-5 h-5 pointer-events-none z-10" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
-              className="w-full bg-[var(--bg-secondary)] border-2 border-[var(--border-primary)] rounded-2xl py-4 pl-12 pr-16 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--color-primary-500)] focus:ring-4 focus:ring-[var(--color-primary-500)]/20 transition-all text-lg"
-              style={{ fontFamily: 'var(--font-body)' }}
+              className="w-full bg-[#171717] border-2 border-[#262626] rounded-2xl py-4 pl-12 pr-16 text-[#fafafa] placeholder-[#737373] focus:outline-none focus:border-[#a855f7] focus:ring-4 focus:ring-[#a855f7]/20 transition-all text-lg"
+              style={{ fontFamily: 'Inter, sans-serif' }}
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all rounded-lg p-2 z-20"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-20"
                 title="Clear search"
               >
                 <X className="w-5 h-5" />
