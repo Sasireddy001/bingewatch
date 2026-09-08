@@ -354,9 +354,10 @@ export function SmartImportWizard() {
                           alignItems: 'center',
                           justifyContent: 'center',
                           gap: '8px',
-                          border: 'none',
+                          border: '1px solid',
+                          borderColor: selectedType === type ? '#a855f7' : '#404040',
                           cursor: 'pointer',
-                          backgroundColor: selectedType === type ? 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)' : '#262626',
+                          backgroundColor: selectedType === type ? '#a855f7' : '#262626',
                           color: selectedType === type ? '#ffffff' : '#d1d5db',
                           transition: 'all 0.2s'
                         }}
