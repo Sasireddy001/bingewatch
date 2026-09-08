@@ -14,6 +14,7 @@ const navItems = [
   { href: '/series', label: 'Series' },
   { href: '/collections', label: 'Collections' },
   { href: '/favorites', label: 'Favorites' },
+  { href: '/search', label: 'Search' },
   { href: '/admin', label: 'Admin' },
 ];
 
@@ -21,6 +22,12 @@ export default function Navigation() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Helper to check if a route is active (handles dynamic routes)
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    return pathname.startsWith(href);
+  };
 
   useEffect(() => {
     const checkMobile = () => {
@@ -106,17 +113,27 @@ export default function Navigation() {
                   style={{ 
                     fontSize: 'clamp(13px, 1.4vw, 14px)',
                     fontWeight: '500',
-                    color: pathname === item.href ? '#fafafa' : '#a3a3a3',
+                    color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
                     fontFamily: 'Inter, sans-serif',
                     textDecoration: 'none',
-                    transition: 'color 0.2s',
-                    whiteSpace: 'nowrap'
+                    transition: 'all 0.2s',
+                    whiteSpace: 'nowrap',
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
+                    border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = '#fafafa';
+                    if (!isActive(item.href)) {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                    }
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.color = pathname === item.href ? '#fafafa' : '#a3a3a3';
+                    e.currentTarget.style.color = isActive(item.href) ? '#fafafa' : '#a3a3a3';
+                    if (!isActive(item.href)) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }
                   }}
                 >
                   {item.label}
@@ -137,26 +154,30 @@ export default function Navigation() {
                   gap: '8px',
                   padding: 'clamp(6px, 0.8vw, 8px) clamp(12px, 1.4vw, 16px)',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: isActive('/search') ? 'rgba(229, 9, 20, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                  border: isActive('/search') ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
                   textDecoration: 'none',
                   transition: 'all 0.2s'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                  if (!isActive('/search')) {
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                  }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                  if (!isActive('/search')) {
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                  }
                 }}
               >
-                <Search style={{ width: '16px', height: '16px', color: '#a3a3a3' }} />
+                <Search style={{ width: '16px', height: '16px', color: isActive('/search') ? '#e50914' : '#a3a3a3' }} />
                 <span 
                   style={{ 
                     fontSize: 'clamp(13px, 1.4vw, 14px)',
                     fontWeight: '500',
-                    color: '#a3a3a3',
+                    color: isActive('/search') ? '#fafafa' : '#a3a3a3',
                     fontFamily: 'Inter, sans-serif'
                   }}
                 >
@@ -250,17 +271,26 @@ export default function Navigation() {
                       style={{ 
                         fontSize: '24px',
                         fontWeight: '500',
-                        padding: '16px 0',
-                        color: pathname === item.href ? '#a855f7' : '#fafafa',
-                        fontFamily: 'Manrope, sans-serif',
+                        padding: '16px 20px',
+                        color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
+                        fontFamily: 'Inter, sans-serif',
                         textDecoration: 'none',
-                        transition: 'color 0.2s'
+                        transition: 'all 0.2s',
+                        borderRadius: '12px',
+                        backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
+                        border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.color = '#a855f7';
+                        e.currentTarget.style.color = '#fafafa';
+                        if (!isActive(item.href)) {
+                          e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                        }
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.color = pathname === item.href ? '#a855f7' : '#fafafa';
+                        e.currentTarget.style.color = isActive(item.href) ? '#fafafa' : '#a3a3a3';
+                        if (!isActive(item.href)) {
+                          e.currentTarget.style.backgroundColor = 'transparent';
+                        }
                       }}
                     >
                       {item.label}
