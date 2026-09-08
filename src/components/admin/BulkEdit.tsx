@@ -122,45 +122,60 @@ export function BulkEdit() {
               </span>
             </div>
 
-            <div className="max-h-96 overflow-y-auto mb-6 space-y-2">
+            <div style={{ maxHeight: '24rem', overflowY: 'auto', marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {items.map((item) => (
                 <div
                   key={item.id}
                   onClick={() => toggleSelection(item.id)}
-                  className={`p-3 rounded-lg cursor-pointer transition-all ${
-                    selectedIds.includes(item.id)
-                      ? 'bg-purple-500/20 border border-purple-500'
-                      : 'bg-gray-800/50 border border-gray-700 hover:border-gray-600'
-                  }`}
+                  style={{
+                    padding: '12px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                    backgroundColor: selectedIds.includes(item.id) ? 'rgba(168, 85, 247, 0.2)' : 'rgba(38, 38, 38, 0.5)',
+                    border: selectedIds.includes(item.id) ? '1px solid #a855f7' : '1px solid #404040'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!selectedIds.includes(item.id)) e.currentTarget.style.borderColor = '#525252';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!selectedIds.includes(item.id)) e.currentTarget.style.borderColor = '#404040';
+                  }}
                 >
-                  <div className="flex items-center gap-3">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
-                        selectedIds.includes(item.id)
-                          ? 'bg-purple-500 border-purple-500'
-                          : 'border-gray-600'
-                      }`}
+                      style={{
+                        width: '20px',
+                        height: '20px',
+                        borderRadius: '4px',
+                        border: '2px solid',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderColor: selectedIds.includes(item.id) ? '#a855f7' : '#525252',
+                        backgroundColor: selectedIds.includes(item.id) ? '#a855f7' : 'transparent'
+                      }}
                     >
-                      {selectedIds.includes(item.id) && <Check className="w-3 h-3 text-white" />}
+                      {selectedIds.includes(item.id) && <Check style={{ width: '12px', height: '12px', color: '#ffffff' }} />}
                     </div>
-                    <div className="flex-1">
-                      <p className="text-white font-medium">{item.title}</p>
-                      <p className="text-gray-400 text-sm capitalize">{item.type}</p>
+                    <div style={{ flex: 1 }}>
+                      <p style={{ color: '#fafafa', fontWeight: '500', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>{item.title}</p>
+                      <p style={{ color: '#9ca3af', fontSize: '12px', fontFamily: 'Inter, sans-serif', textTransform: 'capitalize' }}>{item.type}</p>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-4 mb-6">
-              <h3 className="text-lg font-bold text-white">Updates to Apply</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Updates to Apply</h3>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Status</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Status</label>
                 <select
                   value={updates.status || ''}
                   onChange={(e) => setUpdates({ ...updates, status: e.target.value as MediaStatus })}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                 >
                   <option value="">No change</option>
                   <option value="watching">Watching</option>
@@ -171,33 +186,57 @@ export function BulkEdit() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div style={{ display: 'flex', gap: '12px' }}>
                 <button
                   type="button"
                   onClick={() => setUpdates({ ...updates, isFavorite: true })}
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    updates.isFavorite === true
-                      ? 'bg-red-500 text-white'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }`}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    border: 'none',
+                    cursor: 'pointer',
+                    backgroundColor: updates.isFavorite === true ? '#ef4444' : '#262626',
+                    color: updates.isFavorite === true ? '#ffffff' : '#d1d5db',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (updates.isFavorite !== true) e.currentTarget.style.backgroundColor = '#404040';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (updates.isFavorite !== true) e.currentTarget.style.backgroundColor = '#262626';
+                  }}
                 >
                   Mark as Favorite
                 </button>
                 <button
                   type="button"
                   onClick={() => setUpdates({ ...updates, isFavorite: false })}
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    updates.isFavorite === false
-                      ? 'bg-gray-700 text-white'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }`}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    border: 'none',
+                    cursor: 'pointer',
+                    backgroundColor: updates.isFavorite === false ? '#374151' : '#262626',
+                    color: updates.isFavorite === false ? '#ffffff' : '#d1d5db',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (updates.isFavorite !== false) e.currentTarget.style.backgroundColor = '#404040';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (updates.isFavorite !== false) e.currentTarget.style.backgroundColor = '#262626';
+                  }}
                 >
                   Remove Favorite
                 </button>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Add Tags (comma-separated)</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Add Tags (comma-separated)</label>
                 <input
                   type="text"
                   value={updates.tags?.join(', ') || ''}
@@ -207,24 +246,61 @@ export function BulkEdit() {
                       tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean),
                     })
                   }
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                   placeholder="e.g., must-watch, classic"
                 />
               </div>
             </div>
 
-            <div className="flex gap-4">
+            <div style={{ display: 'flex', gap: '16px' }}>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="flex-1 px-6 py-3 rounded-lg bg-gray-700 text-white font-medium hover:bg-gray-600 transition-colors"
+                style={{
+                  flex: 1,
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  backgroundColor: '#374151',
+                  color: '#fafafa',
+                  fontWeight: '600',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#4b5563';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#374151';
+                }}
               >
                 Cancel
               </button>
               <button
                 onClick={handleUpdate}
                 disabled={selectedIds.length === 0}
-                className="flex-1 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{
+                  flex: 1,
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+                  color: '#ffffff',
+                  fontWeight: '600',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  border: 'none',
+                  cursor: selectedIds.length === 0 ? 'not-allowed' : 'pointer',
+                  opacity: selectedIds.length === 0 ? 0.5 : 1,
+                  transition: 'opacity 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  if (selectedIds.length > 0) e.currentTarget.style.opacity = '0.9';
+                }}
+                onMouseLeave={(e) => {
+                  if (selectedIds.length > 0) e.currentTarget.style.opacity = '1';
+                }}
               >
                 Update {selectedIds.length} Items
               </button>
