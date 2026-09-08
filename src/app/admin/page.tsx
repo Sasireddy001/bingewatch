@@ -74,7 +74,6 @@ function AdminPageContent() {
   };
 
   const handleImportMedia = async (result: any) => {
-    // Fetch full details from provider
     try {
       const response = await fetch(
         `/api/details?provider=${result.provider}&id=${result.providerId}&type=${result.type}`
@@ -82,7 +81,6 @@ function AdminPageContent() {
       const data = await response.json();
       
       if (data.details) {
-        // Import with provider metadata
         addItem({
           title: data.details.title,
           description: data.details.description,
@@ -114,27 +112,31 @@ function AdminPageContent() {
     }
   };
 
-  const tabs = [
-    { id: 'add' as const, label: 'Add Content', icon: Plus },
-    { id: 'collections' as const, label: 'Collections', icon: FolderPlus },
-    { id: 'bulk' as const, label: 'Bulk Operations', icon: Users },
-    { id: 'backup' as const, label: 'Backup & Restore', icon: Database },
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-hero pb-12">
-      <div className="container">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          style={{ marginBottom: '32px' }}
         >
-          <h1 className="h1 text-white mb-2 flex items-center gap-3">
-            <LayoutDashboard className="w-10 h-10 text-purple-400" />
+          <h1 style={{ 
+            fontSize: 'clamp(28px, 3.5vw, 36px)',
+            fontWeight: 'bold',
+            color: '#fafafa',
+            marginBottom: '8px',
+            fontFamily: 'Inter, sans-serif',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px'
+          }}>
+            <LayoutDashboard style={{ width: '40px', height: '40px', color: '#a855f7' }} />
             Admin Dashboard
           </h1>
-          <p className="text-gray-400 text-lg">Manage your entertainment archive</p>
+          <p style={{ color: '#9ca3af', fontSize: 'clamp(14px, 1.6vw, 18px)', fontFamily: 'Inter, sans-serif' }}>
+            Manage your entertainment archive
+          </p>
         </motion.div>
 
         {/* Quick Actions */}
@@ -142,7 +144,7 @@ function AdminPageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="flex flex-wrap gap-3 mb-8"
+          style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px' }}
         >
           <SmartImportWizard />
           <DataBackup />
@@ -150,34 +152,62 @@ function AdminPageContent() {
           <BulkEdit />
           <button
             onClick={() => setShowAddMedia(true)}
-            className="btn-primary rounded-full px-6 py-3"
+            style={{
+              padding: '12px 24px',
+              borderRadius: '9999px',
+              background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+              color: '#ffffff',
+              fontWeight: '600',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'opacity 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = '0.9';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = '1';
+            }}
           >
-            <Plus className="w-5 h-5 mr-2" />
+            <Plus style={{ width: '20px', height: '20px' }} />
             Add Media
           </button>
         </motion.div>
 
         {/* Bento Grid Dashboard */}
-        <div className="bento-grid">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
           {/* Stats Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bento-card col-span-1 md:col-span-2"
+            style={{
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              borderRadius: '16px',
+              padding: '24px',
+              gridColumn: 'span 1'
+            }}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <BarChart3 className="w-6 h-6 text-purple-400" />
-              <h3 className="text-xl font-bold text-white">Archive Statistics</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+                Archive Statistics
+              </h3>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white/5 rounded-xl p-4">
-                <p className="h3 text-white">{items.length}</p>
-                <p className="text-gray-400 text-sm">Total Items</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
+                <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
               </div>
-              <div className="bg-white/5 rounded-xl p-4">
-                <p className="h3 text-white">{collections.length}</p>
-                <p className="text-gray-400 text-sm">Collections</p>
+              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
+                <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
               </div>
             </div>
           </motion.div>
@@ -187,14 +217,21 @@ function AdminPageContent() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bento-card"
+            style={{
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              borderRadius: '16px',
+              padding: '24px'
+            }}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <FolderPlus className="w-6 h-6 text-pink-400" />
-              <h3 className="text-xl font-bold text-white">Collections</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <FolderPlus style={{ width: '24px', height: '24px', color: '#ec4899' }} />
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+                Collections
+              </h3>
             </div>
-            <p className="h2 text-white mb-2">{collections.length}</p>
-            <p className="text-gray-400 text-sm">Active collections</p>
+            <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
+            <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Active collections</p>
           </motion.div>
 
           {/* Quick Add Card */}
@@ -202,17 +239,32 @@ function AdminPageContent() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bento-card cursor-pointer hover:border-purple-500/50"
+            style={{
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              borderRadius: '16px',
+              padding: '24px',
+              cursor: 'pointer',
+              transition: 'border-color 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#262626';
+            }}
             onClick={() => {
               setIsOpen(true);
               setActiveTab('add');
             }}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <Sparkles className="w-6 h-6 text-yellow-400" />
-              <h3 className="text-xl font-bold text-white">Smart Import</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <Sparkles style={{ width: '24px', height: '24px', color: '#fbbf24' }} />
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+                Smart Import
+              </h3>
             </div>
-            <p className="text-gray-400 text-sm">Auto-fetch from APIs</p>
+            <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Auto-fetch from APIs</p>
           </motion.div>
 
           {/* Reset Analytics Card */}
@@ -220,23 +272,38 @@ function AdminPageContent() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="bento-card cursor-pointer hover:border-red-500/50"
+            style={{
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              borderRadius: '16px',
+              padding: '24px',
+              cursor: 'pointer',
+              transition: 'border-color 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#262626';
+            }}
             onClick={() => {
               if (confirm('Are you sure you want to reset all analytics data? This cannot be undone.')) {
                 resetAnalytics();
               }
             }}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <RotateCcw className="w-6 h-6 text-red-400" />
-              <h3 className="text-xl font-bold text-white">Reset Analytics</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <RotateCcw style={{ width: '24px', height: '24px', color: '#ef4444' }} />
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+                Reset Analytics
+              </h3>
             </div>
-            <p className="text-gray-400 text-sm">Clear all visitor data</p>
-            <div className="mt-4 pt-4 border-t border-white/10 space-y-1">
-              <p className="text-xs text-gray-500">Unique Visitors: {uniqueVisitors}</p>
-              {mostViewedTitle && <p className="text-xs text-gray-500">Most Viewed: {mostViewedTitle}</p>}
-              {mostViewedCollection && <p className="text-xs text-gray-500">Top Collection: {mostViewedCollection}</p>}
-              {lastVisitorTimestamp && <p className="text-xs text-gray-500">Last Visit: {new Date(lastVisitorTimestamp).toLocaleDateString()}</p>}
+            <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif', marginBottom: '16px' }}>Clear all visitor data</p>
+            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255, 255, 255, 0.1)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Unique Visitors: {uniqueVisitors}</p>
+              {mostViewedTitle && <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Most Viewed: {mostViewedTitle}</p>}
+              {mostViewedCollection && <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Top Collection: {mostViewedCollection}</p>}
+              {lastVisitorTimestamp && <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Last Visit: {new Date(lastVisitorTimestamp).toLocaleDateString()}</p>}
             </div>
           </motion.div>
         </div>
@@ -246,7 +313,7 @@ function AdminPageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="mt-8"
+          style={{ marginTop: '32px' }}
         >
           {activeTab === 'collections' && <CollectionsManager />}
         </motion.div>
@@ -259,44 +326,50 @@ function AdminPageContent() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
+            style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="glass-card rounded-3xl p-8 max-w-4xl w-full my-8"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '32px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}
             >
-              <div className="flex items-center justify-between mb-8">
-                <h2 className="h3 text-white">Add to Archive</h2>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
+                <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Add to Archive</h2>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="text-gray-400 hover:text-white transition-colors"
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#fafafa';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#9ca3af';
+                  }}
                 >
-                  <X className="w-6 h-6" />
+                  <X style={{ width: '24px', height: '24px' }} />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '24px' }}>
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Title</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Title</label>
                     <input
                       type="text"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       placeholder="Enter title..."
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Type</label>
                     <select
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as MediaType })}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                     >
                       <option value="movie">Movie</option>
                       <option value="anime">Anime</option>
@@ -306,11 +379,11 @@ function AdminPageContent() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Category</label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                     >
                       <option value="">Select category...</option>
                       {categories[formData.type].map((cat) => (
@@ -322,21 +395,21 @@ function AdminPageContent() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Release Year</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Release Year</label>
                     <input
                       type="number"
                       value={formData.releaseYear}
                       onChange={(e) => setFormData({ ...formData, releaseYear: parseInt(e.target.value) })}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Status</label>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Status</label>
                     <select
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value as MediaStatus })}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                     >
                       <option value="watching">Watching</option>
                       <option value="playing">Playing</option>
@@ -346,42 +419,42 @@ function AdminPageContent() {
                     </select>
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Poster URL</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Poster URL</label>
                     <input
                       type="url"
                       value={formData.poster}
                       onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       placeholder="https://..."
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Banner URL</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Banner URL</label>
                     <input
                       type="url"
                       value={formData.banner}
                       onChange={(e) => setFormData({ ...formData, banner: e.target.value })}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                       placeholder="https://..."
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Description</label>
                     <textarea
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={4}
-                      className="input-premium"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', resize: 'vertical' }}
                       placeholder="Enter description..."
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Genres</label>
-                    <div className="flex flex-wrap gap-2">
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Genres</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       {categories[formData.type].map((genre) => (
                         <button
                           key={genre}
@@ -394,11 +467,17 @@ function AdminPageContent() {
                                 : [...formData.genres, genre],
                             });
                           }}
-                          className={`tag ${
-                            formData.genres.includes(genre)
-                              ? 'bg-purple-500 text-white'
-                              : 'bg-white/10 text-gray-300'
-                          }`}
+                          style={{
+                            padding: '8px 16px',
+                            borderRadius: '8px',
+                            fontSize: '14px',
+                            fontFamily: 'Inter, sans-serif',
+                            border: 'none',
+                            cursor: 'pointer',
+                            backgroundColor: formData.genres.includes(genre) ? '#a855f7' : 'rgba(255, 255, 255, 0.1)',
+                            color: formData.genres.includes(genre) ? '#ffffff' : '#d1d5db',
+                            transition: 'all 0.2s'
+                          }}
                         >
                           {genre}
                         </button>
@@ -407,18 +486,26 @@ function AdminPageContent() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Personal Rating</label>
-                    <div className="flex gap-2">
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Personal Rating</label>
+                    <div style={{ display: 'flex', gap: '8px' }}>
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((rating) => (
                         <button
                           key={rating}
                           type="button"
                           onClick={() => setFormData({ ...formData, personalRating: rating })}
-                          className={`w-10 h-10 rounded-lg transition-all ${
-                            formData.personalRating === rating
-                              ? 'bg-yellow-500 text-black'
-                              : 'bg-white/10 text-gray-300 hover:bg-white/20'
-                          }`}
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '8px',
+                            transition: 'all 0.2s',
+                            border: 'none',
+                            cursor: 'pointer',
+                            backgroundColor: formData.personalRating === rating ? '#fbbf24' : 'rgba(255, 255, 255, 0.1)',
+                            color: formData.personalRating === rating ? '#000000' : '#d1d5db',
+                            fontWeight: '600',
+                            fontSize: '14px',
+                            fontFamily: 'Inter, sans-serif'
+                          }}
                         >
                           {rating}
                         </button>
@@ -426,33 +513,79 @@ function AdminPageContent() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <button
                       type="button"
                       onClick={() => setFormData({ ...formData, isFavorite: !formData.isFavorite })}
-                      className={`px-6 py-3 rounded-xl font-medium transition-all ${
-                        formData.isFavorite
-                          ? 'bg-red-500 text-white'
-                          : 'bg-white/10 text-gray-300 hover:bg-white/20'
-                      }`}
+                      style={{
+                        padding: '12px 24px',
+                        borderRadius: '12px',
+                        fontWeight: '600',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                        border: 'none',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        backgroundColor: formData.isFavorite ? '#ef4444' : 'rgba(255, 255, 255, 0.1)',
+                        color: formData.isFavorite ? '#ffffff' : '#d1d5db',
+                        transition: 'all 0.2s'
+                      }}
                     >
-                      <Heart className={`w-5 h-5 ${formData.isFavorite ? 'fill-current' : ''}`} />
+                      <Heart style={{ width: '20px', height: '20px', fill: formData.isFavorite ? 'currentColor' : 'none' }} />
                       Favorite
                     </button>
                   </div>
                 </div>
 
-                <div className="flex gap-4 pt-6 border-t border-white/10">
+                <div style={{ display: 'flex', gap: '16px', paddingTop: '24px', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="flex-1 btn-secondary rounded-xl"
+                    style={{
+                      flex: 1,
+                      padding: '12px 24px',
+                      borderRadius: '12px',
+                      backgroundColor: '#374151',
+                      color: '#fafafa',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'background-color 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#4b5563';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '#374151';
+                    }}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 btn-primary rounded-xl"
+                    style={{
+                      flex: 1,
+                      padding: '12px 24px',
+                      borderRadius: '12px',
+                      background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
+                      color: '#ffffff',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'opacity 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.opacity = '0.9';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.opacity = '1';
+                    }}
                   >
                     Add to Archive
                   </button>
