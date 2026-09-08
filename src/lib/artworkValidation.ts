@@ -29,24 +29,24 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
     backdrop: '/lana-del-rey.jpg',
   },
   'Dragon City': {
-    poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Dragon_City_logo_2022.png/440px-Dragon_City_logo_2022.png',
-    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Dragon_City_logo_2022.png/1200px-Dragon_City_logo_2022.png',
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
   },
   'Clash Royale': {
-    poster: 'https://cdn.wikioasis.org/logomediawiki/thumb/2/2e/Clash_Royale_logo.webp/300px-Clash_Royale_logo.webp.png',
-    backdrop: 'https://cdn.wikioasis.org/logomediawiki/thumb/2/2e/Clash_Royale_logo.webp/1200px-Clash_Royale_logo.webp.png',
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
   },
   'Free Fire': {
-    poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Free_Fire_New_Logo.svg/440px-Free_Fire_New_Logo.svg.png',
-    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Free_Fire_New_Logo.svg/1200px-Free_Fire_New_Logo.svg.png',
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
   },
   'Shape of You': {
-    poster: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/440px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
-    backdrop: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/1200px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
   },
   'Perfect': {
-    poster: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/440px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
-    backdrop: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Ed_Sheeran_-_%C3%B7_%28Divide%29.png/1200px-Ed_Sheeran_-_%C3%B7_%28Divide%29.png',
+    poster: '/lana-del-rey.jpg',
+    backdrop: '/lana-del-rey.jpg',
   },
 };
 
