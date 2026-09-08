@@ -11,26 +11,51 @@ export default function Hero() {
   const { items } = useMediaStore();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Use actual items from store, limit to top rated
+  // Lana Del Rey - hardcoded featured item
+  const lanaDelRey = {
+    id: 'lana-del-rey-featured',
+    title: 'Lana Del Rey',
+    description: 'The goddess of sadness - Lana Del Rey. She is my everything, a human emotion I can\'t explain in words. Her music transcends time and space, touching the deepest parts of the soul.',
+    type: 'music' as const,
+    genres: ['Alternative', 'Indie', 'Pop'],
+    poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Lana_Del_Rey_-_The_Weeknd_-_After_Hours_Tour_-_2019_%28cropped%29.jpg/440px-Lana_Del_Rey_-_The_Weeknd_-_After_Hours_Tour_-_2019_%28cropped%29.jpg',
+    banner: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Lana_Del_Rey_2013.jpg/1200px-Lana_Del_Rey_2013.jpg',
+    releaseYear: 2005,
+    personalRating: 10,
+    createdAt: new Date(),
+    isFavorite: true,
+    watchHistory: [],
+    collections: [],
+    category: 'Indie',
+    tags: ['favorite', 'goddess'],
+    platform: '',
+    runtime: 0,
+    whyItMattered: 'The goddess of sadness - Lana Del Rey. She is my everything, a human emotion I can\'t explain in words.'
+  };
+
+  // Use actual items from store, limit to top rated, plus Lana Del Rey
   const featuredItems = items
     .filter(item => item.personalRating && item.personalRating >= 9)
     .sort((a, b) => (b.personalRating || 0) - (a.personalRating || 0))
-    .slice(0, 3);
+    .slice(0, 2);
+
+  // Always include Lana Del Rey first
+  const allFeaturedItems = [lanaDelRey, ...featuredItems];
 
   useEffect(() => {
-    if (featuredItems.length > 1) {
+    if (allFeaturedItems.length > 1) {
       const interval = setInterval(() => {
-        setActiveIndex((prev) => (prev + 1) % featuredItems.length);
+        setActiveIndex((prev) => (prev + 1) % allFeaturedItems.length);
       }, 12000);
       return () => clearInterval(interval);
     }
-  }, [featuredItems.length]);
+  }, [allFeaturedItems.length]);
 
-  if (featuredItems.length === 0) {
+  if (allFeaturedItems.length === 0) {
     return null;
   }
 
-  const currentItem = featuredItems[activeIndex];
+  const currentItem = allFeaturedItems[activeIndex];
 
   // Convert type to plural for routing
   const getTypePath = (type: string) => {
@@ -39,6 +64,7 @@ export default function Hero() {
       'anime': 'anime',
       'series': 'series',
       'game': 'games',
+      'music': 'music',
     };
     return typeMap[type] || type;
   };
@@ -46,8 +72,10 @@ export default function Hero() {
   return (
     <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '60vh', minHeight: '400px' }}>
       <AnimatePresence mode="wait">
-        {featuredItems.map((item, index) => (
-          activeIndex === index && (
+        {allFeaturedItems.map((item, index) => (
+          activeIndex === index && (() => {
+            const currentItem = item;
+            return (
             <motion.div
               key={`${item.id}-${index}`}
               initial={{ opacity: 0 }}
@@ -95,7 +123,7 @@ export default function Hero() {
                         display: 'inline-block'
                       }}
                     >
-                      {item.type}
+                      {currentItem.type}
                     </span>
                   </motion.div>
 
@@ -114,7 +142,7 @@ export default function Hero() {
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
                   >
-                    {item.title}
+                    {currentItem.title}
                   </motion.h1>
 
                   <motion.div
@@ -125,12 +153,14 @@ export default function Hero() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
-                        <Star key={`${item.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
+                        <Star key={`${currentItem.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
+                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{currentItem.personalRating}/10</span>
                     <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px', margin: '0 8px' }}>•</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(13px, 1.4vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.genres.join(' • ')}</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(13px, 1.4vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
+                      {currentItem.genres ? currentItem.genres.join(' • ') : 'Alternative • Indie • Pop'}
+                    </span>
                   </motion.div>
 
                   <motion.p
@@ -148,7 +178,7 @@ export default function Hero() {
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
                   >
-                    {item.whyItMattered || item.description}
+                    {currentItem.whyItMattered || currentItem.description}
                   </motion.p>
 
                   <motion.div
@@ -157,12 +187,21 @@ export default function Hero() {
                     transition={{ delay: 0.6 }}
                     style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
                   >
-                    <Link href={`/${getTypePath(currentItem.type)}/${currentItem.id}`} style={{ textDecoration: 'none' }}>
-                      <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
-                        <Play style={{ width: '16px', height: '16px' }} />
-                        Explore
-                      </Button>
-                    </Link>
+                    {currentItem.id === 'lana-del-rey-featured' ? (
+                      <Link href="/music" style={{ textDecoration: 'none' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                          <Play style={{ width: '16px', height: '16px' }} />
+                          Explore Music
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Link href={`/${getTypePath(currentItem.type)}/${currentItem.id}`} style={{ textDecoration: 'none' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                          <Play style={{ width: '16px', height: '16px' }} />
+                          Explore
+                        </Button>
+                      </Link>
+                    )}
                     <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
                       <Award style={{ width: '16px', height: '16px' }} />
                       Save
@@ -173,7 +212,7 @@ export default function Hero() {
 
               {/* Slide Indicators */}
               <div style={{ position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
-                {featuredItems.map((_, idx) => (
+                {allFeaturedItems.map((_, idx) => (
                   <button
                     key={`indicator-${idx}`}
                     onClick={() => setActiveIndex(idx)}
@@ -191,7 +230,8 @@ export default function Hero() {
                 ))}
               </div>
             </motion.div>
-          )
+          );
+          })()}
         ))}
       </AnimatePresence>
     </section>
