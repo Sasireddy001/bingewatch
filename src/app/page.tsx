@@ -20,26 +20,26 @@ export default function HomePage() {
   const favorites = items.filter((item) => item.isFavorite);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#141414]">
       {/* Hero Section - Controlled Height */}
       <Hero />
 
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
-        <section className="px-4 py-16 bg-[#0a0a0a] sm:px-6 lg:px-8">
-          <div className="w-full max-w-5xl mx-auto">
+        <section className="px-4 py-12 sm:py-16 bg-[#141414] sm:px-6 lg:px-8">
+          <div className="w-full max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
+              className="mb-6 sm:mb-8"
             >
-              <div className="flex items-center gap-3 mb-4">
-                <Award className="w-6 h-6 text-purple-500" />
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+              <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                <Award className="w-5 h-5 sm:w-6 sm:h-6 text-purple-500" />
+                <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-bold text-white tracking-tight">
                   Masterpieces
                 </h2>
               </div>
-              <p className="text-sm sm:text-base lg:text-lg text-[#9ca3af] font-inter">
+              <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
                 The highest-rated experiences in my collection ({masterpieces.length} items).
               </p>
             </motion.div>
@@ -48,7 +48,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4"
             >
               {masterpieces.map((item, index) => (
                 <motion.div
@@ -77,17 +77,17 @@ export default function HomePage() {
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section className="px-4 py-16 bg-[#171717] sm:px-6 lg:px-8">
-          <div className="w-full max-w-5xl mx-auto">
+        <section className="px-4 py-12 sm:py-16 bg-[#1F1F1F] sm:px-6 lg:px-8">
+          <div className="w-full max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
+              className="mb-6 sm:mb-8"
             >
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+              <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-bold text-white tracking-tight">
                 Recently Added
               </h2>
-              <p className="text-sm sm:text-base lg:text-lg text-[#9ca3af] font-inter">
+              <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
                 The latest additions to my archive ({recentlyAdded.length} items).
               </p>
             </motion.div>
@@ -96,7 +96,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4"
             >
               {recentlyAdded.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -125,17 +125,17 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section className="px-4 py-16 bg-[#0a0a0a] sm:px-6 lg:px-8">
-          <div className="w-full max-w-5xl mx-auto">
+        <section className="px-4 py-12 sm:py-16 bg-[#141414] sm:px-6 lg:px-8">
+          <div className="w-full max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
+              className="mb-6 sm:mb-8"
             >
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+              <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-bold text-white tracking-tight">
                 Favorites
               </h2>
-              <p className="text-sm sm:text-base lg:text-lg text-[#9ca3af] font-inter">
+              <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
                 My personal favorites ({favorites.length} items).
               </p>
             </motion.div>
@@ -144,7 +144,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4"
             >
               {favorites.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -172,19 +172,19 @@ export default function HomePage() {
       )}
 
       {/* Browse by Category */}
-      <section className="px-4 py-16 bg-[#0a0a0a] sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto">
+      <section className="px-4 py-12 sm:py-16 bg-[#141414] sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="mb-6 sm:mb-8"
           >
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#fafafa] font-inter">
+            <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-bold text-white tracking-tight">
               Browse by Category
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             {[
               { label: 'Movies', href: '/movies', count: filterByType('movie').length },
               { label: 'Anime', href: '/anime', count: filterByType('anime').length },
@@ -195,12 +195,12 @@ export default function HomePage() {
               <Link key={category.href} href={category.href} className="no-underline">
                 <motion.div
                   whileHover={{ y: -4 }}
-                  className="relative overflow-hidden rounded-2xl bg-[#171717] border border-[#262626] p-6 transition-all duration-200 cursor-pointer hover:border-[#404040]"
+                  className="relative overflow-hidden rounded-lg bg-[#1F1F1F] border border-gray-700 p-4 sm:p-6 transition-all duration-200 cursor-pointer hover:border-gray-600"
                 >
-                  <h3 className="text-xl font-bold text-[#fafafa] mb-2 font-inter">
+                  <h3 className="text-lg sm:text-xl font-bold text-white mb-2 tracking-tight">
                     {category.label}
                   </h3>
-                  <p className="text-sm text-[#9ca3af] font-inter">
+                  <p className="text-sm text-gray-300">
                     {category.count === 1 ? '1 item' : `${category.count} items`}
                   </p>
                 </motion.div>

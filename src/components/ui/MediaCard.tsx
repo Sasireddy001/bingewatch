@@ -65,9 +65,9 @@ export default function MediaCard({
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        whileHover={{ y: -8, scale: 1.03 }}
+        whileHover={{ y: -8, scale: 1.02 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="relative flex flex-col w-full overflow-hidden rounded-lg bg-[#171717] border border-white/5 transition-all duration-300 ease-out cursor-pointer hover:border-white/15 hover:shadow-2xl hover:shadow-black/40"
+        className="relative flex flex-col w-full overflow-hidden rounded bg-[#1F1F1F] border border-gray-800 transition-all duration-300 ease-out cursor-pointer hover:border-gray-600 hover:shadow-xl hover:shadow-black/50"
       >
         {/* Poster - Netflix Style */}
         <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0a0a0a]">
@@ -85,7 +85,9 @@ export default function MediaCard({
           {rating && (
             <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded bg-black/80 backdrop-blur-sm border border-white/10">
               <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-              <span className="text-xs sm:text-xs font-semibold text-white font-inter">{rating}</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-white">
+                {rating}
+              </span>
             </div>
           )}
 
@@ -93,7 +95,7 @@ export default function MediaCard({
           {isMasterpiece && masterpieceType && (
             <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded bg-gradient-to-br from-red-600 to-red-800 backdrop-blur-sm border border-white/10">
               <Award className="w-3 h-3 text-white fill-white" />
-              <span className="text-[10px] font-bold text-white font-inter leading-none uppercase">
+              <span className="text-[10px] sm:text-[11px] font-bold text-white leading-none uppercase tracking-wide">
                 {masterpieceType}
               </span>
             </div>
@@ -101,32 +103,32 @@ export default function MediaCard({
         </div>
 
         {/* Content - Netflix Style */}
-        <div className="p-3">
-          <h3 className="font-semibold text-white text-xs sm:text-sm font-inter leading-tight line-clamp-1 mb-1">
+        <div className="p-3 sm:p-4">
+          <h3 className="font-semibold text-white text-sm sm:text-base leading-tight line-clamp-1 mb-1">
             {title}
           </h3>
 
           {year && (
-            <p className="text-xs text-gray-400 mb-1 font-inter font-normal">
+            <p className="text-xs sm:text-sm text-gray-400 mb-1 font-normal">
               {year}
             </p>
           )}
 
           {language && (
-            <p className="text-xs text-gray-500 mb-1 font-inter font-normal">
+            <p className="text-xs sm:text-sm text-gray-500 mb-1 font-normal">
               {language}
             </p>
           )}
 
           {episodeCount && (
-            <p className="text-xs text-gray-500 mb-2 font-inter font-normal">
+            <p className="text-xs sm:text-sm text-gray-500 mb-1.5 font-normal">
               {episodeCount} {episodeCount === 1 ? 'episode' : 'episodes'}
             </p>
           )}
 
           {/* Description for masterpieces */}
           {showFullDetails && whyItMattered && (
-            <p className="text-xs text-gray-400 mb-2 font-inter leading-relaxed line-clamp-2">
+            <p className="text-xs sm:text-sm text-gray-400 mb-2 leading-relaxed line-clamp-2">
               {whyItMattered}
             </p>
           )}
@@ -136,7 +138,7 @@ export default function MediaCard({
               {collections.slice(0, 1).map((collection) => (
                 <span
                   key={collection}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-gray-400 font-inter font-medium uppercase tracking-wider"
+                  className="text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded bg-white/5 text-gray-400 font-medium uppercase tracking-wider"
                 >
                   {collection}
                 </span>
