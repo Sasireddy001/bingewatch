@@ -242,7 +242,7 @@ export function BulkAdd() {
                       <select
                         value={item.status}
                         onChange={(e) => updateItem(index, 'status', e.target.value)}
-                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: none', cursor: 'pointer' }}
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
                       >
                         <option value="watching">Watching</option>
                         <option value="playing">Playing</option>
