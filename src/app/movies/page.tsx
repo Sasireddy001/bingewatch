@@ -31,31 +31,32 @@ export default function MoviesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          style={{ marginBottom: '32px' }}
         >
-          <div className="flex items-center gap-3 mb-4">
-            <Film className="w-6 h-6 text-[var(--color-primary-500)]" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            <Film style={{ width: '24px', height: '24px', color: '#a855f7' }} />
             <h1 
-              className="font-bold text-[var(--text-primary)]"
               style={{ 
-                fontSize: 'var(--font-size-heading-xl)',
-                fontFamily: 'var(--font-heading)'
+                fontWeight: 'bold',
+                color: '#fafafa',
+                fontSize: 'clamp(28px, 3.5vw, 36px)',
+                fontFamily: 'Manrope, sans-serif'
               }}
             >
               Movies
             </h1>
           </div>
           <p 
-            className="text-[var(--text-secondary)]"
             style={{ 
-              fontSize: 'var(--font-size-body-md)',
-              fontFamily: 'var(--font-body)'
+              color: '#a3a3a3',
+              fontSize: 'clamp(14px, 1.6vw, 16px)',
+              fontFamily: 'Inter, sans-serif'
             }}
           >
             Your movie collection ({movies.length} items)
@@ -67,7 +68,7 @@ export default function MoviesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mb-8"
+          style={{ marginBottom: '32px' }}
         >
           <SegmentedControl
             options={sortOptions}
@@ -80,24 +81,27 @@ export default function MoviesPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
+            style={{ textAlign: 'center', padding: '80px 0' }}
           >
-            <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-12 max-w-2xl mx-auto">
-              <Film className="w-16 h-16 text-[var(--text-tertiary)] mx-auto mb-6" />
+            <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '48px', maxWidth: '42rem', margin: '0 auto' }}>
+              <Film style={{ width: '64px', height: '64px', color: '#737373', margin: '0 auto 24px' }} />
               <h2 
-                className="font-bold text-[var(--text-primary)] mb-4"
                 style={{ 
-                  fontSize: 'var(--font-size-heading-lg)',
-                  fontFamily: 'var(--font-heading)'
+                  fontWeight: 'bold',
+                  color: '#fafafa',
+                  marginBottom: '16px',
+                  fontSize: 'clamp(24px, 3vw, 30px)',
+                  fontFamily: 'Manrope, sans-serif'
                 }}
               >
                 No movies yet
               </h2>
               <p 
-                className="text-[var(--text-secondary)] mb-8"
                 style={{ 
-                  fontSize: 'var(--font-size-body-md)',
-                  fontFamily: 'var(--font-body)'
+                  color: '#a3a3a3',
+                  marginBottom: '32px',
+                  fontSize: 'clamp(14px, 1.6vw, 16px)',
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 Start adding your favorite movies to build your collection.
@@ -109,7 +113,7 @@ export default function MoviesPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', justifyContent: 'start' }}
           >
             {sortedMovies.map((item, index) => (
               <motion.div
