@@ -1,4 +1,4 @@
-export type MediaType = 'movie' | 'anime' | 'series' | 'game';
+export type MediaType = 'movie' | 'anime' | 'series' | 'game' | 'music';
 
 export type MediaStatus = 'watching' | 'playing' | 'completed' | 'planned' | 'dropped';
 

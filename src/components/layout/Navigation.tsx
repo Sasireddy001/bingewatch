@@ -12,6 +12,8 @@ const navItems = [
   { href: '/movies', label: 'Movies' },
   { href: '/anime', label: 'Anime' },
   { href: '/series', label: 'Series' },
+  { href: '/games', label: 'Games' },
+  { href: '/music', label: 'Music' },
   { href: '/collections', label: 'Collections' },
   { href: '/favorites', label: 'Favorites' },
   { href: '/search', label: 'Search' },

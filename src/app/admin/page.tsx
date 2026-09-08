@@ -44,6 +44,7 @@ function AdminPageContent() {
     anime: ['Shonen', 'Seinen', 'Isekai', 'Romance', 'Slice of Life', 'Sports', 'Psychological', 'Adventure', 'Fantasy'],
     series: ['Crime', 'Thriller', 'Drama', 'Sci-Fi', 'Fantasy', 'Comedy', 'Documentary'],
     game: ['RPG', 'Action', 'Adventure', 'Open World', 'FPS', 'Strategy', 'Racing', 'Survival', 'Horror', 'Indie'],
+    music: ['Rock', 'Pop', 'Hip-Hop', 'Electronic', 'Classical', 'Jazz', 'R&B', 'Country', 'Indie', 'Metal'],
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -376,6 +377,7 @@ function AdminPageContent() {
                       <option value="anime">Anime</option>
                       <option value="series">Series</option>
                       <option value="game">Game</option>
+                      <option value="music">Music</option>
                     </select>
                   </div>
 

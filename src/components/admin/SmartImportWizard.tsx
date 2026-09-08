@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Loader2, X, Check, Film, Tv, Gamepad2, Sparkles } from 'lucide-react';
+import { Search, Loader2, X, Check, Film, Tv, Gamepad2, Sparkles, Music } from 'lucide-react';
 import { useMediaStore } from '@/store/mediaStore';
 import { MediaType, MediaStatus } from '@/types/media';
 import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
@@ -55,6 +55,7 @@ export function SmartImportWizard() {
     anime: ['Shonen', 'Seinen', 'Isekai', 'Romance', 'Slice of Life', 'Sports', 'Psychological', 'Adventure', 'Fantasy'],
     series: ['Crime', 'Thriller', 'Drama', 'Sci-Fi', 'Fantasy', 'Comedy', 'Documentary'],
     game: ['RPG', 'Action', 'Adventure', 'Open World', 'FPS', 'Strategy', 'Racing', 'Survival', 'Horror', 'Indie'],
+    music: ['Rock', 'Pop', 'Hip-Hop', 'Electronic', 'Classical', 'Jazz', 'R&B', 'Country', 'Indie', 'Metal'],
   };
 
   const handleSearch = async () => {
@@ -271,6 +272,8 @@ export function SmartImportWizard() {
         return <Tv className="w-5 h-5" />;
       case 'game':
         return <Gamepad2 className="w-5 h-5" />;
+      case 'music':
+        return <Music className="w-5 h-5" />;
     }
   };
 
@@ -337,8 +340,8 @@ export function SmartImportWizard() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Type</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-                    {(['movie', 'anime', 'series', 'game'] as MediaType[]).map((type) => (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px' }}>
+                    {(['movie', 'anime', 'series', 'game', 'music'] as MediaType[]).map((type) => (
                       <button
                         key={type}
                         type="button"
@@ -383,7 +386,7 @@ export function SmartImportWizard() {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                      placeholder={`e.g., ${selectedType === 'movie' ? 'Interstellar' : selectedType === 'anime' ? 'Attack on Titan' : selectedType === 'series' ? 'Breaking Bad' : 'Elden Ring'}`}
+                      placeholder={`e.g., ${selectedType === 'movie' ? 'Interstellar' : selectedType === 'anime' ? 'Attack on Titan' : selectedType === 'series' ? 'Breaking Bad' : selectedType === 'game' ? 'Elden Ring' : 'Bohemian Rhapsody'}`}
                       style={{ flex: 1, padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                     />
                     <button
@@ -494,6 +497,7 @@ export function SmartImportWizard() {
                       <option value="anime">Anime</option>
                       <option value="series">Series</option>
                       <option value="game">Game</option>
+                      <option value="music">Music</option>
                     </select>
                   </div>
 
