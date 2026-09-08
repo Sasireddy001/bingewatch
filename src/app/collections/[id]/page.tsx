@@ -1,20 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Star, Award } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowLeft, Award } from 'lucide-react';
 import Link from 'next/link';
 import MediaCard from '@/components/ui/MediaCard';
 
 export default function CollectionDetailPage() {
   const params = useParams();
   const { items, filterByCollection, collections } = useMediaStore();
+  const [isClient, setIsClient] = useState(false);
   const id = params.id as string;
 
-  // DEBUG: Show what we have
-  console.log('CollectionDetailPage DEBUG:', { id, itemsLength: items.length, collectionsLength: collections.length });
+  // Ensure client-side rendering only
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  // Show loading state on server or during hydration
+  if (!isClient) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <div className="text-[#a3a3a3]">Loading...</div>
+      </div>
+    );
+  }
 
   // Show loading state if params is not ready
   if (!id) {
@@ -24,7 +35,7 @@ export default function CollectionDetailPage() {
       </div>
     );
   }
-  
+
   // Find the collection
   const predefinedCollections = [
     {
@@ -87,93 +98,57 @@ export default function CollectionDetailPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+        <Link
+          href="/collections"
+          className="inline-flex items-center gap-2 text-[#a3a3a3] hover:text-[#fafafa] mb-6 transition-colors"
         >
-          <Link
-            href="/collections"
-            className="inline-flex items-center gap-2 text-[#a3a3a3] hover:text-[#fafafa] mb-6 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Collections
-          </Link>
+          <ArrowLeft className="w-4 h-4" />
+          Back to Collections
+        </Link>
 
-          <div className="flex items-center gap-4 mb-4">
-            <div className="text-6xl">{collection.icon}</div>
-            <div>
-              <h1
-                className="font-bold text-[#fafafa] text-2xl md:text-3xl"
-                style={{ fontFamily: 'Manrope, sans-serif' }}
-              >
-                {collection.name}
-              </h1>
-              <p
-                className="text-[#a3a3a3]"
-                style={{ fontFamily: 'Inter, sans-serif' }}
-              >
-                {collection.description}
-              </p>
-            </div>
+        <div className="flex items-center gap-4 mb-4">
+          <div className="text-6xl">{collection.icon}</div>
+          <div>
+            <h1 className="font-bold text-[#fafafa] text-2xl md:text-3xl" style={{ fontFamily: 'Manrope, sans-serif' }}>
+              {collection.name}
+            </h1>
+            <p className="text-[#a3a3a3]" style={{ fontFamily: 'Inter, sans-serif' }}>
+              {collection.description}
+            </p>
           </div>
+        </div>
 
-          <div className="flex items-center gap-4 text-[#737373]">
-            <span className="text-sm">{collectionItems.length} items</span>
-          </div>
-        </motion.div>
+        <div className="flex items-center gap-4 text-[#737373] mb-8">
+          <span className="text-sm">{collectionItems.length} items</span>
+        </div>
 
         {collectionItems.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
-          >
-            <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
-              <Award className="w-16 h-16 text-[#737373] mx-auto mb-6" />
-              <h2
-                className="font-bold text-[#fafafa] mb-4 text-xl"
-                style={{ fontFamily: 'Manrope, sans-serif' }}
-              >
-                No items in this collection yet
-              </h2>
-              <p
-                className="text-[#a3a3a3]"
-                style={{ fontFamily: 'Inter, sans-serif' }}
-              >
-                Add content to see it here.
-              </p>
-            </div>
-          </motion.div>
+          <div className="bg-[#171717] border border-[#262626] rounded-xl p-12 max-w-2xl mx-auto">
+            <Award className="w-16 h-16 text-[#737373] mx-auto mb-6" />
+            <h2 className="font-bold text-[#fafafa] mb-4 text-xl" style={{ fontFamily: 'Manrope, sans-serif' }}>
+              No items in this collection yet
+            </h2>
+            <p className="text-[#a3a3a3]" style={{ fontFamily: 'Inter, sans-serif' }}>
+              Add content to see it here.
+            </p>
+          </div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start"
-          >
+          <div className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(70px,90px))] gap-2 sm:gap-2 justify-start">
             {collectionItems.map((item: any, index: number) => (
-              <motion.div
+              <MediaCard
                 key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * index }}
-              >
-                <MediaCard
-                  id={item.id}
-                  title={item.title}
-                  poster={item.poster}
-                  banner={item.banner}
-                  type={item.type}
-                  rating={item.personalRating}
-                  year={item.releaseYear}
-                  whyItMattered={item.whyItMattered}
-                  collections={item.collections}
-                />
-              </motion.div>
+                id={item.id}
+                title={item.title}
+                poster={item.poster}
+                banner={item.banner}
+                type={item.type}
+                rating={item.personalRating}
+                year={item.releaseYear}
+                whyItMattered={item.whyItMattered}
+                collections={item.collections}
+              />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

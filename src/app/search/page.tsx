@@ -80,7 +80,7 @@ export default function SearchPage() {
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-10"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#fafafa] hover:bg-[#262626] transition-all rounded-lg p-2 z-20"
                 title="Clear search"
               >
                 <X className="w-5 h-5" />
