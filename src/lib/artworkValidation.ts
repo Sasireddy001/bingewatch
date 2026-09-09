@@ -28,25 +28,53 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
     poster: '/lana-del-rey.jpg',
     backdrop: '/lana-del-rey.jpg',
   },
+  'Cinnamon Girl': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
+  'Young & Beautiful': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
+  'High by the Beach': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
+  'Summertime Sadness': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
+  'Dark Paradise': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
+  'Brooklyn Baby': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
+  'Chemtrails Over the Country Club': {
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+  },
   'Dragon City': {
-    poster: 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Dragon_City_logo_2022.png',
-    backdrop: 'https://static.wikia.nocookie.net/logopedia/images/1/1c/Dragon_City_Logo_2022.png/revision/latest?cb=20240413120801',
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EGame Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EGame Artwork%3C/text%3E%3C/svg%3E',
   },
   'Clash Royale': {
-    poster: 'https://upload.wikimedia.org/wikipedia/en/b/b8/Clash_Royale_game_logo.png',
-    backdrop: 'https://cdn.wikioasis.org/logomediawiki/2/2e/Clash_Royale_logo.webp',
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EGame Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EGame Artwork%3C/text%3E%3C/svg%3E',
   },
   'Free Fire': {
-    poster: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Free_fire.jpg',
-    backdrop: 'https://dl.dir.freefiremobile.com/common/web_event/ffuniversenew/img/logo.c7fec21.png',
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EGame Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EGame Artwork%3C/text%3E%3C/svg%3E',
   },
   'Shape of You': {
-    poster: 'https://upload.wikimedia.org/wikipedia/en/4/45/Divide_cover.png',
-    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Divide_-_Ed_Sheeran_2017_album_logo.svg/3000px-Divide_-_Ed_Sheeran_2017_album_logo.svg.png',
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
   },
   'Perfect': {
-    poster: 'https://upload.wikimedia.org/wikipedia/en/4/45/Divide_cover.png',
-    backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Divide_-_Ed_Sheeran_2017_album_logo.svg/3000px-Divide_-_Ed_Sheeran_2017_album_logo.svg.png',
+    poster: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2a" width="300" height="450"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="14" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
+    backdrop: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"%3E%3Crect fill="%231a1a2a" width="1280" height="720"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24" font-family="sans-serif"%3EMusic Artwork%3C/text%3E%3C/svg%3E',
   },
 };
 
@@ -82,6 +110,13 @@ export function validateArtwork(
   try {
     // Allow relative URLs (local files) - skip all other checks
     if (url.startsWith('/')) {
+      return {
+        isValid: true,
+        url: url,
+      };
+    }
+    // Allow data URIs (SVG placeholders) - skip all other checks
+    if (url.startsWith('data:')) {
       return {
         isValid: true,
         url: url,
