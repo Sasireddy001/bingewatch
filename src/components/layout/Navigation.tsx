@@ -63,14 +63,14 @@ export default function Navigation() {
 
   return (
     <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-      <div style={{ width: '100%', maxWidth: '100rem', margin: '0 auto', padding: '0 16px' }}>
+      <div style={{ width: '100%', maxWidth: '100rem', margin: '0 auto', padding: '0 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
               <div style={{ 
-                width: 'clamp(32px, 4vw, 36px)', 
-                height: 'clamp(32px, 4vw, 36px)', 
+                width: 'clamp(24px, 4vw, 36px)', 
+                height: 'clamp(24px, 4vw, 36px)', 
                 borderRadius: '8px', 
                 background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
                 display: 'flex', 
@@ -92,7 +92,7 @@ export default function Navigation() {
               </div>
               <span 
                 style={{ 
-                  fontSize: 'clamp(18px, 2.2vw, 22px)',
+                  fontSize: 'clamp(14px, 2vw, 22px)',
                   fontWeight: '800',
                   color: '#ffffff',
                   fontFamily: 'Inter, sans-serif',
@@ -113,14 +113,14 @@ export default function Navigation() {
                   key={item.href}
                   href={item.href}
                   style={{ 
-                    fontSize: 'clamp(13px, 1.4vw, 14px)',
+                    fontSize: 'clamp(12px, 1.2vw, 14px)',
                     fontWeight: '500',
                     color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
                     fontFamily: 'Inter, sans-serif',
                     textDecoration: 'none',
                     transition: 'all 0.2s',
                     whiteSpace: 'nowrap',
-                    padding: '8px 16px',
+                    padding: '6px 12px',
                     borderRadius: '8px',
                     backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
                     border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'

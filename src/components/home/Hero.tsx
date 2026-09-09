@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '80vh', minHeight: '600px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '60vh', minHeight: '400px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: '24px' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 48px)' }}>
                 <div style={{ maxWidth: '42rem', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
