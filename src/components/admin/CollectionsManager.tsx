@@ -59,10 +59,10 @@ export function CollectionsManager() {
   };
 
   return (
-    <div className="glass-card rounded-2xl p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <Folder className="w-5 h-5 text-purple-400" />
+    <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Folder style={{ width: '24px', height: '24px', color: '#a855f7' }} />
           Collections
         </h2>
         <button
@@ -71,22 +71,57 @@ export function CollectionsManager() {
             setEditingId(null);
             setIsOpen(true);
           }}
-          className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity text-sm"
+          style={{
+            padding: '12px 24px',
+            borderRadius: '9999px',
+            background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
+            color: '#ffffff',
+            fontWeight: '600',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
+            border: 'none',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            transition: 'opacity 0.2s',
+            height: '44px',
+            flexShrink: 0
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.opacity = '0.9';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.opacity = '1';
+          }}
         >
-          <FolderPlus className="w-4 h-4" />
+          <FolderPlus style={{ width: '16px', height: '16px' }} />
           New Collection
         </button>
       </div>
 
       {collections.length === 0 ? (
-        <p className="text-gray-400 text-center py-8">No collections yet</p>
+        <p style={{ color: '#9ca3af', fontSize: '14px', textAlign: 'center', padding: '32px 0', fontFamily: 'Inter, sans-serif' }}>No collections yet</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
           {collections.map((collection) => (
             <div
               key={collection.id}
-              className="relative p-4 rounded-xl border-2 transition-all hover:scale-105"
-              style={{ borderColor: collection.color, backgroundColor: `${collection.color}10` }}
+              style={{
+                position: 'relative',
+                padding: '16px',
+                borderRadius: '12px',
+                border: `2px solid ${collection.color}`,
+                transition: 'all 0.2s',
+                backgroundColor: `${collection.color}10`
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.02)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)';
+              }}
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -99,22 +134,54 @@ export function CollectionsManager() {
                 <div className="flex gap-1">
                   <button
                     onClick={() => handleEdit(collection)}
-                    className="p-1 hover:bg-white/10 rounded"
+                    style={{
+                      padding: '8px',
+                      borderRadius: '8px',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'backgroundColor 0.2s',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
                   >
-                    <Edit2 className="w-4 h-4 text-gray-400" />
+                    <Edit2 style={{ width: '16px', height: '16px', color: '#9ca3af' }} />
                   </button>
                   <button
                     onClick={() => handleDelete(collection.id)}
-                    className="p-1 hover:bg-white/10 rounded"
+                    style={{
+                      padding: '8px',
+                      borderRadius: '8px',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'backgroundColor 0.2s',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
                   >
-                    <Trash2 className="w-4 h-4 text-gray-400" />
+                    <Trash2 style={{ width: '16px', height: '16px', color: '#9ca3af' }} />
                   </button>
                 </div>
               </div>
               {collection.description && (
-                <p className="text-gray-400 text-sm mb-2">{collection.description}</p>
+                <p style={{ color: '#9ca3af', fontSize: '14px', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collection.description}</p>
               )}
-              <p className="text-gray-500 text-xs">{getCollectionItemCount(collection.id)} items</p>
+              <p style={{ color: '#6b7280', fontSize: '12px', fontFamily: 'Inter, sans-serif' }}>{getCollectionItemCount(collection.id)} items</p>
             </div>
           ))}
         </div>
@@ -122,72 +189,120 @@ export function CollectionsManager() {
 
       {/* Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="glass-card rounded-2xl p-6 max-w-md w-full">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-white">
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}>
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '32rem', width: '100%', margin: '16px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px' }}>
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
                 {editingId ? 'Edit Collection' : 'New Collection'}
               </h3>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-white"
+                style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#fafafa';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#9ca3af';
+                }}
               >
-                <X className="w-6 h-6" />
+                <X style={{ width: '24px', height: '24px' }} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Name</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Name</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
                   placeholder="Collection name..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', resize: 'vertical' }}
                   placeholder="Optional description..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Color</label>
-                <div className="flex gap-2">
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Color</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
                   {colors.map((color) => (
                     <button
                       key={color}
                       type="button"
                       onClick={() => setFormData({ ...formData, color })}
-                      className={`w-8 h-8 rounded-full transition-all ${
-                        formData.color === color ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : ''
-                      }`}
-                      style={{ backgroundColor: color }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        border: 'none',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        backgroundColor: color,
+                        ...(formData.color === color ? { boxShadow: '0 0 0 2px white, 0 0 0 4px black' } : {})
+                      }}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="flex gap-4">
+              <div style={{ display: 'flex', gap: '16px' }}>
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="flex-1 px-6 py-3 rounded-lg bg-gray-700 text-white font-medium hover:bg-gray-600 transition-colors"
+                  style={{
+                    flex: 1,
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    backgroundColor: '#374151',
+                    color: '#fafafa',
+                    fontWeight: '600',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'backgroundColor 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#4b5563';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#374151';
+                  }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:opacity-90 transition-opacity"
+                  style={{
+                    flex: 1,
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
+                    color: '#ffffff',
+                    fontWeight: '600',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'opacity 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.opacity = '0.9';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.opacity = '1';
+                  }}
                 >
                   {editingId ? 'Update' : 'Create'}
                 </button>
