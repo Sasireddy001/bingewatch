@@ -325,9 +325,16 @@
 
 /* Hero section responsive height */
 @media (min-width: 769px) {
-  section[style*="height: '40vh'"] {
-    height: 56vh !important;
-    min-height: 400px !important;
+  section[style*="height: '80vh'"] {
+    height: 70vh !important;
+    min-height: 600px !important;
+  }
+}
+
+/* Hide desktop navigation on mobile as backup */
+@media (max-width: 767px) {
+  nav[style*="position: 'sticky'"] > div > div > div:nth-child(2) {
+    display: none !important;
   }
 }
 

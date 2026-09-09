@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '70vh', minHeight: '500px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '80vh', minHeight: '600px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -168,11 +168,11 @@ export default function Hero() {
                     transition={{ delay: 0.5 }}
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '24px',
-                      lineHeight: 1.6,
+                      marginBottom: '16px',
+                      lineHeight: 1.5,
                       maxWidth: '28rem',
                       fontWeight: '400',
-                      fontSize: 'clamp(13px, 1.4vw, 16px)',
+                      fontSize: 'clamp(12px, 1.4vw, 16px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
