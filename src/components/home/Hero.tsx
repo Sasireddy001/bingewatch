@@ -166,14 +166,13 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="desktop-only"
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '12px',
-                      lineHeight: 1.4,
+                      marginBottom: '8px',
+                      lineHeight: 1.3,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(11px, 1.5vw, 16px)',
+                      fontSize: 'clamp(10px, 1.3vw, 16px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
@@ -185,26 +184,25 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
-                    className="desktop-only"
-                    style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
                   >
                     {item.id === 'lana-del-rey-featured' ? (
                       <Link href="/music" style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
-                          <Play style={{ width: '16px', height: '16px' }} />
+                        <Button size="sm" variant="primary" style={{ gap: '6px', fontSize: '12px', padding: '6px 16px' }}>
+                          <Play style={{ width: '12px', height: '12px' }} />
                           Explore Music
                         </Button>
                       </Link>
                     ) : (
                       <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
-                          <Play style={{ width: '16px', height: '16px' }} />
+                        <Button size="sm" variant="primary" style={{ gap: '6px', fontSize: '12px', padding: '6px 16px' }}>
+                          <Play style={{ width: '12px', height: '12px' }} />
                           Explore
                         </Button>
                       </Link>
                     )}
-                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
-                      <Award style={{ width: '16px', height: '16px' }} />
+                    <Button size="sm" variant="secondary" style={{ gap: '6px', fontSize: '12px', padding: '6px 16px' }}>
+                      <Award style={{ width: '12px', height: '12px' }} />
                       Save
                     </Button>
                   </motion.div>

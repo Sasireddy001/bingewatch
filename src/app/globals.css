@@ -336,11 +336,6 @@
   nav[style*="position: 'sticky'"] > div > div > div:nth-child(2) {
     display: none !important;
   }
-  
-  /* Hide description and buttons on mobile to prevent overflow */
-  .desktop-only {
-    display: none !important;
-  }
 }
 
 /* Responsive Media Grid - Streaming Service Standards */
