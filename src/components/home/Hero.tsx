@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '70vh', minHeight: '500px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '75vh', minHeight: '550px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -113,7 +113,7 @@ export default function Hero() {
                         borderRadius: '9999px',
                         backgroundColor: 'rgba(229, 9, 20, 0.9)',
                         color: '#ffffff',
-                        fontSize: 'clamp(11px, 1.2vw, 12px)',
+                        fontSize: 'clamp(10px, 1.1vw, 12px)',
                         fontWeight: '700',
                         textTransform: 'uppercase',
                         letterSpacing: '0.1em',
@@ -136,7 +136,7 @@ export default function Hero() {
                       marginBottom: '6px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
-                      fontSize: 'clamp(1.5rem, 5vw, 4rem)',
+                      fontSize: 'clamp(1.4rem, 4.5vw, 3.5rem)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
@@ -155,9 +155,9 @@ export default function Hero() {
                         <Star key={`${item.id}-star-${i}`} style={{ width: '14px', height: '14px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 'clamp(13px, 1.5vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
+                    <span style={{ fontSize: 'clamp(12px, 1.4vw, 18px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
                     <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '13px', margin: '0 6px' }}>•</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(11px, 1.3vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(10px, 1.2vw, 14px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
                       {item.genres ? item.genres.join(' • ') : 'Alternative • Indie • Pop'}
                     </span>
                   </motion.div>
@@ -173,7 +173,7 @@ export default function Hero() {
                       lineHeight: 1.4,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(12px, 1.3vw, 16px)',
+                      fontSize: 'clamp(11px, 1.2vw, 15px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
                       display: '-webkit-box',
@@ -193,20 +193,20 @@ export default function Hero() {
                   >
                     {item.id === 'lana-del-rey-featured' ? (
                       <Link href="/music" style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore Music
                         </Button>
                       </Link>
                     ) : (
                       <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore
                         </Button>
                       </Link>
                     )}
-                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>
+                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
                       <Award style={{ width: '16px', height: '16px' }} />
                       Save
                     </Button>
