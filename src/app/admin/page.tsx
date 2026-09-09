@@ -21,6 +21,8 @@ function AdminPageContent() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
   const [showAddMedia, setShowAddMedia] = useState(false);
+  const [showStatsModal, setShowStatsModal] = useState(false);
+  const [showCollectionsModal, setShowCollectionsModal] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -194,8 +196,16 @@ function AdminPageContent() {
               border: '1px solid #262626',
               borderRadius: '16px',
               padding: '24px',
-              gridColumn: 'span 1'
+              cursor: 'pointer',
+              transition: 'border-color 0.2s'
             }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = '#a855f7';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#262626';
+            }}
+            onClick={() => setShowStatsModal(true)}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
               <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
@@ -227,8 +237,17 @@ function AdminPageContent() {
               backgroundColor: '#171717',
               border: '1px solid #262626',
               borderRadius: '16px',
-              padding: '24px'
+              padding: '24px',
+              cursor: 'pointer',
+              transition: 'border-color 0.2s'
             }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = '#ec4899';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#262626';
+            }}
+            onClick={() => setShowCollectionsModal(true)}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
               <FolderPlus style={{ width: '24px', height: '24px', color: '#ec4899' }} />
@@ -598,6 +617,119 @@ function AdminPageContent() {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Statistics Modal */}
+      <AnimatePresence>
+        {showStatsModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '32px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
+                <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
+                  Archive Statistics
+                </h2>
+                <button
+                  onClick={() => setShowStatsModal(false)}
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#fafafa';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#9ca3af';
+                  }}
+                >
+                  <X style={{ width: '24px', height: '24px' }} />
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'movie').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Movies</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'anime').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Anime</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'series').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Series</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'game').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Games</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'music').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Music</p>
+                </div>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.isFavorite).length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Favorites</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Collections Modal */}
+      <AnimatePresence>
+        {showCollectionsModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '32px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
+                <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <FolderPlus style={{ width: '24px', height: '24px', color: '#ec4899' }} />
+                  Collections
+                </h2>
+                <button
+                  onClick={() => setShowCollectionsModal(false)}
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#fafafa';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#9ca3af';
+                  }}
+                >
+                  <X style={{ width: '24px', height: '24px' }} />
+                </button>
+              </div>
+
+              <CollectionsManager />
             </motion.div>
           </motion.div>
         )}
