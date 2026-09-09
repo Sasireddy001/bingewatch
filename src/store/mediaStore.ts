@@ -4444,7 +4444,7 @@ export const useMediaStore = create<MediaStore>()(
 {
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
-  version: 2,
+  version: 3,
   migrate: (persistedState: any, version: number) => {
     // Migrate from version 1 to version 2: Normalize language codes
     if (version === 1 && persistedState.items) {
@@ -4452,6 +4452,14 @@ export const useMediaStore = create<MediaStore>()(
       persistedState.items = persistedState.items.map((item: any) => ({
         ...item,
         language: normalizeLanguage(item.language),
+      }));
+    }
+    // Migrate from version 2 to version 3: Add missing language fields
+    if (version <= 2 && persistedState.items) {
+      console.log('[MediaStore] Migrating to version 3: Adding missing language fields');
+      persistedState.items = persistedState.items.map((item: any) => ({
+        ...item,
+        language: item.language || 'English',
       }));
     }
     return persistedState;
