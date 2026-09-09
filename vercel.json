@@ -5,6 +5,7 @@
   "framework": "nextjs",
   "regions": ["iad1"],
   "env": {
-    "NEXT_PUBLIC_APP_NAME": "SasiHub"
+    "NEXT_PUBLIC_APP_NAME": "SasiHub",
+    "NEXT_PUBLIC_TMDB_API_KEY": "bc280d7b42634772444bb685a22f3402"
   }
 }
