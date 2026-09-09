@@ -331,13 +331,8 @@
   }
 }
 
-/* Hide description on mobile to fit within hero frame */
+/* Hide desktop navigation on mobile */
 @media (max-width: 768px) {
-  .desktop-description {
-    display: none !important;
-  }
-  
-  /* Hide desktop navigation on mobile */
   .desktop-nav {
     display: none !important;
   }
