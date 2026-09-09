@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '50vh', minHeight: '350px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '65vh', minHeight: '450px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(12px, 2vw, 48px)', justifyContent: 'flex-start' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 48px)', justifyContent: 'flex-start' }}>
                 <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -133,10 +133,10 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '4px',
+                      marginBottom: '8px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
-                      fontSize: 'clamp(1.25rem, 5vw, 4rem)',
+                      fontSize: 'clamp(1.5rem, 5vw, 4rem)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
@@ -148,16 +148,16 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
-                        <Star key={`${item.id}-star-${i}`} style={{ width: '12px', height: '12px', color: '#fbbf24', fill: '#fbbf24' }} />
+                        <Star key={`${item.id}-star-${i}`} style={{ width: '14px', height: '14px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 'clamp(12px, 1.5vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '12px', margin: '0 4px' }}>•</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(10px, 1.2vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
+                    <span style={{ fontSize: 'clamp(13px, 1.5vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '13px', margin: '0 6px' }}>•</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(11px, 1.3vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
                       {item.genres ? item.genres.join(' • ') : 'Alternative • Indie • Pop'}
                     </span>
                   </motion.div>
@@ -168,11 +168,11 @@ export default function Hero() {
                     transition={{ delay: 0.5 }}
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '8px',
-                      lineHeight: 1.3,
+                      marginBottom: '12px',
+                      lineHeight: 1.4,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(10px, 1.3vw, 16px)',
+                      fontSize: 'clamp(11px, 1.4vw, 16px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
@@ -184,25 +184,25 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
-                    style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}
                   >
                     {item.id === 'lana-del-rey-featured' ? (
                       <Link href="/music" style={{ textDecoration: 'none' }}>
-                        <Button size="sm" variant="primary" style={{ gap: '6px', fontSize: '12px', padding: '6px 16px' }}>
-                          <Play style={{ width: '12px', height: '12px' }} />
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                          <Play style={{ width: '16px', height: '16px' }} />
                           Explore Music
                         </Button>
                       </Link>
                     ) : (
                       <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                        <Button size="sm" variant="primary" style={{ gap: '6px', fontSize: '12px', padding: '6px 16px' }}>
-                          <Play style={{ width: '12px', height: '12px' }} />
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                          <Play style={{ width: '16px', height: '16px' }} />
                           Explore
                         </Button>
                       </Link>
                     )}
-                    <Button size="sm" variant="secondary" style={{ gap: '6px', fontSize: '12px', padding: '6px 16px' }}>
-                      <Award style={{ width: '12px', height: '12px' }} />
+                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                      <Award style={{ width: '16px', height: '16px' }} />
                       Save
                     </Button>
                   </motion.div>
