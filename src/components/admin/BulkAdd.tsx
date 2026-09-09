@@ -75,7 +75,7 @@ export function BulkAdd() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const validItems = items.filter((item) => item.title.trim() !== '');
-    
+
     if (validItems.length === 0) {
       alert('Please add at least one item with a title');
       return;
@@ -99,6 +99,15 @@ export function BulkAdd() {
       watchHistory: [],
     }));
 
+    const { items: existingItems } = useMediaStore.getState();
+    const duplicateCount = itemsToAdd.filter((item) =>
+      existingItems.some(
+        (existing) =>
+          existing.title.toLowerCase() === item.title.toLowerCase() &&
+          existing.type === item.type
+      )
+    ).length;
+
     addBulkItems(itemsToAdd);
     setItems([
       {
@@ -111,7 +120,13 @@ export function BulkAdd() {
       },
     ]);
     setIsOpen(false);
-    alert(`Successfully added ${validItems.length} items!`);
+
+    const addedCount = validItems.length - duplicateCount;
+    if (duplicateCount > 0) {
+      alert(`Added ${addedCount} items. ${duplicateCount} duplicate(s) were skipped.`);
+    } else {
+      alert(`Successfully added ${validItems.length} items!`);
+    }
   };
 
   return (

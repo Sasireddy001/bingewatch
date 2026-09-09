@@ -3879,6 +3879,17 @@ export const useMediaStore = create<MediaStore>()(
       collections: [],
   
   addItem: (item) => {
+    // Duplicate Detection: Check if item already exists
+    const existingItem = get().items.find(
+      (existing) =>
+        existing.title.toLowerCase() === item.title.toLowerCase() &&
+        existing.type === item.type
+    );
+
+    if (existingItem) {
+      throw new Error(`"${item.title}" (${item.type}) already exists in your archive.`);
+    }
+
     // Intelligence Layer: Auto-generate tags
     const autoTags = generateAutoTags(item.title, item.description, item.genres, item.personalRating);
     const enhancedTags = [...new Set([...(item.tags || []), ...autoTags])];
@@ -3932,7 +3943,17 @@ export const useMediaStore = create<MediaStore>()(
   },
   
   addBulkItems: (items) => {
-    const newItems: MediaItem[] = items.map((item) => {
+    const existingItems = get().items;
+    const filteredItems = items.filter((item) => {
+      const isDuplicate = existingItems.some(
+        (existing) =>
+          existing.title.toLowerCase() === item.title.toLowerCase() &&
+          existing.type === item.type
+      );
+      return !isDuplicate;
+    });
+
+    const newItems: MediaItem[] = filteredItems.map((item) => {
       // Intelligence Layer: Auto-generate tags
       const autoTags = generateAutoTags(item.title, item.description, item.genres, item.personalRating);
       const enhancedTags = [...new Set([...(item.tags || []), ...autoTags])];
@@ -3984,6 +4005,7 @@ export const useMediaStore = create<MediaStore>()(
 
       return newItem;
     });
+
     set((state) => ({ items: [...state.items, ...newItems] }));
   },
   

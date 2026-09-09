@@ -259,34 +259,43 @@ export function SmartImportWizard() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addItem({
-      ...formData,
-      watchHistory: [],
-    });
-    setIsOpen(false);
-    setStep('search');
-    setQuery('');
-    setResults([]);
-    setSearchError(null);
-    setSelectedResult(null);
-    setFormData({
-      title: '',
-      description: '',
-      type: 'movie',
-      category: '',
-      genres: [],
-      poster: '',
-      banner: '',
-      releaseYear: new Date().getFullYear(),
-      status: 'watching',
-      personalRating: 0,
-      personalReview: '',
-      isFavorite: false,
-      runtime: 0,
-      platform: '',
-      tags: [],
-      collections: [],
-    });
+    try {
+      addItem({
+        ...formData,
+        watchHistory: [],
+      });
+      setIsOpen(false);
+      setStep('search');
+      setQuery('');
+      setResults([]);
+      setSearchError(null);
+      setSelectedResult(null);
+      setFormData({
+        title: '',
+        description: '',
+        type: 'movie',
+        category: '',
+        genres: [],
+        poster: '',
+        banner: '',
+        releaseYear: new Date().getFullYear(),
+        status: 'watching',
+        personalRating: 0,
+        personalReview: '',
+        isFavorite: false,
+        runtime: 0,
+        platform: '',
+        tags: [],
+        collections: [],
+      });
+      alert('Successfully added to archive!');
+    } catch (error) {
+      if (error instanceof Error) {
+        setSearchError(error.message);
+      } else {
+        setSearchError('Failed to add item. Please try again.');
+      }
+    }
   };
 
   const getTypeIcon = (type: MediaType) => {

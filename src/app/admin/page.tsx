@@ -83,36 +83,46 @@ function AdminPageContent() {
         `/api/details?provider=${result.provider}&id=${result.providerId}&type=${result.type}`
       );
       const data = await response.json();
-      
+
       if (data.details) {
-        addItem({
-          title: data.details.title,
-          description: data.details.description,
-          type: result.type,
-          category: data.details.genres?.[0] || '',
-          genres: data.details.genres || [],
-          poster: data.details.poster,
-          banner: data.details.banner,
-          releaseYear: data.details.releaseYear,
-          status: 'planned',
-          personalRating: 0,
-          personalReview: '',
-          isFavorite: false,
-          runtime: data.details.providerMetadata?.runtime,
-          platform: data.details.providerMetadata?.platforms?.[0],
-          tags: [],
-          collections: [],
-          watchHistory: [],
-          external: {
-            provider: result.provider,
-            id: result.providerId,
-          },
-          providerMetadata: data.details.providerMetadata,
-        });
-        setShowAddMedia(false);
+        try {
+          addItem({
+            title: data.details.title,
+            description: data.details.description,
+            type: result.type,
+            category: data.details.genres?.[0] || '',
+            genres: data.details.genres || [],
+            poster: data.details.poster,
+            banner: data.details.banner,
+            releaseYear: data.details.releaseYear,
+            status: 'planned',
+            personalRating: 0,
+            personalReview: '',
+            isFavorite: false,
+            runtime: data.details.providerMetadata?.runtime,
+            platform: data.details.providerMetadata?.platforms?.[0],
+            tags: [],
+            collections: [],
+            watchHistory: [],
+            external: {
+              provider: result.provider,
+              id: result.providerId,
+            },
+            providerMetadata: data.details.providerMetadata,
+          });
+          setShowAddMedia(false);
+          alert('Successfully added to archive!');
+        } catch (error) {
+          if (error instanceof Error) {
+            alert(error.message);
+          } else {
+            alert('Failed to add item. Please try again.');
+          }
+        }
       }
     } catch (error) {
       console.error('Import failed:', error);
+      alert('Failed to fetch item details. Please try again.');
     }
   };
 
