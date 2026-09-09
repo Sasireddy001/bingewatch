@@ -98,14 +98,14 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%)', zIndex: 2 }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
-              {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'center', padding: 'clamp(0px, 2vw, 10px) clamp(24px, 3vw, 64px) clamp(16px, 3vw, 32px)', justifyContent: 'flex-start' }}>
-                <div style={{ maxWidth: '100%', width: '100%' }}>
+              {/* Content Overlay - Fixed to bottom-left */}
+              <div style={{ position: 'absolute', inset: 0, zIndex: 10, display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 2vw, 64px) clamp(24px, 3vw, 64px)' }}>
+                <div style={{ maxWidth: 'clamp(300px, 50vw, 600px)', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    style={{ marginBottom: '4px' }}
+                    style={{ marginBottom: '8px' }}
                   >
                     <span 
                       style={{
@@ -133,7 +133,7 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '4px',
+                      marginBottom: '8px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
                       fontSize: 'clamp(1.4rem, 4.5vw, 3.5rem)',
@@ -148,7 +148,7 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
@@ -169,9 +169,8 @@ export default function Hero() {
                     className="desktop-description"
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '4px',
+                      marginBottom: '16px',
                       lineHeight: 1.4,
-                      maxWidth: '100%',
                       fontWeight: '400',
                       fontSize: 'clamp(11px, 1.2vw, 15px)',
                       fontFamily: 'Inter, sans-serif',
