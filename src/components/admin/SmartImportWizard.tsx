@@ -30,6 +30,7 @@ export function SmartImportWizard() {
   const [selectedType, setSelectedType] = useState<MediaType>('movie');
   const [isSearching, setIsSearching] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null);
   const [formData, setFormData] = useState({
     title: '',
@@ -63,10 +64,14 @@ export function SmartImportWizard() {
 
     setIsSearching(true);
     setResults([]);
+    setSearchError(null);
 
     try {
       if (selectedType === 'movie') {
         const tmdbResults = await searchTMDB(query, 'movie');
+        if (tmdbResults.length === 0 && !process.env.NEXT_PUBLIC_TMDB_API_KEY) {
+          setSearchError('TMDB API key not configured. Please add NEXT_PUBLIC_TMDB_API_KEY to your environment variables.');
+        }
         const searchResults: SearchResult[] = tmdbResults.slice(0, 5).map((item: any) => ({
           id: item.id,
           title: item.title,
@@ -79,6 +84,9 @@ export function SmartImportWizard() {
         setResults(searchResults);
       } else if (selectedType === 'series') {
         const tmdbResults = await searchTMDB(query, 'tv');
+        if (tmdbResults.length === 0 && !process.env.NEXT_PUBLIC_TMDB_API_KEY) {
+          setSearchError('TMDB API key not configured. Please add NEXT_PUBLIC_TMDB_API_KEY to your environment variables.');
+        }
         const searchResults: SearchResult[] = tmdbResults.slice(0, 5).map((item: any) => ({
           id: item.id,
           title: item.name,
@@ -91,6 +99,9 @@ export function SmartImportWizard() {
         setResults(searchResults);
       } else if (selectedType === 'anime') {
         const jikanResults = await searchJikan(query);
+        if (jikanResults.length === 0) {
+          setSearchError('No results found. Try a different search term.');
+        }
         const searchResults: SearchResult[] = jikanResults.slice(0, 5).map((item: any) => ({
           id: item.mal_id,
           title: item.title,
@@ -103,6 +114,9 @@ export function SmartImportWizard() {
         setResults(searchResults);
       } else if (selectedType === 'game') {
         const rawgResults = await searchRAWG(query);
+        if (rawgResults.length === 0) {
+          setSearchError('No results found. Try a different search term.');
+        }
         const searchResults: SearchResult[] = rawgResults.slice(0, 5).map((item: any) => ({
           id: item.id,
           title: item.name,
@@ -116,9 +130,21 @@ export function SmartImportWizard() {
       }
     } catch (error) {
       console.error('Search error:', error);
+      setSearchError('Search failed. Please try again.');
     } finally {
       setIsSearching(false);
     }
+  };
+
+  const handleTypeChange = (type: MediaType) => {
+    setSelectedType(type);
+    setSearchError(null);
+    setResults([]);
+  };
+
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    setSearchError(null);
   };
 
   const handleSelectResult = async (result: SearchResult) => {
@@ -241,6 +267,7 @@ export function SmartImportWizard() {
     setStep('search');
     setQuery('');
     setResults([]);
+    setSearchError(null);
     setSelectedResult(null);
     setFormData({
       title: '',
@@ -322,6 +349,7 @@ export function SmartImportWizard() {
                   setStep('search');
                   setQuery('');
                   setResults([]);
+                  setSearchError(null);
                   setSelectedResult(null);
                 }}
                 style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
@@ -345,7 +373,7 @@ export function SmartImportWizard() {
                       <button
                         key={type}
                         type="button"
-                        onClick={() => setSelectedType(type)}
+                        onClick={() => handleTypeChange(type)}
                         style={{
                           padding: '12px 16px',
                           borderRadius: '8px',
@@ -384,7 +412,7 @@ export function SmartImportWizard() {
                     <input
                       type="text"
                       value={query}
-                      onChange={(e) => setQuery(e.target.value)}
+                      onChange={(e) => handleQueryChange(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                       placeholder={`e.g., ${selectedType === 'movie' ? 'Interstellar' : selectedType === 'anime' ? 'Attack on Titan' : selectedType === 'series' ? 'Breaking Bad' : selectedType === 'game' ? 'Elden Ring' : 'Bohemian Rhapsody'}`}
                       style={{ flex: 1, padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
@@ -462,6 +490,20 @@ export function SmartImportWizard() {
                         </button>
                       ))}
                     </div>
+                  </div>
+                )}
+
+                {searchError && (
+                  <div style={{
+                    padding: '16px',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    color: '#ef4444',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif'
+                  }}>
+                    {searchError}
                   </div>
                 )}
               </div>
