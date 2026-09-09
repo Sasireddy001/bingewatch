@@ -168,13 +168,17 @@ export default function Hero() {
                     transition={{ delay: 0.5 }}
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '12px',
-                      lineHeight: 1.4,
+                      marginBottom: '10px',
+                      lineHeight: 1.3,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(11px, 1.4vw, 16px)',
+                      fontSize: 'clamp(10px, 1.2vw, 14px)',
                       fontFamily: 'Inter, sans-serif',
-                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden'
                     }}
                   >
                     {item.whyItMattered || item.description}
