@@ -74,7 +74,8 @@ export function BulkEdit() {
           cursor: 'pointer',
           transition: 'all 0.2s',
           height: '44px',
-          flexShrink: 0
+          flexShrink: 0,
+          minWidth: 'fit-content'
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = '#262626';
@@ -132,7 +133,7 @@ export function BulkEdit() {
             <div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
               <button
                 onClick={selectAll}
-                style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s', minWidth: 'fit-content' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = '#404040';
                 }}
@@ -144,7 +145,7 @@ export function BulkEdit() {
               </button>
               <button
                 onClick={clearSelection}
-                style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s', minWidth: 'fit-content' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = '#404040';
                 }}

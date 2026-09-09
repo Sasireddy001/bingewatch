@@ -86,7 +86,8 @@ export function DataBackup() {
     cursor: 'pointer',
     transition: 'all 0.2s',
     height: '44px',
-    flexShrink: 0
+    flexShrink: 0,
+    minWidth: 'fit-content'
   };
 
   const buttonHoverStyle = {
