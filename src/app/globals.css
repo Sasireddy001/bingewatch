@@ -325,9 +325,9 @@
 
 /* Hero section responsive height */
 @media (min-width: 769px) {
-  section[style*="height: '65vh'"] {
-    height: 77vh !important;
-    min-height: 620px !important;
+  section[style*="height: '70vh'"] {
+    height: 80vh !important;
+    min-height: 650px !important;
   }
 }
 

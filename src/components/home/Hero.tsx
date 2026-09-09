@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '65vh', minHeight: '450px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '70vh', minHeight: '500px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 40px)', justifyContent: 'flex-start' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 36px)', justifyContent: 'flex-start' }}>
                 <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -206,7 +206,7 @@ export default function Hero() {
                         </Button>
                       </Link>
                     )}
-                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>
                       <Award style={{ width: '16px', height: '16px' }} />
                       Save
                     </Button>
@@ -215,7 +215,7 @@ export default function Hero() {
               </div>
 
               {/* Slide Indicators */}
-              <div style={{ position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
+              <div style={{ position: 'absolute', bottom: '12px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
                 {allFeaturedItems.map((_, idx) => (
                   <button
                     key={`indicator-${idx}`}
