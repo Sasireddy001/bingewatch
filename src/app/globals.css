@@ -323,6 +323,14 @@
   --bp-desktop-xl: 1920px; /* ultra-wide */
 }
 
+/* Hero section responsive height */
+@media (min-width: 769px) {
+  section[style*="height: '75vh'"] {
+    height: 85vh !important;
+    min-height: 700px !important;
+  }
+}
+
 /* Hide description on mobile to fit within hero frame */
 @media (max-width: 768px) {
   .desktop-description {
