@@ -38,10 +38,29 @@ export default function MusicSongCard({
     e.preventDefault();
     e.stopPropagation();
 
-    if (!track) return;
+    console.log('[MusicSongCard] Play clicked:', {
+      id,
+      title,
+      hasTrack: !!track,
+      isCurrentTrack,
+      isPlaying,
+      audioAssetId: track?.audioAssetId
+    });
+
+    if (!track) {
+      console.error('[MusicSongCard] No track found for id:', id);
+      return;
+    }
+
+    if (!track.audioAssetId) {
+      console.error('[MusicSongCard] No audio asset for track:', track.title);
+      alert('No audio file uploaded for this track');
+      return;
+    }
 
     if (isCurrentTrack) {
       // Toggle play/pause for current track
+      console.log('[MusicSongCard] Toggling play/pause for current track');
       if (isPlaying) {
         useAudioPlayerStore.getState().pause();
       } else {
@@ -49,6 +68,7 @@ export default function MusicSongCard({
       }
     } else {
       // Play new track
+      console.log('[MusicSongCard] Playing new track:', track.title, 'with URL:', track.audioAssetId);
       playTrack(track);
     }
   };

@@ -55,15 +55,65 @@ export default function MiniPlayer() {
     if (!audioRef.current || !currentTrack) return;
 
     const audioUrl = currentTrack.audioAssetId;
-    if (audioUrl) {
+    const hasValidAudio = audioUrl && audioUrl.trim().length > 0;
+
+    console.log('[MiniPlayer] Track changed:', {
+      trackId: currentTrack.id,
+      trackTitle: currentTrack.title,
+      audioUrl: audioUrl,
+      hasValidAudio: hasValidAudio,
+      isPlaying: isPlaying
+    });
+
+    if (!hasValidAudio) {
+      console.warn('[MiniPlayer] No valid audio URL for track:', currentTrack.title);
+      // Clear the audio src to prevent empty string error
+      audioRef.current.src = '';
       audioRef.current.load();
-      if (isPlaying) {
-        audioRef.current.play().catch(err => {
-          console.error('Audio play error:', err);
-          useAudioPlayerStore.getState().pause();
-        });
-      }
+      useAudioPlayerStore.getState().pause();
+      return;
     }
+
+    audioRef.current.src = audioUrl;
+    audioRef.current.load();
+
+    // Add event listeners for debugging
+    const handleLoadStart = () => console.log('[MiniPlayer] Audio load start');
+    const handleLoadedMetadata = () => console.log('[MiniPlayer] Audio loaded metadata:', {
+      duration: audioRef.current?.duration,
+      readyState: audioRef.current?.readyState
+    });
+    const handleCanPlay = () => console.log('[MiniPlayer] Audio can play');
+    const handleError = (e: Event) => {
+      console.error('[MiniPlayer] Audio error:', {
+        error: audioRef.current?.error,
+        networkState: audioRef.current?.networkState,
+        readyState: audioRef.current?.readyState,
+        currentSrc: audioRef.current?.currentSrc
+      });
+    };
+
+    audioRef.current.addEventListener('loadstart', handleLoadStart);
+    audioRef.current.addEventListener('loadedmetadata', handleLoadedMetadata);
+    audioRef.current.addEventListener('canplay', handleCanPlay);
+    audioRef.current.addEventListener('error', handleError);
+
+    if (isPlaying) {
+      audioRef.current.play().catch(err => {
+        console.error('[MiniPlayer] Audio play error:', err);
+        useAudioPlayerStore.getState().pause();
+      });
+    }
+
+    // Cleanup
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.removeEventListener('loadstart', handleLoadStart);
+        audioRef.current.removeEventListener('loadedmetadata', handleLoadedMetadata);
+        audioRef.current.removeEventListener('canplay', handleCanPlay);
+        audioRef.current.removeEventListener('error', handleError);
+      }
+    };
   }, [currentTrack?.id, currentTrack?.audioAssetId, isPlaying]);
 
   const handleTimeUpdate = () => {
@@ -114,7 +164,7 @@ export default function MiniPlayer() {
       >
         <audio
           ref={audioRef}
-          src={currentTrack.audioAssetId || ''}
+          src={currentTrack.audioAssetId && currentTrack.audioAssetId.trim().length > 0 ? currentTrack.audioAssetId : undefined}
           onTimeUpdate={handleTimeUpdate}
           onEnded={next}
           style={{ display: 'none' }}

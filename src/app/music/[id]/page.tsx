@@ -7,13 +7,27 @@ import { Star, Heart, Play, Music, Award, TrendingUp, ArrowLeft } from 'lucide-r
 import { useState } from 'react';
 import Link from 'next/link';
 import Button from '@/components/ui/Button';
+import { useAudioPlayerStore } from '@/store/audioPlayerStore';
 
 export default function MusicDetailPage() {
   const params = useParams();
   const { items, updateItem } = useMediaStore();
+  const { playTrack } = useAudioPlayerStore();
   const item = items.find((i) => i.id === params.id);
 
   const [isFavorite, setIsFavorite] = useState(item?.isFavorite || false);
+
+  const handlePlay = () => {
+    if (!item) return;
+    
+    if (!item.audioAssetId) {
+      alert('No audio file uploaded for this track');
+      return;
+    }
+    
+    console.log('[MusicDetailPage] Playing track:', item.title, 'with URL:', item.audioAssetId);
+    playTrack(item);
+  };
 
   if (!item) {
     return (
@@ -138,9 +152,15 @@ export default function MusicDetailPage() {
                   </div>
 
                   <div style={{ display: 'flex', gap: '12px' }}>
-                    <Button size="md" variant="primary" style={{ gap: '8px' }}>
+                    <Button 
+                      size="md" 
+                      variant="primary" 
+                      style={{ gap: '8px' }}
+                      onClick={handlePlay}
+                      disabled={!item.audioAssetId}
+                    >
                       <Play style={{ width: '16px', height: '16px' }} />
-                      Play
+                      {item.audioAssetId ? 'Play' : 'No Audio'}
                     </Button>
                     <button
                       onClick={toggleFavorite}

@@ -50,6 +50,14 @@ export const useAudioPlayerStore = create<AudioPlayerStore>((set, get) => ({
 
   // Actions
   playTrack: (track, queue) => {
+    console.log('[AudioPlayerStore] playTrack called:', {
+      trackId: track.id,
+      trackTitle: track.title,
+      audioAssetId: track.audioAssetId,
+      queueProvided: !!queue,
+      queueLength: queue?.length
+    });
+
     const newQueue = queue || [track];
     const currentIndex = queue ? queue.findIndex(t => t.id === track.id) : 0;
     set({
@@ -58,6 +66,13 @@ export const useAudioPlayerStore = create<AudioPlayerStore>((set, get) => ({
       currentIndex,
       isPlaying: true,
       currentTime: 0,
+    });
+
+    console.log('[AudioPlayerStore] State updated:', {
+      currentTrack: track.title,
+      isPlaying: true,
+      queueLength: newQueue.length,
+      currentIndex
     });
   },
 
