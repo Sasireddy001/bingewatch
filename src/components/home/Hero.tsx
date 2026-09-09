@@ -173,7 +173,7 @@ export default function Hero() {
                       lineHeight: 1.4,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(11px, 1.3vw, 15px)',
+                      fontSize: 'clamp(12px, 1.3vw, 16px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
                       display: '-webkit-box',
