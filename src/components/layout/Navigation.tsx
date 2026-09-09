@@ -151,7 +151,7 @@ export default function Navigation() {
 
           {/* Center: Navigation - Mobile Only (Horizontally Scrollable) */}
           {isMobile && (
-            <div className="hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: '8px', overflowX: 'auto', flex: 1, marginLeft: '16px' }}>
+            <div className="hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', gap: '8px', paddingBottom: '4px', flex: 1, marginLeft: '8px' }}>
               {allNavItems.map((item) => (
                 <Link
                   key={item.href}
