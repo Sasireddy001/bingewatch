@@ -99,8 +99,8 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 48px)' }}>
-                <div style={{ maxWidth: '42rem', width: '100%' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 48px)', justifyContent: 'flex-start' }}>
+                <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -133,10 +133,10 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '12px',
+                      marginBottom: '8px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
-                      fontSize: 'clamp(1.75rem, 5vw, 4rem)',
+                      fontSize: 'clamp(1.5rem, 6vw, 4rem)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
@@ -168,11 +168,11 @@ export default function Hero() {
                     transition={{ delay: 0.5 }}
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '16px',
-                      lineHeight: 1.5,
-                      maxWidth: '28rem',
+                      marginBottom: '12px',
+                      lineHeight: 1.4,
+                      maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(12px, 1.4vw, 16px)',
+                      fontSize: 'clamp(11px, 1.5vw, 16px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}

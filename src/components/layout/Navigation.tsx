@@ -107,21 +107,21 @@ export default function Navigation() {
 
           {/* Center: Navigation - Desktop Only */}
           {!isMobile && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 2vw, 24px)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 1.5vw, 24px)' }}>
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   style={{ 
-                    fontSize: 'clamp(12px, 1.2vw, 14px)',
+                    fontSize: 'clamp(11px, 1.1vw, 14px)',
                     fontWeight: '500',
                     color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
                     fontFamily: 'Inter, sans-serif',
                     textDecoration: 'none',
                     transition: 'all 0.2s',
                     whiteSpace: 'nowrap',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
+                    padding: '4px 8px',
+                    borderRadius: '6px',
                     backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
                     border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'
                   }}
