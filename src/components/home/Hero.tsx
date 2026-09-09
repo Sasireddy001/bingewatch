@@ -99,13 +99,13 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 48px)', justifyContent: 'flex-start' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 40px)', justifyContent: 'flex-start' }}>
                 <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    style={{ marginBottom: '12px' }}
+                    style={{ marginBottom: '6px' }}
                   >
                     <span 
                       style={{
@@ -133,7 +133,7 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '8px',
+                      marginBottom: '6px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
                       fontSize: 'clamp(1.5rem, 5vw, 4rem)',
@@ -148,7 +148,7 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
@@ -169,7 +169,7 @@ export default function Hero() {
                     className="desktop-description"
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '12px',
+                      marginBottom: '8px',
                       lineHeight: 1.4,
                       maxWidth: '100%',
                       fontWeight: '400',
@@ -189,18 +189,18 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
-                    style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
                   >
                     {item.id === 'lana-del-rey-featured' ? (
                       <Link href="/music" style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore Music
                         </Button>
                       </Link>
                     ) : (
                       <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '10px 24px' }}>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore
                         </Button>
@@ -215,7 +215,7 @@ export default function Hero() {
               </div>
 
               {/* Slide Indicators */}
-              <div style={{ position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
+              <div style={{ position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
                 {allFeaturedItems.map((_, idx) => (
                   <button
                     key={`indicator-${idx}`}
