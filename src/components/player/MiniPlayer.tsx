@@ -91,7 +91,7 @@ export default function MiniPlayer() {
       >
         <audio
           ref={audioRef}
-          src={currentTrack.audioAssetId ? '' : ''}
+          src={currentTrack.audioAssetId || ''}
           onTimeUpdate={handleTimeUpdate}
           onEnded={next}
           style={{ display: 'none' }}

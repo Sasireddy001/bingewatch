@@ -74,9 +74,9 @@ export default function MusicManager() {
       const data = await response.json();
 
       if (data.success) {
-        // Update the track with audio asset
+        // Update the track with audio asset URL
         updateItem(trackId, {
-          audioAssetId: data.audioAsset.id,
+          audioAssetId: data.audioAsset.publicUrl, // Store the public URL, not the ID
         });
 
         setPreviewUrl(data.audioAsset.publicUrl);
