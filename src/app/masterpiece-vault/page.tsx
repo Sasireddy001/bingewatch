@@ -12,7 +12,7 @@ export default function MasterpieceVaultPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
-      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
+      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -106,7 +106,7 @@ export default function MasterpieceVaultPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
           >
             {masterpieces.map((item, index) => (
               <motion.div

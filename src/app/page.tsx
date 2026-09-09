@@ -27,7 +27,7 @@ export default function HomePage() {
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
         <section style={{ padding: 'clamp(32px, 4vw, 64px) 24px', backgroundColor: '#0a0a0a' }}>
-          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
+          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -61,7 +61,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
             >
               {masterpieces.map((item, index) => (
                 <motion.div
@@ -91,7 +91,7 @@ export default function HomePage() {
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
         <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#171717' }}>
-          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
+          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -122,7 +122,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
             >
               {recentlyAdded.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -152,7 +152,7 @@ export default function HomePage() {
       {/* Favorites */}
       {favorites.length > 0 && (
         <section style={{ padding: 'clamp(32px, 4vw, 64px) 24px', backgroundColor: '#0a0a0a' }}>
-          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
+          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -183,7 +183,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
             >
               {favorites.slice(0, 6).map((item, index) => (
                 <motion.div
@@ -212,7 +212,7 @@ export default function HomePage() {
 
       {/* Browse by Category */}
       <section style={{ padding: '64px 16px', backgroundColor: '#0a0a0a' }}>
-        <div style={{ maxWidth: '80rem', margin: '0 auto' }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto' }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

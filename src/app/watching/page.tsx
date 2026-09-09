@@ -9,7 +9,7 @@ export default function WatchingPage() {
   const watching = items.filter((item) => item.status === 'watching' || item.status === 'playing');
 
   return (
-    <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '32px 16px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '32px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
         <Clock style={{ width: '32px', height: '32px', color: '#a855f7' }} />
         <h1 style={{ fontSize: 'clamp(28px, 3.5vw, 36px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
@@ -24,7 +24,7 @@ export default function WatchingPage() {
           <p style={{ color: '#737373', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Mark items as "Watching" or "Playing" to see them here.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}>
           {watching.map((item) => (
             <MediaCard
               key={item.id}
