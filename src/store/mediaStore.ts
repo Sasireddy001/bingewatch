@@ -4429,7 +4429,6 @@ export const useMediaStore = create<MediaStore>()(
 }),
 {
   name: 'media-storage',
-  skipHydration: true,
   storage: createJSONStorage(() => localStorage),
   version: 1,
 }
