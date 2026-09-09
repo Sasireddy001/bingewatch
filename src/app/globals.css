@@ -341,7 +341,11 @@
 /* Add bottom padding to main on mobile for bottom nav */
 @media (max-width: 767px) {
   main {
-    paddingBottom: 56px !important; /* Match bottom nav height */
+    padding-bottom: 56px !important; /* Match bottom nav height */
+  }
+  
+  .page-content {
+    padding-bottom: 56px !important; /* Match bottom nav height */
   }
 }
 
@@ -349,6 +353,10 @@
 @media (max-width: 767px) {
   nav[style*="position: 'sticky'"][style*="top: 0"] {
     display: none !important;
+  }
+  
+  main {
+    padding-bottom: 56px !important; /* Match bottom nav height */
   }
 }
 
@@ -362,13 +370,26 @@
 /* Adjust page padding for mobile vs desktop */
 @media (max-width: 767px) {
   .page-header {
-    padding-top: 0 !important; /* No top padding on mobile (mobile header handles it) */
+    padding-top: 60px !important; /* Mobile: 60px (mobile header 44px + 16px spacing) */
   }
 }
 
 @media (min-width: 768px) {
   .page-header {
-    padding-top: 96px !important; /* Desktop top padding */
+    padding-top: 96px !important; /* Desktop: 96px (desktop nav 64px + 32px spacing) */
+  }
+}
+
+/* Adjust page padding for mobile vs desktop */
+@media (max-width: 767px) {
+  .page-header {
+    padding-top: 60px !important; /* Mobile: 60px (mobile header 44px + 16px spacing) */
+  }
+}
+
+@media (min-width: 768px) {
+  .page-header {
+    padding-top: 96px !important; /* Desktop: 96px (desktop nav 64px + 32px spacing) */
   }
 }
 
