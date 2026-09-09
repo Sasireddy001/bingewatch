@@ -31,7 +31,10 @@ export default function MiniPlayer() {
     if (!audioRef.current) return;
 
     if (isPlaying) {
-      audioRef.current.play();
+      audioRef.current.play().catch(err => {
+        console.error('Audio play error:', err);
+        useAudioPlayerStore.getState().pause();
+      });
     } else {
       audioRef.current.pause();
     }
@@ -47,10 +50,30 @@ export default function MiniPlayer() {
     audioRef.current.volume = isMuted ? 0 : volume;
   }, [volume, isMuted]);
 
+  // Load audio when track changes
+  useEffect(() => {
+    if (!audioRef.current || !currentTrack) return;
+
+    const audioUrl = currentTrack.audioAssetId;
+    if (audioUrl) {
+      audioRef.current.load();
+      if (isPlaying) {
+        audioRef.current.play().catch(err => {
+          console.error('Audio play error:', err);
+          useAudioPlayerStore.getState().pause();
+        });
+      }
+    }
+  }, [currentTrack?.id, currentTrack?.audioAssetId, isPlaying]);
+
   const handleTimeUpdate = () => {
     if (audioRef.current) {
-      // Update current time in store
-      // This would normally be done through the store
+      const currentTime = audioRef.current.currentTime;
+      const duration = audioRef.current.duration;
+      useAudioPlayerStore.getState().setCurrentTime(currentTime);
+      if (duration && !isNaN(duration)) {
+        useAudioPlayerStore.getState().setDuration(duration);
+      }
     }
   };
 
@@ -282,7 +305,10 @@ export default function MiniPlayer() {
 
           {/* Close */}
           <button
-            onClick={() => pause()}
+            onClick={() => {
+              pause();
+              useAudioPlayerStore.getState().reset();
+            }}
             style={{
               padding: '8px',
               borderRadius: '50%',
