@@ -63,7 +63,9 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
               style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
             >
-              {masterpieces.map((item, index) => (
+              {masterpieces
+                .sort((a, b) => a.id.localeCompare(b.id))
+                .map((item, index) => (
                 <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -124,7 +126,10 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
               style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
             >
-              {recentlyAdded.slice(0, 6).map((item, index) => (
+              {recentlyAdded
+                .slice(0, 6)
+                .sort((a, b) => a.id.localeCompare(b.id))
+                .map((item, index) => (
                 <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -185,7 +190,10 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
               style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
             >
-              {favorites.slice(0, 6).map((item, index) => (
+              {favorites
+                .slice(0, 6)
+                .sort((a, b) => a.id.localeCompare(b.id))
+                .map((item, index) => (
                 <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 20 }}
