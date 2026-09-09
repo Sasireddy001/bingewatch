@@ -4432,10 +4432,6 @@ export const useMediaStore = create<MediaStore>()(
   skipHydration: true,
   storage: createJSONStorage(() => localStorage),
   version: 1,
-  migrate: (persistedState: any, version: number) => {
-    // Force reset to showcase items on version upgrade
-    return { items: showcaseItems, collections: [] };
-  },
 }
 ));
 
