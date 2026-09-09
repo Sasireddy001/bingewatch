@@ -92,7 +92,7 @@ export default function MiniPlayer() {
     const handleCanPlay = () => console.log('[MiniPlayer] Audio can play');
     const handleCanPlayThrough = () => console.log('[MiniPlayer] Audio can play through (fully buffered)');
     const handleProgress = () => {
-      if (audioRef.current?.buffered.length > 0) {
+      if (audioRef.current && audioRef.current.buffered && audioRef.current.buffered.length > 0) {
         const bufferedEnd = audioRef.current.buffered.end(0);
         const duration = audioRef.current.duration || 0;
         const bufferedPercent = (bufferedEnd / duration) * 100;
@@ -110,7 +110,7 @@ export default function MiniPlayer() {
     const handleError = (e: Event) => {
       console.error('[MiniPlayer] Audio error:', {
         error: audioRef.current?.error,
-        errorName: audioRef.current?.error?.name,
+        errorCode: audioRef.current?.error?.code,
         errorMessage: audioRef.current?.error?.message,
         networkState: audioRef.current?.networkState,
         readyState: audioRef.current?.readyState,
