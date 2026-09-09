@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '60vh', minHeight: '400px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '50vh', minHeight: '350px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 48px)', justifyContent: 'flex-start' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(12px, 2vw, 48px)', justifyContent: 'flex-start' }}>
                 <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -133,10 +133,10 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '8px',
+                      marginBottom: '4px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
-                      fontSize: 'clamp(1.5rem, 6vw, 4rem)',
+                      fontSize: 'clamp(1.25rem, 5vw, 4rem)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
@@ -148,16 +148,16 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
-                        <Star key={`${item.id}-star-${i}`} style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
+                        <Star key={`${item.id}-star-${i}`} style={{ width: '12px', height: '12px', color: '#fbbf24', fill: '#fbbf24' }} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 'clamp(16px, 1.8vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px', margin: '0 8px' }}>•</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(13px, 1.4vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
+                    <span style={{ fontSize: 'clamp(12px, 1.5vw, 20px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '12px', margin: '0 4px' }}>•</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(10px, 1.2vw, 16px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
                       {item.genres ? item.genres.join(' • ') : 'Alternative • Indie • Pop'}
                     </span>
                   </motion.div>
@@ -166,6 +166,7 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
+                    className="desktop-only"
                     style={{
                       color: '#e5e5e5',
                       marginBottom: '12px',
@@ -184,6 +185,7 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
+                    className="desktop-only"
                     style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
                   >
                     {item.id === 'lana-del-rey-featured' ? (

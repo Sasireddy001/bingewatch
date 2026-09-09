@@ -325,7 +325,7 @@
 
 /* Hero section responsive height */
 @media (min-width: 769px) {
-  section[style*="height: '60vh'"] {
+  section[style*="height: '50vh'"] {
     height: 70vh !important;
     min-height: 500px !important;
   }
@@ -334,6 +334,11 @@
 /* Hide desktop navigation on mobile as backup */
 @media (max-width: 767px) {
   nav[style*="position: 'sticky'"] > div > div > div:nth-child(2) {
+    display: none !important;
+  }
+  
+  /* Hide description and buttons on mobile to prevent overflow */
+  .desktop-only {
     display: none !important;
   }
 }
