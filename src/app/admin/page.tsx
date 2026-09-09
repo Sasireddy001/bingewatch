@@ -216,20 +216,7 @@ function AdminPageContent() {
           </motion.div>
 
           {/* Music Management Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-            style={{
-              backgroundColor: '#171717',
-              border: '1px solid #262626',
-              borderRadius: '16px',
-              padding: '24px',
-              gridColumn: 'span 1'
-            }}
-          >
-            <MusicManager />
-          </motion.div>
+          <MusicManager />
 
           {/* Collections Card */}
           <motion.div
