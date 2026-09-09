@@ -28,31 +28,12 @@ const allNavItems = [...primaryNavItems, ...secondaryNavItems];
 export default function Navigation() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   // Helper to check if a route is active (handles dynamic routes)
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
   };
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  // Close mobile menu when switching to desktop
-  useEffect(() => {
-    if (!isMobile && mobileMenuOpen) {
-      setMobileMenuOpen(false);
-    }
-  }, [isMobile, mobileMenuOpen, setMobileMenuOpen]);
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
@@ -68,7 +49,7 @@ export default function Navigation() {
 
   return (
     <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-      <div style={{ width: '100%', maxWidth: isMobile ? '100%' : '100rem', margin: '0 auto', padding: '0 12px' }}>
+      <div style={{ width: '100%', maxWidth: '100rem', margin: '0 auto', padding: '0 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
@@ -111,61 +92,56 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Desktop Only */}
-          {!isMobile && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 1.5vw, 24px)' }}>
-              {allNavItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={{ 
-                    fontSize: 'clamp(11px, 1.1vw, 14px)',
-                    fontWeight: '500',
-                    color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
-                    fontFamily: 'Inter, sans-serif',
-                    textDecoration: 'none',
-                    transition: 'all 0.2s',
-                    whiteSpace: 'nowrap',
-                    padding: '4px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
-                    border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = '#fafafa';
-                    if (!isActive(item.href)) {
-                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = isActive(item.href) ? '#fafafa' : '#a3a3a3';
-                    if (!isActive(item.href)) {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 1.5vw, 24px)' }}>
+            {allNavItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{ 
+                  fontSize: 'clamp(11px, 1.1vw, 14px)',
+                  fontWeight: '500',
+                  color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
+                  fontFamily: 'Inter, sans-serif',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s',
+                  whiteSpace: 'nowrap',
+                  padding: '4px 8px',
+                  borderRadius: '6px',
+                  backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
+                  border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#fafafa';
+                  if (!isActive(item.href)) {
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = isActive(item.href) ? '#fafafa' : '#a3a3a3';
+                  if (!isActive(item.href)) {
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                  }
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
 
           {/* Right: Mobile Menu */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             {/* Mobile Menu Button - Mobile Only */}
-            {isMobile && (
-              <button
-                onClick={() => setMobileMenuOpen(true)}
-                style={{ padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}
-              >
-                <Menu style={{ width: '24px', height: '24px', color: '#fafafa' }} />
-              </button>
-            )}
+            <button className="mobile-menu-button" style={{ padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s' }}
+              onClick={() => setMobileMenuOpen(true)}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <Menu style={{ width: '24px', height: '24px', color: '#fafafa' }} />
+            </button>
           </div>
         </div>
       </div>

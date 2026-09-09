@@ -336,6 +336,18 @@
   .desktop-description {
     display: none !important;
   }
+  
+  /* Force hide desktop navigation on mobile */
+  .desktop-nav {
+    display: none !important;
+  }
+}
+
+/* Hide mobile menu button on desktop */
+@media (min-width: 769px) {
+  .mobile-menu-button {
+    display: none !important;
+  }
 }
 
 /* Hide scrollbar for horizontally scrollable elements */
