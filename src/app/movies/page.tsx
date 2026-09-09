@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
+import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function MoviesPage() {
   const { items, filterByType } = useMediaStore();
@@ -15,10 +16,10 @@ export default function MoviesPage() {
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
 
-  // Get unique values for filters
+  // Get unique values for filters (normalized)
   const genres = [...new Set(movies.flatMap(item => item.genres))];
   const directors = [...new Set(movies.map(item => item.tags[0] || 'Unknown'))].filter(d => d !== 'Unknown');
-  const languages = [...new Set(movies.map(item => item.language || 'Unknown'))].filter(l => l !== 'Unknown');
+  const languages = [...new Set(movies.map(item => normalizeLanguage(item.language)))].filter(l => l !== 'Unknown' && l !== '');
 
   // Group by director
   const directorsMap = movies.reduce((acc, item) => {
@@ -37,9 +38,9 @@ export default function MoviesPage() {
     return acc;
   }, {} as Record<string, typeof movies>);
 
-  // Group by language
+  // Group by language (normalized)
   const languagesMap = movies.reduce((acc, item) => {
-    const language = item.language || 'Unknown';
+    const language = normalizeLanguage(item.language) || 'Unknown';
     if (!acc[language]) acc[language] = [];
     acc[language].push(item);
     return acc;

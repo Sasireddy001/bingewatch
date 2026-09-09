@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Star, Award } from 'lucide-react';
 import Link from 'next/link';
+import { normalizeLanguage } from '@/lib/languageUtils';
 
 interface MediaCardProps {
   id: string;
@@ -187,7 +188,7 @@ export default function MediaCard({
                 fontWeight: '400'
               }}
             >
-              {language}
+              {normalizeLanguage(language)}
             </p>
           )}
 

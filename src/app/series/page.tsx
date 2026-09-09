@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
+import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function SeriesPage() {
   const { items, filterByType } = useMediaStore();
@@ -15,10 +16,10 @@ export default function SeriesPage() {
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
 
-  // Get unique values for filters
+  // Get unique values for filters (normalized)
   const genres = [...new Set(series.flatMap(item => item.genres))];
   const networks = [...new Set(series.map(item => item.tags[0] || 'Unknown'))].filter(n => n !== 'Unknown');
-  const languages = [...new Set(series.map(item => item.language || 'Unknown'))].filter(l => l !== 'Unknown');
+  const languages = [...new Set(series.map(item => normalizeLanguage(item.language)))].filter(l => l !== 'Unknown' && l !== '');
 
   // Group by network
   const networksMap = series.reduce((acc, item) => {
@@ -37,9 +38,9 @@ export default function SeriesPage() {
     return acc;
   }, {} as Record<string, typeof series>);
 
-  // Group by language
+  // Group by language (normalized)
   const languagesMap = series.reduce((acc, item) => {
-    const language = item.language || 'Unknown';
+    const language = normalizeLanguage(item.language) || 'Unknown';
     if (!acc[language]) acc[language] = [];
     acc[language].push(item);
     return acc;
