@@ -331,6 +331,13 @@
   }
 }
 
+/* Hide description on mobile to fit within hero frame */
+@media (max-width: 768px) {
+  .desktop-description {
+    display: none !important;
+  }
+}
+
 /* Hide desktop navigation on mobile as backup */
 @media (max-width: 767px) {
   nav[style*="position: 'sticky'"] > div > div > div:nth-child(2) {

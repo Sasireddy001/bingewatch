@@ -166,17 +166,18 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
+                    className="desktop-description"
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '8px',
-                      lineHeight: 1.2,
+                      marginBottom: '12px',
+                      lineHeight: 1.4,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(9px, 1.1vw, 13px)',
+                      fontSize: 'clamp(11px, 1.3vw, 15px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
                       display: '-webkit-box',
-                      WebkitLineClamp: 1,
+                      WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden'
                     }}
