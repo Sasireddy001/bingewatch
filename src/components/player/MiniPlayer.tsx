@@ -1,0 +1,310 @@
+'use client';
+
+import { useAudioPlayerStore } from '@/store/audioPlayerStore';
+import { Play, Pause, SkipForward, SkipBack, Volume2, X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function MiniPlayer() {
+  const {
+    currentTrack,
+    isPlaying,
+    currentTime,
+    duration,
+    volume,
+    isMuted,
+    playTrack,
+    pause,
+    resume,
+    next,
+    previous,
+    seek,
+    setVolume,
+    toggleMute,
+  } = useAudioPlayerStore();
+
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [showVolume, setShowVolume] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.play();
+    } else {
+      audioRef.current.pause();
+    }
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    audioRef.current.currentTime = currentTime;
+  }, [currentTime]);
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    audioRef.current.volume = isMuted ? 0 : volume;
+  }, [volume, isMuted]);
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      // Update current time in store
+      // This would normally be done through the store
+    }
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const time = parseFloat(e.target.value);
+    seek(time);
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const vol = parseFloat(e.target.value);
+    setVolume(vol);
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  if (!currentTrack) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 100, opacity: 0 }}
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: '#171717',
+          borderTop: '1px solid #262626',
+          padding: '12px 16px',
+          zIndex: 1000,
+        }}
+      >
+        <audio
+          ref={audioRef}
+          src={currentTrack.audioAssetId ? '' : ''}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={next}
+          style={{ display: 'none' }}
+        />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '100%', margin: '0 auto' }}>
+          {/* Track Info */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+            {currentTrack.poster && (
+              <img
+                src={currentTrack.poster}
+                alt={currentTrack.title}
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '8px',
+                  objectFit: 'cover',
+                  flexShrink: 0,
+                }}
+              />
+            )}
+            <div style={{ minWidth: 0 }}>
+              <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#fafafa', marginBottom: '2px', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {currentTrack.title}
+              </h4>
+              <p style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {currentTrack.category}
+              </p>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              onClick={previous}
+              style={{
+                padding: '8px',
+                borderRadius: '50%',
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: '#fafafa',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#262626';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <SkipBack style={{ width: '20px', height: '20px' }} />
+            </button>
+
+            <button
+              onClick={isPlaying ? pause : resume}
+              style={{
+                padding: '12px',
+                borderRadius: '50%',
+                backgroundColor: '#a855f7',
+                border: 'none',
+                color: '#ffffff',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#9333ea';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#a855f7';
+              }}
+            >
+              {isPlaying ? (
+                <Pause style={{ width: '24px', height: '24px' }} />
+              ) : (
+                <Play style={{ width: '24px', height: '24px' }} />
+              )}
+            </button>
+
+            <button
+              onClick={next}
+              style={{
+                padding: '8px',
+                borderRadius: '50%',
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: '#fafafa',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#262626';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <SkipForward style={{ width: '20px', height: '20px' }} />
+            </button>
+          </div>
+
+          {/* Progress */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
+            <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>
+              {formatTime(currentTime)}
+            </span>
+            <input
+              type="range"
+              min="0"
+              max={duration || 100}
+              value={currentTime}
+              onChange={handleSeek}
+              style={{
+                flex: 1,
+                height: '4px',
+                borderRadius: '2px',
+                background: '#404040',
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+            />
+            <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>
+              {formatTime(duration)}
+            </span>
+          </div>
+
+          {/* Volume */}
+          <div style={{ position: 'relative' }}>
+            <button
+              onClick={() => setShowVolume(!showVolume)}
+              style={{
+                padding: '8px',
+                borderRadius: '50%',
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: '#fafafa',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#262626';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <Volume2 style={{ width: '20px', height: '20px' }} />
+            </button>
+
+            <AnimatePresence>
+              {showVolume && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  style={{
+                    position: 'absolute',
+                    bottom: '100%',
+                    right: 0,
+                    marginBottom: '8px',
+                    backgroundColor: '#262626',
+                    border: '1px solid #404040',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    width: '120px',
+                  }}
+                >
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={isMuted ? 0 : volume}
+                    onChange={handleVolumeChange}
+                    style={{
+                      width: '100%',
+                      height: '4px',
+                      borderRadius: '2px',
+                      background: '#404040',
+                      outline: 'none',
+                      cursor: 'pointer',
+                    }}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Close */}
+          <button
+            onClick={() => pause()}
+            style={{
+              padding: '8px',
+              borderRadius: '50%',
+              backgroundColor: 'transparent',
+              border: 'none',
+              color: '#9ca3af',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#262626';
+              e.currentTarget.style.color = '#fafafa';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.color = '#9ca3af';
+            }}
+          >
+            <X style={{ width: '20px', height: '20px' }} />
+          </button>
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}

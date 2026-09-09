@@ -77,6 +77,9 @@ export interface MediaItem {
   isMasterpiece?: boolean;
   isFeatured?: boolean;
   
+  // Audio asset reference (for music tracks)
+  audioAssetId?: string;
+  
   createdAt: Date;
   updatedAt: Date;
 }
@@ -97,6 +100,23 @@ export interface Collection {
   itemIds?: string[]; // NEW
   createdAt: Date;
   updatedAt?: Date; // NEW
+}
+
+export type AudioAssetStatus = 'uploading' | 'ready' | 'failed' | 'archived';
+
+export interface AudioAsset {
+  id: string;
+  trackId: string;
+  storageProvider: 'supabase';
+  storageKey: string;
+  publicUrl: string;
+  mimeType: string;
+  fileSize: number;
+  duration: number; // in seconds
+  originalFileName: string;
+  uploadedAt: Date;
+  updatedAt: Date;
+  status: AudioAssetStatus;
 }
 
 export interface Statistics {

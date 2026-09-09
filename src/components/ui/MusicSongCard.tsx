@@ -3,6 +3,9 @@
 import { motion } from 'framer-motion';
 import { Star, Play } from 'lucide-react';
 import Link from 'next/link';
+import { useMediaStore } from '@/store/mediaStore';
+import { useAudioPlayerStore } from '@/store/audioPlayerStore';
+import { useState } from 'react';
 
 interface MusicSongCardProps {
   id: string;
@@ -23,6 +26,33 @@ export default function MusicSongCard({
   language,
   isMasterpiece = false,
 }: MusicSongCardProps) {
+  const { items } = useMediaStore();
+  const { playTrack, currentTrack, isPlaying } = useAudioPlayerStore();
+  const [isHovering, setIsHovering] = useState(false);
+
+  const track = items.find(item => item.id === id);
+  const isCurrentTrack = currentTrack?.id === id;
+  const isCurrentlyPlaying = isCurrentTrack && isPlaying;
+
+  const handlePlay = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!track) return;
+
+    if (isCurrentTrack) {
+      // Toggle play/pause for current track
+      if (isPlaying) {
+        useAudioPlayerStore.getState().pause();
+      } else {
+        useAudioPlayerStore.getState().resume();
+      }
+    } else {
+      // Play new track
+      playTrack(track);
+    }
+  };
+
   return (
     <Link href={`/music/${id}`} style={{ textDecoration: 'none' }}>
       <motion.div
@@ -37,37 +67,49 @@ export default function MusicSongCard({
           padding: '16px',
           borderRadius: '8px',
           backgroundColor: '#171717',
-          border: '1px solid #262626',
+          border: isCurrentTrack ? '1px solid #a855f7' : '1px solid #262626',
           cursor: 'pointer',
           transition: 'all 0.2s ease-out'
         }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = '#a855f7';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = '#262626';
-        }}
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
       >
         {/* Play Button */}
-        <div style={{
-          width: '40px',
-          height: '40px',
-          borderRadius: '50%',
-          backgroundColor: '#a855f7',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0
-        }}>
-          <Play style={{ width: '16px', height: '16px', color: '#ffffff', fill: '#ffffff', marginLeft: '2px' }} />
-        </div>
+        <button
+          onClick={handlePlay}
+          style={{
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            backgroundColor: isCurrentTrack ? '#a855f7' : '#a855f7',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            border: 'none',
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+          }}
+        >
+          {isCurrentlyPlaying ? (
+            <div style={{ width: '12px', height: '12px', backgroundColor: '#ffffff', borderRadius: '2px' }} />
+          ) : (
+            <Play style={{ width: '16px', height: '16px', color: '#ffffff', fill: '#ffffff', marginLeft: '2px' }} />
+          )}
+        </button>
 
         {/* Song Info */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <h4 style={{
             fontSize: '14px',
             fontWeight: '600',
-            color: '#ffffff',
+            color: isCurrentTrack ? '#a855f7' : '#ffffff',
             marginBottom: '4px',
             fontFamily: 'Inter, sans-serif',
             overflow: 'hidden',

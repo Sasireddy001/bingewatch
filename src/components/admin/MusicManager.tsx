@@ -1,0 +1,226 @@
+'use client';
+
+import { useState } from 'react';
+import { useMediaStore } from '@/store/mediaStore';
+import { Music, Upload, Play, Check, X, Loader2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function MusicManager() {
+  const { items, filterByType, updateItem } = useMediaStore();
+  const music = filterByType('music');
+  const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>, trackId: string) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setUploadProgress(0);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('trackId', trackId);
+
+      // Simulate upload progress
+      const progressInterval = setInterval(() => {
+        setUploadProgress(prev => Math.min(prev + 10, 90));
+      }, 200);
+
+      const response = await fetch('/api/admin/music/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      clearInterval(progressInterval);
+      setUploadProgress(100);
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Update the track with audio asset
+        updateItem(trackId, {
+          audioAssetId: data.audioAsset.id,
+        });
+
+        setPreviewUrl(data.audioAsset.publicUrl);
+        alert('Audio uploaded successfully!');
+      } else {
+        alert('Upload failed: ' + data.error);
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      alert('Upload failed');
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const handlePreview = (url: string) => {
+    if (isPlaying) {
+      setIsPlaying(false);
+    } else {
+      setPreviewUrl(url);
+      setIsPlaying(true);
+    }
+  };
+
+  return (
+    <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+        <Music style={{ width: '24px', height: '24px', color: '#a855f7' }} />
+        <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+          Music Management
+        </h3>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {music.map((track) => (
+          <motion.div
+            key={track.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{
+              backgroundColor: '#262626',
+              border: '1px solid #404040',
+              borderRadius: '12px',
+              padding: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+            }}
+          >
+            {/* Track Info */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h4 style={{ fontSize: '16px', fontWeight: '600', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>
+                {track.title}
+              </h4>
+              <p style={{ fontSize: '14px', color: '#9ca3af', fontFamily: 'Inter, sans-serif' }}>
+                {track.category} • {track.releaseYear}
+              </p>
+            </div>
+
+            {/* Audio Status */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {track.audioAssetId ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#22c55e' }}>
+                  <Check style={{ width: '16px', height: '16px' }} />
+                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Audio Ready</span>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ef4444' }}>
+                  <X style={{ width: '16px', height: '16px' }} />
+                  <span style={{ fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>No Audio</span>
+                </div>
+              )}
+            </div>
+
+            {/* Upload Button */}
+            <label
+              style={{
+                padding: '8px 16px',
+                borderRadius: '8px',
+                backgroundColor: '#a855f7',
+                color: '#ffffff',
+                fontSize: '14px',
+                fontWeight: '600',
+                fontFamily: 'Inter, sans-serif',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'opacity 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.opacity = '0.9';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.opacity = '1';
+              }}
+            >
+              {uploading ? (
+                <>
+                  <Loader2 style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} />
+                  {uploadProgress}%
+                </>
+              ) : (
+                <>
+                  <Upload style={{ width: '16px', height: '16px' }} />
+                  Upload
+                </>
+              )}
+              <input
+                type="file"
+                accept="audio/*"
+                onChange={(e) => handleFileSelect(e, track.id)}
+                disabled={uploading}
+                style={{ display: 'none' }}
+              />
+            </label>
+
+            {/* Preview Button */}
+            {track.audioAssetId && (
+              <button
+                onClick={() => handlePreview(track.audioAssetId || '')}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  backgroundColor: '#171717',
+                  border: '1px solid #404040',
+                  color: '#fafafa',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+              gap: '8px',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#a855f7';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#404040';
+                }}
+              >
+                <Play style={{ width: '16px', height: '16px' }} />
+                Preview
+              </button>
+            )}
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Audio Preview */}
+      <AnimatePresence>
+        {previewUrl && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            style={{
+              marginTop: '24px',
+              padding: '16px',
+              backgroundColor: '#262626',
+              border: '1px solid #404040',
+              borderRadius: '12px',
+            }}
+          >
+            <audio
+              src={previewUrl}
+              controls
+              autoPlay={isPlaying}
+              style={{ width: '100%' }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

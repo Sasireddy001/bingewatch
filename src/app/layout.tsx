@@ -5,6 +5,7 @@ import Navigation from "@/components/layout/Navigation";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsProvider } from "@/contexts/AnalyticsContext";
+import MiniPlayer from "@/components/player/MiniPlayer";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -28,6 +29,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <MiniPlayer />
           </AnalyticsProvider>
         </AuthProvider>
       </body>

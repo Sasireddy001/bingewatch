@@ -13,6 +13,7 @@ import { BulkEdit } from '@/components/admin/BulkEdit';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
 import AddMedia from '@/components/admin/AddMedia';
 import AdminProtection from '@/components/admin/AdminProtection';
+import MusicManager from '@/components/admin/MusicManager';
 
 function AdminPageContent() {
   const { addItem, collections, items } = useMediaStore();
@@ -212,6 +213,22 @@ function AdminPageContent() {
                 <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
               </div>
             </div>
+          </motion.div>
+
+          {/* Music Management Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+            style={{
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
+              borderRadius: '16px',
+              padding: '24px',
+              gridColumn: 'span 1'
+            }}
+          >
+            <MusicManager />
           </motion.div>
 
           {/* Collections Card */}
