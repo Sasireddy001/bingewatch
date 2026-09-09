@@ -337,15 +337,22 @@
     display: none !important;
   }
   
-  /* Force hide desktop navigation on mobile */
+  /* Hide desktop navigation on mobile */
   .desktop-nav {
     display: none !important;
   }
+  
+  /* Ensure body and html don't overflow horizontally */
+  body, html {
+    overflow-x: hidden !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
 }
 
-/* Hide mobile menu button on desktop */
+/* Hide mobile navigation on desktop */
 @media (min-width: 769px) {
-  .mobile-menu-button {
+  .mobile-nav {
     display: none !important;
   }
 }
