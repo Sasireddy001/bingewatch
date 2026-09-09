@@ -1,19 +1,24 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Edit2, X, Check } from 'lucide-react';
+import { Edit2, X, Check, Search } from 'lucide-react';
 import { useState } from 'react';
 import { MediaStatus } from '@/types/media';
 
 export function BulkEdit() {
-  const { items, updateBulkItems } = useMediaStore();
+  const { items, updateBulkItems, deleteItem } = useMediaStore();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [updates, setUpdates] = useState<Partial<{
     status: MediaStatus;
     isFavorite: boolean;
     tags: string[];
   }>>({});
+
+  const filteredItems = items.filter(item =>
+    item.title.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const toggleSelection = (id: string) => {
     setSelectedIds((prev) =>
@@ -40,6 +45,13 @@ export function BulkEdit() {
     setUpdates({});
     setIsOpen(false);
     alert(`Updated ${selectedIds.length} items successfully!`);
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirm('Are you sure you want to delete this item?')) {
+      deleteItem(id);
+      setSelectedIds(prev => prev.filter(i => i !== id));
+    }
   };
 
   return (
@@ -94,6 +106,29 @@ export function BulkEdit() {
               </button>
             </div>
 
+            <div style={{ marginBottom: '16px' }}>
+              <div style={{ position: 'relative' }}>
+                <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#9ca3af' }} />
+                <input
+                  type="text"
+                  placeholder="Search items..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '12px 12px 12px 40px',
+                    borderRadius: '8px',
+                    backgroundColor: '#262626',
+                    border: '1px solid #404040',
+                    color: '#fafafa',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+            </div>
+
             <div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
               <button
                 onClick={selectAll}
@@ -105,7 +140,7 @@ export function BulkEdit() {
                   e.currentTarget.style.backgroundColor = '#262626';
                 }}
               >
-                Select All ({items.length})
+                Select All ({filteredItems.length})
               </button>
               <button
                 onClick={clearSelection}
@@ -125,7 +160,7 @@ export function BulkEdit() {
             </div>
 
             <div style={{ maxHeight: '24rem', overflowY: 'auto', marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {items.map((item) => (
+              {filteredItems.map((item) => (
                 <div
                   key={item.id}
                   onClick={() => toggleSelection(item.id)}
@@ -164,6 +199,32 @@ export function BulkEdit() {
                       <p style={{ color: '#fafafa', fontWeight: '500', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>{item.title}</p>
                       <p style={{ color: '#9ca3af', fontSize: '12px', fontFamily: 'Inter, sans-serif', textTransform: 'capitalize' }}>{item.type}</p>
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(item.id);
+                      }}
+                      style={{
+                        padding: '6px',
+                        borderRadius: '6px',
+                        backgroundColor: 'transparent',
+                        border: 'none',
+                        color: '#ef4444',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <X style={{ width: '14px', height: '14px' }} />
+                    </button>
                   </div>
                 </div>
               ))}
