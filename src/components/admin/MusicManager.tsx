@@ -16,8 +16,12 @@ export default function MusicManager() {
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>, trackId: string) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      console.error('No file selected');
+      return;
+    }
 
+    console.log('File selected:', file.name, file.size, file.type);
     setUploadingTrackId(trackId);
     setUploadProgress(prev => ({ ...prev, [trackId]: 0 }));
 
@@ -73,8 +77,11 @@ export default function MusicManager() {
 
       const data = await response.json();
 
+      console.log('Upload response:', data);
+
       if (data.success) {
         // Update the track with audio asset URL
+        console.log('Updating track with audio URL:', data.audioAsset.publicUrl);
         updateItem(trackId, {
           audioAssetId: data.audioAsset.publicUrl, // Store the public URL, not the ID
         });
@@ -82,6 +89,7 @@ export default function MusicManager() {
         setPreviewUrl(data.audioAsset.publicUrl);
         alert('Audio uploaded successfully!');
       } else {
+        console.error('Upload failed:', data.error);
         alert('Upload failed: ' + data.error);
       }
     } catch (error) {
