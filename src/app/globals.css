@@ -331,66 +331,6 @@
   }
 }
 
-/* Hide bottom nav on desktop/tablet, show on mobile */
-@media (min-width: 768px) {
-  nav[style*="position: 'fixed'"][style*="bottom: 0"] {
-    display: none !important;
-  }
-}
-
-/* Add bottom padding to main on mobile for bottom nav */
-@media (max-width: 767px) {
-  main {
-    padding-bottom: 56px !important; /* Match bottom nav height */
-  }
-  
-  .page-content {
-    padding-bottom: 56px !important; /* Match bottom nav height */
-  }
-}
-
-/* Hide desktop navigation on mobile, show mobile header */
-@media (max-width: 767px) {
-  nav[style*="position: 'sticky'"][style*="top: 0"] {
-    display: none !important;
-  }
-  
-  main {
-    padding-bottom: 56px !important; /* Match bottom nav height */
-  }
-}
-
-/* Hide mobile header on desktop */
-@media (min-width: 768px) {
-  header[style*="height: '44px'"] {
-    display: none !important;
-  }
-}
-
-/* Adjust page padding for mobile vs desktop */
-@media (max-width: 767px) {
-  .page-header {
-    padding-top: 60px !important; /* Mobile: 60px (mobile header 44px + 16px spacing) */
-  }
-  
-  /* Hide page headers on mobile (MobileHeader provides navigation) */
-  .desktop-only-header {
-    display: none !important;
-  }
-}
-
-@media (min-width: 768px) {
-  .page-header {
-    padding-top: 96px !important; /* Desktop: 96px (desktop nav 64px + 32px spacing) */
-  }
-}
-
-@media (min-width: 768px) {
-  .page-header {
-    padding-top: 96px !important; /* Desktop: 96px (desktop nav 64px + 32px spacing) */
-  }
-}
-
 /* Responsive Media Grid - Streaming Service Standards */
 @media (max-width: 600px) {
   [data-grid="media"] {

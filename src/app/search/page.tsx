@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Search, X, Filter } from 'lucide-react';
-import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
 import { MediaType, MediaStatus } from '@/types/media';
 import { AdvancedFilters } from '@/components/admin/AdvancedFilters';
@@ -48,15 +47,10 @@ export default function SearchPage() {
   });
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }} className="page-header">
-      <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '0 16px' }} className="page-content">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
+      <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '16px' }}>
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          style={{ textAlign: 'center', marginBottom: '48px' }}
-          className="desktop-only-header"
-        >
+        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
           <h1
             style={{
               fontWeight: 'bold',
@@ -77,7 +71,6 @@ export default function SearchPage() {
             Find your favorite movies, anime, series, and games
           </p>
         </div>
-        </motion.div>
         
         {/* Search Bar - Netflix/Amazon Style */}
         <div style={{ marginBottom: '32px' }}>
