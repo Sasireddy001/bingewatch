@@ -9,9 +9,8 @@ export default function MusicManager() {
   const { items, filterByType, updateItem } = useMediaStore();
   const music = filterByType('music');
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadingTrackId, setUploadingTrackId] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -19,8 +18,8 @@ export default function MusicManager() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    setUploading(true);
-    setUploadProgress(0);
+    setUploadingTrackId(trackId);
+    setUploadProgress(prev => ({ ...prev, [trackId]: 0 }));
 
     try {
       const formData = new FormData();
@@ -29,7 +28,10 @@ export default function MusicManager() {
 
       // Simulate upload progress
       const progressInterval = setInterval(() => {
-        setUploadProgress(prev => Math.min(prev + 10, 90));
+        setUploadProgress(prev => ({
+          ...prev,
+          [trackId]: Math.min((prev[trackId] || 0) + 10, 90)
+        }));
       }, 200);
 
       const response = await fetch('/api/admin/music/upload', {
@@ -38,7 +40,7 @@ export default function MusicManager() {
       });
 
       clearInterval(progressInterval);
-      setUploadProgress(100);
+      setUploadProgress(prev => ({ ...prev, [trackId]: 100 }));
 
       const data = await response.json();
 
@@ -57,8 +59,8 @@ export default function MusicManager() {
       console.error('Upload error:', error);
       alert('Upload failed');
     } finally {
-      setUploading(false);
-      setUploadProgress(0);
+      setUploadingTrackId(null);
+      setUploadProgress(prev => ({ ...prev, [trackId]: 0 }));
     }
   };
 
@@ -136,6 +138,23 @@ export default function MusicManager() {
                 </button>
               </div>
 
+              {/* Supabase Warning */}
+              {typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_SUPABASE_URL && (
+                <div style={{
+                  padding: '12px 16px',
+                  borderRadius: '8px',
+                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  color: '#ef4444',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  marginBottom: '16px'
+                }}>
+                  <strong>⚠️ Supabase not configured</strong><br />
+                  Audio upload requires Supabase. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment variables.
+                </div>
+              )}
+
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '60vh', overflowY: 'auto' }}>
                 {music.map((track) => (
                   <motion.div
@@ -200,10 +219,10 @@ export default function MusicManager() {
                         e.currentTarget.style.opacity = '1';
                       }}
                     >
-                      {uploading ? (
+                      {uploadingTrackId === track.id ? (
                         <>
                           <Loader2 style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} />
-                          {uploadProgress}%
+                          {uploadProgress[track.id] || 0}%
                         </>
                       ) : (
                         <>
@@ -215,7 +234,7 @@ export default function MusicManager() {
                         type="file"
                         accept="audio/*"
                         onChange={(e) => handleFileSelect(e, track.id)}
-                        disabled={uploading}
+                        disabled={uploadingTrackId === track.id}
                         style={{ display: 'none' }}
                       />
                     </label>
