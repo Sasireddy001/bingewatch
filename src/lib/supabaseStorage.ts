@@ -25,49 +25,40 @@ export async function uploadAudioFile(
   }
 
   try {
-    // Check if bucket exists, if not create it
-    const { data: buckets, error: listError } = await supabase.storage.listBuckets();
-    
-    if (listError) {
-      console.error('Failed to list buckets:', listError);
-      return { storageKey: '', publicUrl: '', error: 'Failed to access Supabase storage. Please check your Supabase configuration.' };
-    }
-
-    const bucketExists = buckets?.some((b: any) => b.name === BUCKET_NAME);
-
-    if (!bucketExists) {
-      const { error: createError } = await supabase.storage.createBucket(BUCKET_NAME, {
-        public: true,
-        allowedMimeTypes: ['audio/mpeg', 'audio/mp3', 'audio/m4a', 'audio/x-m4a', 'audio/wav', 'audio/ogg'],
-        fileSizeLimit: 52428800, // 50MB
-      });
-
-      if (createError) {
-        console.error('Failed to create bucket:', createError);
-        // If bucket creation fails, try to proceed anyway (it might already exist)
-        if (createError.message.includes('already exists')) {
-          console.log('Bucket already exists, proceeding with upload');
-        } else {
-          return { storageKey: '', publicUrl: '', error: `Failed to create storage bucket: ${createError.message}. Please ensure your Supabase anon key has storage permissions.` };
-        }
-      }
-    }
-
     // Generate unique storage key
     const fileExt = file.name.split('.').pop();
     const fileName = `${trackId}-${Date.now()}.${fileExt}`;
     const storageKey = `audio/${fileName}`;
 
-    // Upload file
+    // Upload file directly
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from(BUCKET_NAME)
       .upload(storageKey, file, {
         cacheControl: '3600',
-        upsert: true, // Allow overwriting if file exists
+        upsert: true,
       });
 
     if (uploadError) {
       console.error('Upload error:', uploadError);
+      
+      // Check if it's an RLS policy error
+      if (uploadError.message.includes('row-level security') || uploadError.message.includes('policy')) {
+        return { 
+          storageKey: '', 
+          publicUrl: '', 
+          error: 'RLS Policy Error: Please ensure Supabase Storage has proper policies. Go to Supabase Dashboard → Storage → Policies → storage.objects → Add Policy with: Operation: INSERT, Check expression: bucket_id = "audio-files", Target roles: anon' 
+        };
+      }
+      
+      // Check if bucket doesn't exist
+      if (uploadError.message.includes('bucket') || uploadError.message.includes('not found')) {
+        return { 
+          storageKey: '', 
+          publicUrl: '', 
+          error: 'Bucket not found: Please create the "audio-files" bucket in Supabase Storage first.' 
+        };
+      }
+      
       return { storageKey: '', publicUrl: '', error: `Upload failed: ${uploadError.message}` };
     }
 
