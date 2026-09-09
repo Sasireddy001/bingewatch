@@ -635,16 +635,16 @@ function AdminPageContent() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '32px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '16px 0' }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
-                <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
-                  Archive Statistics
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                  <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7', flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Archive Statistics</span>
                 </h2>
                 <button
                   onClick={() => setShowStatsModal(false)}
-                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = '#fafafa';
                   }}
@@ -656,38 +656,38 @@ function AdminPageContent() {
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'movie').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Movies</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'movie').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Movies</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'anime').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Anime</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'anime').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Anime</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'series').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Series</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'series').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Series</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'game').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Games</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'game').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Games</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'music').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Music</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'music').length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Music</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '24px' }}>
-                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.isFavorite).length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Favorites</p>
+                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
+                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.isFavorite).length}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Favorites</p>
                 </div>
               </div>
             </motion.div>
@@ -708,16 +708,16 @@ function AdminPageContent() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '32px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '16px 0' }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
-                <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <FolderPlus style={{ width: '24px', height: '24px', color: '#ec4899' }} />
-                  Collections
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                  <FolderPlus style={{ width: '24px', height: '24px', color: '#ec4899', flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Collections</span>
                 </h2>
                 <button
                   onClick={() => setShowCollectionsModal(false)}
-                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = '#fafafa';
                   }}
