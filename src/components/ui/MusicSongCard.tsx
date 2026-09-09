@@ -17,6 +17,59 @@ interface MusicSongCardProps {
   isMasterpiece?: boolean;
 }
 
+// Normalize language codes to full names
+const normalizeLanguage = (lang?: string): string => {
+  if (!lang) return '';
+  
+  const languageMap: Record<string, string> = {
+    'en': 'English',
+    'ko': 'Korean',
+    'ja': 'Japanese',
+    'zh': 'Chinese',
+    'es': 'Spanish',
+    'fr': 'French',
+    'de': 'German',
+    'it': 'Italian',
+    'pt': 'Portuguese',
+    'ru': 'Russian',
+    'ar': 'Arabic',
+    'hi': 'Hindi',
+    'tr': 'Turkish',
+    'pl': 'Polish',
+    'nl': 'Dutch',
+    'sv': 'Swedish',
+    'no': 'Norwegian',
+    'da': 'Danish',
+    'fi': 'Finnish',
+    'el': 'Greek',
+    'he': 'Hebrew',
+    'th': 'Thai',
+    'vi': 'Vietnamese',
+    'id': 'Indonesian',
+    'ms': 'Malay',
+    'tl': 'Filipino',
+    'uk': 'Ukrainian',
+    'cs': 'Czech',
+    'ro': 'Romanian',
+    'hu': 'Hungarian',
+    'bn': 'Bengali',
+    'ta': 'Tamil',
+    'te': 'Telugu',
+    'mr': 'Marathi',
+    'ur': 'Urdu',
+    'fa': 'Persian',
+  };
+  
+  // If it's already a full language name (not a 2-3 letter code), return as-is
+  if (lang.length > 3) {
+    return lang.charAt(0).toUpperCase() + lang.slice(1).toLowerCase();
+  }
+  
+  // Convert language code to full name
+  const normalized = languageMap[lang.toLowerCase()];
+  return normalized || lang.charAt(0).toUpperCase() + lang.slice(1).toLowerCase();
+};
+
 export default function MusicSongCard({
   id,
   title,
@@ -167,7 +220,7 @@ export default function MusicSongCard({
               color: '#737373',
               fontFamily: 'Inter, sans-serif'
             }}>
-              {language}
+              {normalizeLanguage(language)}
             </span>
           )}
           {rating && (
