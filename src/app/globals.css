@@ -332,16 +332,43 @@
 }
 
 /* Hide bottom nav on desktop/tablet, show on mobile */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   nav[style*="position: 'fixed'"][style*="bottom: 0"] {
     display: none !important;
   }
 }
 
 /* Add bottom padding to main on mobile for bottom nav */
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   main {
-    paddingBottom: 64px !important;
+    paddingBottom: 56px !important; /* Match bottom nav height */
+  }
+}
+
+/* Hide desktop navigation on mobile, show mobile header */
+@media (max-width: 767px) {
+  nav[style*="position: 'sticky'"][style*="top: 0"] {
+    display: none !important;
+  }
+}
+
+/* Hide mobile header on desktop */
+@media (min-width: 768px) {
+  header[style*="height: '44px'"] {
+    display: none !important;
+  }
+}
+
+/* Adjust page padding for mobile vs desktop */
+@media (max-width: 767px) {
+  .page-header {
+    padding-top: 0 !important; /* No top padding on mobile (mobile header handles it) */
+  }
+}
+
+@media (min-width: 768px) {
+  .page-header {
+    padding-top: 96px !important; /* Desktop top padding */
   }
 }
 

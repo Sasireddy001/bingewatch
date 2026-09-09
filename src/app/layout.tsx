@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
+import MobileHeader from "@/components/layout/MobileHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -25,6 +26,7 @@ export default function RootLayout({
         <AuthProvider>
           <AnalyticsProvider>
             <Navigation />
+            <MobileHeader />
             <main className="min-h-screen">
               {children}
             </main>

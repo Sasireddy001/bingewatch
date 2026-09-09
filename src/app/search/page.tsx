@@ -47,7 +47,7 @@ export default function SearchPage() {
   });
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '64px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
       <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>

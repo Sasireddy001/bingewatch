@@ -10,7 +10,7 @@ export default function FavoritesPage() {
   const favorites = items.filter((item) => item.isFavorite);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '64px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
       <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div

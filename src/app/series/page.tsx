@@ -67,7 +67,7 @@ export default function SeriesPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '64px' }} className="page-header">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }} className="page-header">
       <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }} className="page-content">
         {/* Header */}
         <motion.div
