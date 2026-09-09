@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '40vh', minHeight: '300px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: 'clamp(50vh, 60vh, 60vh)', minHeight: 'clamp(400px, 50vh, 500px)' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(24px, 3vw, 96px) clamp(24px, 3vw, 48px)' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 96px) clamp(16px, 3vw, 48px)' }}>
                 <div style={{ maxWidth: '42rem', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -133,10 +133,10 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '16px',
+                      marginBottom: '12px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
-                      fontSize: 'clamp(2.5rem, 5vw, 4rem)',
+                      fontSize: 'clamp(1.75rem, 5vw, 4rem)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 2px 8px rgba(0, 0, 0, 0.5)'
                     }}
