@@ -149,6 +149,46 @@ export default function Navigation() {
             </div>
           )}
 
+          {/* Center: Navigation - Mobile Only (Horizontally Scrollable) */}
+          {isMobile && (
+            <div className="hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: '8px', overflowX: 'auto', flex: 1, marginLeft: '16px' }}>
+              {allNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  style={{ 
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
+                    fontFamily: 'Inter, sans-serif',
+                    textDecoration: 'none',
+                    transition: 'all 0.2s',
+                    whiteSpace: 'nowrap',
+                    padding: '4px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
+                    border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent',
+                    flexShrink: 0
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#fafafa';
+                    if (!isActive(item.href)) {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = isActive(item.href) ? '#fafafa' : '#a3a3a3';
+                    if (!isActive(item.href)) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
+
           {/* Right: Mobile Menu */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             {/* Mobile Menu Button - Mobile Only */}

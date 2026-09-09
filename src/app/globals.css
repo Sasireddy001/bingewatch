@@ -336,11 +336,6 @@
   .desktop-description {
     display: none !important;
   }
-  
-  /* Force hide desktop navigation on mobile */
-  nav[style*="position: 'sticky'"] > div > div > div:nth-child(2) {
-    display: none !important;
-  }
 }
 
 /* Hide scrollbar for horizontally scrollable elements */
