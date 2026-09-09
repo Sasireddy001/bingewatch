@@ -123,15 +123,14 @@ export function CollectionsManager() {
                 e.currentTarget.style.transform = 'scale(1)';
               }}
             >
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center gap-2">
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: collection.color }}
+                    style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: collection.color }}
                   />
-                  <h3 className="font-bold text-white">{collection.name}</h3>
+                  <h3 style={{ fontWeight: 'bold', color: '#fafafa', fontSize: '16px', fontFamily: 'Inter, sans-serif' }}>{collection.name}</h3>
                 </div>
-                <div className="flex gap-1">
+                <div style={{ display: 'flex', gap: '4px' }}>
                   <button
                     onClick={() => handleEdit(collection)}
                     style={{
