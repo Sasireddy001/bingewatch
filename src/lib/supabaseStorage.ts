@@ -30,12 +30,14 @@ export async function uploadAudioFile(
     const fileName = `${trackId}-${Date.now()}.${fileExt}`;
     const storageKey = `audio/${fileName}`;
 
-    // Upload file directly
+    // Upload file directly with proper audio settings
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from(BUCKET_NAME)
       .upload(storageKey, file, {
         cacheControl: '3600',
         upsert: true,
+        contentType: file.type, // Explicitly set content type
+        duplex: 'half', // Better for streaming
       });
 
     if (uploadError) {
