@@ -111,39 +111,14 @@ export default function SeriesPage() {
             value={viewBy}
             onChange={(value) => {
               setViewBy(value as typeof viewBy);
-              setSelectedNetwork('');
-              setSelectedGenre('');
-              setSelectedLanguage('');
+              if (value === 'all') {
+                setSelectedNetwork('');
+                setSelectedGenre('');
+                setSelectedLanguage('');
+              }
             }}
           />
         </motion.div>
-
-        {/* Back button when viewing specific network/genre/language */}
-        {(selectedNetwork || selectedGenre || selectedLanguage || viewBy === 'episodes' || viewBy === 'year') && (
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              setSelectedNetwork('');
-              setSelectedGenre('');
-              setSelectedLanguage('');
-              if (viewBy === 'episodes' || viewBy === 'year') setViewBy('all');
-            }}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              backgroundColor: '#171717',
-              border: '1px solid #262626',
-              color: '#fafafa',
-              fontSize: '14px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: 'pointer',
-              marginBottom: '24px'
-            }}
-          >
-            ← Back to {viewBy === 'network' ? 'Networks' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'episodes' ? 'All Series' : viewBy === 'year' ? 'All Series' : 'All Series'}
-          </motion.button>
-        )}
 
         {/* View by Network */}
         {viewBy === 'network' && !selectedNetwork && (

@@ -108,39 +108,14 @@ export default function MoviesPage() {
             value={viewBy}
             onChange={(value) => {
               setViewBy(value as typeof viewBy);
-              setSelectedDirector('');
-              setSelectedGenre('');
-              setSelectedLanguage('');
+              if (value === 'all') {
+                setSelectedDirector('');
+                setSelectedGenre('');
+                setSelectedLanguage('');
+              }
             }}
           />
         </motion.div>
-
-        {/* Back button when viewing specific director/genre/language */}
-        {(selectedDirector || selectedGenre || selectedLanguage || viewBy === 'year') && (
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              setSelectedDirector('');
-              setSelectedGenre('');
-              setSelectedLanguage('');
-              if (viewBy === 'year') setViewBy('all');
-            }}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              backgroundColor: '#171717',
-              border: '1px solid #262626',
-              color: '#fafafa',
-              fontSize: '14px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: 'pointer',
-              marginBottom: '24px'
-            }}
-          >
-            ← Back to {viewBy === 'director' ? 'Directors' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'year' ? 'All Movies' : 'All Movies'}
-          </motion.button>
-        )}
 
         {/* View by Director */}
         {viewBy === 'director' && !selectedDirector && (

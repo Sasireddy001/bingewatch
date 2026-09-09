@@ -111,39 +111,14 @@ export default function AnimePage() {
             value={viewBy}
             onChange={(value) => {
               setViewBy(value as typeof viewBy);
-              setSelectedStudio('');
-              setSelectedGenre('');
-              setSelectedLanguage('');
+              if (value === 'all') {
+                setSelectedStudio('');
+                setSelectedGenre('');
+                setSelectedLanguage('');
+              }
             }}
           />
         </motion.div>
-
-        {/* Back button when viewing specific studio/genre/language */}
-        {(selectedStudio || selectedGenre || selectedLanguage || viewBy === 'episodes' || viewBy === 'year') && (
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              setSelectedStudio('');
-              setSelectedGenre('');
-              setSelectedLanguage('');
-              if (viewBy === 'episodes' || viewBy === 'year') setViewBy('all');
-            }}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              backgroundColor: '#171717',
-              border: '1px solid #262626',
-              color: '#fafafa',
-              fontSize: '14px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: 'pointer',
-              marginBottom: '24px'
-            }}
-          >
-            ← Back to {viewBy === 'studio' ? 'Studios' : viewBy === 'genre' ? 'Genres' : viewBy === 'language' ? 'Languages' : viewBy === 'episodes' ? 'All Anime' : viewBy === 'year' ? 'All Anime' : 'All Anime'}
-          </motion.button>
-        )}
 
         {/* View by Studio */}
         {viewBy === 'studio' && !selectedStudio && (
