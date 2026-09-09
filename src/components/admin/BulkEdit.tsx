@@ -90,7 +90,7 @@ export function BulkEdit() {
 
       {isOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}>
-          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '16px 0' }}>
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '56rem', width: '100%', maxHeight: '90vh', overflowY: 'auto', margin: '16px 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
                 <Edit2 style={{ width: '24px', height: '24px', color: '#e50914', flexShrink: 0 }} />
@@ -110,9 +110,9 @@ export function BulkEdit() {
               </button>
             </div>
 
-            <div style={{ marginBottom: '16px' }}>
+            <div style={{ marginBottom: '16px', position: 'relative', zIndex: 10 }}>
               <div style={{ position: 'relative' }}>
-                <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#9ca3af', zIndex: 1 }} />
+                <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#9ca3af', zIndex: 2, pointerEvents: 'none' }} />
                 <input
                   type="text"
                   placeholder="Search items..."
@@ -128,7 +128,9 @@ export function BulkEdit() {
                     fontSize: '14px',
                     fontFamily: 'Inter, sans-serif',
                     outline: 'none',
-                    boxSizing: 'border-box'
+                    boxSizing: 'border-box',
+                    position: 'relative',
+                    zIndex: 1
                   }}
                   onFocus={(e) => {
                     e.currentTarget.style.borderColor = '#e50914';
