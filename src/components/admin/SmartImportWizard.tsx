@@ -51,6 +51,7 @@ export function SmartImportWizard() {
     language: '',
     tags: [] as string[],
     collections: [] as string[],
+    providerMetadata: {} as any,
   });
 
   const categories: Record<MediaType, string[]> = {
@@ -200,6 +201,12 @@ export function SmartImportWizard() {
         runtime: data.runtime || 0,
         platform: '',
         language: data.original_language || '',
+        providerMetadata: {
+          tmdb_id: data.id,
+          popularity: data.popularity,
+          vote_average: data.vote_average,
+          vote_count: data.vote_count,
+        },
       };
     } else if (source === 'tmdb' && type === 'series') {
       baseData = {
@@ -213,6 +220,13 @@ export function SmartImportWizard() {
         runtime: data.episode_run_time?.[0] || 0,
         platform: '',
         language: data.original_language || '',
+        providerMetadata: {
+          tmdb_id: data.id,
+          number_of_seasons: data.number_of_seasons,
+          number_of_episodes: data.number_of_episodes,
+          networks: data.networks?.map((n: any) => n.name) || [],
+          episode_run_time: data.episode_run_time,
+        },
       };
     } else if (source === 'jikan') {
       baseData = {
@@ -226,6 +240,12 @@ export function SmartImportWizard() {
         runtime: parseJikanDuration(data.duration),
         platform: data.studios?.map((s: any) => s.name).join(', ') || '',
         language: data.origin || '',
+        providerMetadata: {
+          mal_id: data.mal_id,
+          score: data.score,
+          episodes: data.episodes,
+          status: data.status,
+        },
       };
     } else if (source === 'rawg') {
       baseData = {
@@ -239,6 +259,13 @@ export function SmartImportWizard() {
         runtime: 0,
         platform: getRAWGPlatforms(data),
         language: '',
+        providerMetadata: {
+          rawg_id: data.id,
+          metacritic: data.metacritic,
+          playtime: data.playtime,
+          rating: data.rating,
+          rating_top: data.rating_top,
+        },
       };
     }
 
@@ -301,6 +328,7 @@ export function SmartImportWizard() {
         language: '',
         tags: [],
         collections: [],
+        providerMetadata: {},
       });
       alert('Successfully added to archive!');
     } catch (error) {
