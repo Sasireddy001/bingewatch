@@ -331,33 +331,6 @@
   }
 }
 
-/* Mobile Responsive Fixes */
-@media (max-width: 768px) {
-  /* Full width containers on mobile */
-  div[style*="maxWidth: '100%'"] {
-    width: 100% !important;
-    padding: 0 16px !important;
-  }
-  
-  /* Filter bars horizontally scrollable on mobile */
-  [data-grid="filter"] {
-    overflow-x: auto !important;
-    white-space: nowrap !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
-  
-  [data-grid="filter"]::-webkit-scrollbar {
-    display: none !important;
-  }
-  
-  /* Media grid 2 columns on mobile */
-  [data-grid="media"] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
-  }
-}
-
 /* Hide description on mobile to fit within hero frame */
 @media (max-width: 768px) {
   .desktop-description {

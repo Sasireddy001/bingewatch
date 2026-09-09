@@ -27,7 +27,7 @@ export default function HomePage() {
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
         <section style={{ padding: 'clamp(32px, 4vw, 64px) 24px', backgroundColor: '#0a0a0a' }}>
-          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -91,7 +91,7 @@ export default function HomePage() {
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
         <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#171717' }}>
-          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -152,7 +152,7 @@ export default function HomePage() {
       {/* Favorites */}
       {favorites.length > 0 && (
         <section style={{ padding: 'clamp(32px, 4vw, 64px) 24px', backgroundColor: '#0a0a0a' }}>
-          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+          <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

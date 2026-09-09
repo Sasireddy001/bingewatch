@@ -12,7 +12,7 @@ export default function MasterpieceVaultPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}

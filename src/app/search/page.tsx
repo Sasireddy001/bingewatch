@@ -48,7 +48,7 @@ export default function SearchPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+      <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '16px' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
           <h1

@@ -11,7 +11,7 @@ interface SegmentedControlProps {
 
 export default function SegmentedControl({ options, value, onChange, className }: SegmentedControlProps) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+    <div style={{ display: 'inline-flex', backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '4px', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
       {options.map((option) => {
         const isActive = value === option.value;
         
@@ -21,31 +21,37 @@ export default function SegmentedControl({ options, value, onChange, className }
             onClick={() => onChange(option.value)}
             style={{ 
               position: 'relative',
-              padding: '8px 16px',
+              padding: '8px 24px',
               borderRadius: '12px',
               fontSize: '14px',
               fontWeight: '500',
               fontFamily: 'Inter, sans-serif',
               color: isActive ? '#fafafa' : '#9ca3af',
-              backgroundColor: isActive ? 'rgba(229, 9, 20, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: isActive ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: 'transparent',
+              border: 'none',
               cursor: 'pointer',
-              transition: 'all 0.2s',
-              whiteSpace: 'nowrap'
+              transition: 'color 0.2s'
             }}
             onMouseEnter={(e) => {
-              if (!isActive) {
-                e.currentTarget.style.color = '#fafafa';
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-              }
+              if (!isActive) e.currentTarget.style.color = '#fafafa';
             }}
             onMouseLeave={(e) => {
-              if (!isActive) {
-                e.currentTarget.style.color = '#9ca3af';
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-              }
+              if (!isActive) e.currentTarget.style.color = '#9ca3af';
             }}
           >
+            {isActive && (
+              <motion.div
+                layoutId="segment"
+                style={{ 
+                  position: 'absolute', 
+                  inset: 0, 
+                  backgroundColor: 'rgba(229, 9, 20, 0.2)', 
+                  borderRadius: '12px',
+                  border: '1px solid rgba(229, 9, 20, 0.3)'
+                }}
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+              />
+            )}
             <span style={{ position: 'relative', zIndex: 10 }}>
               {option.label}
             </span>
