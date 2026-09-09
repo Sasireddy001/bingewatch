@@ -193,14 +193,14 @@ export default function Hero() {
                   >
                     {item.id === 'lana-del-rey-featured' ? (
                       <Link href="/music" style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore Music
                         </Button>
                       </Link>
                     ) : (
                       <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>>
+                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '14px', padding: '8px 20px' }}>
                           <Play style={{ width: '16px', height: '16px' }} />
                           Explore
                         </Button>
