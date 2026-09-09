@@ -26,7 +26,13 @@ export async function uploadAudioFile(
 
   try {
     // Check if bucket exists, if not create it
-    const { data: buckets } = await supabase.storage.listBuckets();
+    const { data: buckets, error: listError } = await supabase.storage.listBuckets();
+    
+    if (listError) {
+      console.error('Failed to list buckets:', listError);
+      return { storageKey: '', publicUrl: '', error: 'Failed to access Supabase storage. Please check your Supabase configuration.' };
+    }
+
     const bucketExists = buckets?.some((b: any) => b.name === BUCKET_NAME);
 
     if (!bucketExists) {
@@ -38,7 +44,12 @@ export async function uploadAudioFile(
 
       if (createError) {
         console.error('Failed to create bucket:', createError);
-        return { storageKey: '', publicUrl: '', error: 'Failed to create storage bucket' };
+        // If bucket creation fails, try to proceed anyway (it might already exist)
+        if (createError.message.includes('already exists')) {
+          console.log('Bucket already exists, proceeding with upload');
+        } else {
+          return { storageKey: '', publicUrl: '', error: `Failed to create storage bucket: ${createError.message}. Please ensure your Supabase anon key has storage permissions.` };
+        }
       }
     }
 
@@ -52,12 +63,12 @@ export async function uploadAudioFile(
       .from(BUCKET_NAME)
       .upload(storageKey, file, {
         cacheControl: '3600',
-        upsert: false,
+        upsert: true, // Allow overwriting if file exists
       });
 
     if (uploadError) {
       console.error('Upload error:', uploadError);
-      return { storageKey: '', publicUrl: '', error: uploadError.message };
+      return { storageKey: '', publicUrl: '', error: `Upload failed: ${uploadError.message}` };
     }
 
     // Get public URL
@@ -68,7 +79,8 @@ export async function uploadAudioFile(
     return { storageKey, publicUrl };
   } catch (error) {
     console.error('Upload error:', error);
-    return { storageKey: '', publicUrl: '', error: 'Upload failed' };
+    const errorMessage = error instanceof Error ? error.message : 'Upload failed';
+    return { storageKey: '', publicUrl: '', error: errorMessage };
   }
 }
 
