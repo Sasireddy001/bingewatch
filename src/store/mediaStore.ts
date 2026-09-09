@@ -6,6 +6,7 @@ import { generateAutoTags } from '@/lib/tagGenerator';
 import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections, ensureCollectionsExist } from '@/lib/collectionEngine';
 import { detectMasterpiece, shouldAddToMasterpieces } from '@/lib/masterpieceDetector';
+import { normalizeLanguage } from '@/lib/languageUtils';
 
 // Trigger Vercel redeploy - v2
 
@@ -4430,7 +4431,18 @@ export const useMediaStore = create<MediaStore>()(
 {
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
-  version: 1,
+  version: 2,
+  migrate: (persistedState: any, version: number) => {
+    // Migrate from version 1 to version 2: Normalize language codes
+    if (version === 1 && persistedState.items) {
+      console.log('[MediaStore] Migrating to version 2: Normalizing language codes');
+      persistedState.items = persistedState.items.map((item: any) => ({
+        ...item,
+        language: normalizeLanguage(item.language),
+      }));
+    }
+    return persistedState;
+  },
 }
 ));
 
