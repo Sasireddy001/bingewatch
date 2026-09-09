@@ -28,9 +28,9 @@ export default function Navigation() {
   };
 
   return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-      <div style={{ width: '100%', maxWidth: '100rem', margin: '0 auto', padding: '0 12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', width: '100%', left: 0, right: 0 }}>
+      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px', width: '100%' }}>
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>

@@ -7,6 +7,13 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    width: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+  }
+
   body {
     background-color: #141414;
     color: #fafafa;
@@ -121,11 +128,12 @@
   .poster-card {
     position: relative;
     cursor: pointer;
-    transition: all 0.5s;
+    transition: transform 0.3s ease-out;
+    will-change: transform;
   }
-  
+
   .poster-card:hover {
-    transform: scale(1.05) translateY(-8px);
+    transform: scale(1.02);
   }
   
   .poster-card:hover .poster-overlay {
@@ -175,7 +183,7 @@
   }
   
   .bento-card:hover {
-    transform: scale(1.02);
+    transform: translateY(-2px);
   }
   
   .stat-card {
@@ -187,7 +195,7 @@
   }
   
   .stat-card:hover {
-    transform: scale(1.05);
+    transform: translateY(-2px);
   }
   
   .stat-card::before {
@@ -212,7 +220,7 @@
   }
   
   .collection-card:hover {
-    transform: scale(1.05);
+    transform: translateY(-2px);
   }
   
   .collection-card::after {
@@ -383,84 +391,84 @@
 /* Responsive Media Grid - Streaming Service Standards */
 @media (max-width: 600px) {
   [data-grid="media"] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
   }
-  
+
   [data-grid="filter"] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 12px !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
-  
+
   .page-header {
-    padding-top: 64px !important;
+    padding-top: 64px;
   }
-  
+
   .page-content {
-    padding: 0 16px !important;
+    padding: 0 16px;
   }
-  
+
   h1 {
-    font-size: 24px !important;
+    font-size: 24px;
   }
-  
+
   h2 {
-    font-size: 20px !important;
+    font-size: 20px;
   }
 }
 
 @media (min-width: 601px) and (max-width: 768px) {
   [data-grid="media"] {
-    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(3, 1fr);
   }
-  
+
   [data-grid="filter"] {
-    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(3, 1fr);
   }
-  
+
   .page-content {
-    padding: 0 20px !important;
+    padding: 0 20px;
   }
 }
 
 @media (min-width: 769px) and (max-width: 1024px) {
   [data-grid="media"] {
-    grid-template-columns: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(4, 1fr);
   }
-  
+
   [data-grid="filter"] {
-    grid-template-columns: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(4, 1fr);
   }
-  
+
   .page-content {
-    padding: 0 24px !important;
+    padding: 0 24px;
   }
 }
 
 @media (min-width: 1025px) and (max-width: 1280px) {
   [data-grid="media"] {
-    grid-template-columns: repeat(5, 1fr) !important;
+    grid-template-columns: repeat(5, 1fr);
   }
-  
+
   [data-grid="filter"] {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
-  
+
   .page-content {
-    padding: 0 32px !important;
+    padding: 0 32px;
   }
 }
 
 @media (min-width: 1281px) {
   [data-grid="media"] {
-    grid-template-columns: repeat(6, 1fr) !important;
+    grid-template-columns: repeat(6, 1fr);
   }
-  
+
   [data-grid="filter"] {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
-  
+
   .page-content {
-    padding: 0 32px !important;
+    padding: 0 32px;
   }
 }

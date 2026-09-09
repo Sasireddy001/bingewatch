@@ -26,12 +26,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={inter.className}>
+    <html lang="en" className="dark" style={{ width: '100%', overflowX: 'hidden' }}>
+      <body className={inter.className} style={{ width: '100%', overflowX: 'hidden' }}>
         <AuthProvider>
           <AnalyticsProvider>
             <Navigation />
-            <main className="min-h-screen">
+            <main className="min-h-screen" style={{ width: '100%', overflowX: 'hidden' }}>
               {children}
             </main>
             <Footer />
