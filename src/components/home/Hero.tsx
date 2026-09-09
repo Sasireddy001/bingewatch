@@ -168,15 +168,15 @@ export default function Hero() {
                     transition={{ delay: 0.5 }}
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '10px',
-                      lineHeight: 1.3,
+                      marginBottom: '8px',
+                      lineHeight: 1.2,
                       maxWidth: '100%',
                       fontWeight: '400',
-                      fontSize: 'clamp(10px, 1.2vw, 14px)',
+                      fontSize: 'clamp(9px, 1.1vw, 13px)',
                       fontFamily: 'Inter, sans-serif',
                       textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
                       display: '-webkit-box',
-                      WebkitLineClamp: 2,
+                      WebkitLineClamp: 1,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden'
                     }}
