@@ -73,6 +73,7 @@ export function DataBackup() {
   const buttonStyle = {
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: '8px',
     backgroundColor: '#171717',
     color: '#fafafa',
@@ -84,7 +85,8 @@ export function DataBackup() {
     border: '1px solid #262626',
     cursor: 'pointer',
     transition: 'all 0.2s',
-    height: '44px'
+    height: '44px',
+    flexShrink: 0
   };
 
   const buttonHoverStyle = {
@@ -92,7 +94,7 @@ export function DataBackup() {
   };
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'stretch' }}>
       <button
         onClick={handleCSVExport}
         style={buttonStyle}

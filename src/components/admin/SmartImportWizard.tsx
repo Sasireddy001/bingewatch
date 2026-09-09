@@ -311,6 +311,7 @@ export function SmartImportWizard() {
         style={{
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'center',
           gap: '8px',
           backgroundColor: '#171717',
           color: '#fafafa',
@@ -322,7 +323,8 @@ export function SmartImportWizard() {
           border: '1px solid #262626',
           cursor: 'pointer',
           transition: 'all 0.2s',
-          height: '44px'
+          height: '44px',
+          flexShrink: 0
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = '#262626';
