@@ -26,7 +26,7 @@ export default function HomePage() {
 
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
-        <section style={{ padding: '64px 24px', backgroundColor: '#0a0a0a' }}>
+        <section style={{ padding: 'clamp(32px, 4vw, 64px) 24px', backgroundColor: '#0a0a0a' }}>
           <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -90,7 +90,7 @@ export default function HomePage() {
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section style={{ padding: '64px 16px', backgroundColor: '#171717' }}>
+        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#171717' }}>
           <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -151,7 +151,7 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section style={{ padding: '64px 24px', backgroundColor: '#0a0a0a' }}>
+        <section style={{ padding: 'clamp(32px, 4vw, 64px) 24px', backgroundColor: '#0a0a0a' }}>
           <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -230,7 +230,7 @@ export default function HomePage() {
             </h2>
           </motion.div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
             {[
               { label: 'Movies', href: '/movies', count: filterByType('movie').length },
               { label: 'Anime', href: '/anime', count: filterByType('anime').length },

@@ -136,7 +136,7 @@ export default function MediaCard({
               border: '1px solid rgba(255, 255, 255, 0.1)'
             }}>
               <Award style={{ width: '12px', height: '12px', color: '#ffffff', fill: '#ffffff' }} />
-              <span style={{ fontSize: '10px', fontWeight: '700', color: '#ffffff', fontFamily: 'Inter, sans-serif', lineHeight: 1, textTransform: 'uppercase' }}>
+              <span style={{ fontSize: 'clamp(9px, 1.1vw, 10px)', fontWeight: '700', color: '#ffffff', fontFamily: 'Inter, sans-serif', lineHeight: 1, textTransform: 'uppercase' }}>
                 {masterpieceType}
               </span>
             </div>

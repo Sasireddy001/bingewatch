@@ -45,7 +45,7 @@ export default function MusicPage() {
   const totalArtists = artists.length;
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
       <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }}>
         {/* Header */}
         <motion.div
@@ -212,8 +212,8 @@ export default function MusicPage() {
                         src={firstSong.artistImage}
                         alt={artist}
                         style={{
-                          width: '60px',
-                          height: '60px',
+                          width: 'clamp(48px, 6vw, 60px)',
+                          height: 'clamp(48px, 6vw, 60px)',
                           borderRadius: '50%',
                           objectFit: 'cover',
                           border: '3px solid #262626',
@@ -264,7 +264,7 @@ export default function MusicPage() {
                         transition={{ duration: 0.3 }}
                         style={{ overflow: 'hidden' }}
                       >
-                        <div style={{ paddingTop: '16px', paddingLeft: '24px', paddingRight: '24px' }}>
+                        <div style={{ paddingTop: '12px', paddingLeft: 'clamp(16px, 4vw, 24px)', paddingRight: 'clamp(16px, 4vw, 24px)' }}>
                           {artistSongs.map((song, songIndex) => (
                             <MusicSongCard
                               key={song.id}

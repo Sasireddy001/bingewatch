@@ -64,7 +64,7 @@ export default function MoviesPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }} className="page-header">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }} className="page-header">
       <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 24px' }} className="page-content">
         {/* Header */}
         <motion.div
@@ -149,7 +149,7 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
           >
             {directors.map((director) => {
               const directorItem = directorsMap[director][0];
@@ -224,7 +224,7 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
           >
             {languages.map((language) => (
               <motion.div
@@ -282,7 +282,7 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
           >
             {genres.map((genre) => (
               <motion.div

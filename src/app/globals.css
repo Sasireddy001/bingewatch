@@ -366,6 +366,6 @@
   }
   
   [data-grid="filter"] {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
   }
 }

@@ -47,7 +47,7 @@ export default function SearchPage() {
   });
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
       <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '16px' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
@@ -56,7 +56,7 @@ export default function SearchPage() {
               fontWeight: 'bold',
               color: '#fafafa',
               marginBottom: '8px',
-              fontSize: '30px',
+              fontSize: 'clamp(24px, 3.5vw, 30px)',
               fontFamily: 'Manrope, sans-serif'
             }}
           >
@@ -232,7 +232,7 @@ export default function SearchPage() {
             </p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', justifyContent: 'start' }}>
+          <div data-grid="media" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}>
             {filteredItems.map((item) => (
               <MediaCard
                 key={item.id}
