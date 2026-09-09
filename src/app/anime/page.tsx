@@ -151,7 +151,7 @@ export default function AnimePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="filter-grid"
+            data-grid="filter"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {studios.map((studio) => {
@@ -226,7 +226,7 @@ export default function AnimePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="filter-grid"
+            data-grid="filter"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {languages.map((language) => (
@@ -284,7 +284,7 @@ export default function AnimePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="filter-grid"
+            data-grid="filter"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}
           >
             {genres.map((genre) => (
@@ -420,7 +420,7 @@ export default function AnimePage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
-                className="media-grid"
+                data-grid="media"
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 180px))', gap: '12px', justifyContent: 'start' }}
               >
                 {displayedAnime.map((item, index) => (
