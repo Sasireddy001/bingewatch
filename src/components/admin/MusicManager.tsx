@@ -22,9 +22,38 @@ export default function MusicManager() {
     setUploadProgress(prev => ({ ...prev, [trackId]: 0 }));
 
     try {
+      // Get audio duration on client side (works on mobile)
+      let duration = 0;
+      try {
+        duration = await new Promise<number>((resolve, reject) => {
+          const audio = new Audio();
+          audio.src = URL.createObjectURL(file);
+          
+          audio.addEventListener('loadedmetadata', () => {
+            URL.revokeObjectURL(audio.src);
+            resolve(audio.duration);
+          });
+          
+          audio.addEventListener('error', () => {
+            URL.revokeObjectURL(audio.src);
+            resolve(0); // Default to 0 if duration can't be read
+          });
+          
+          // Timeout after 5 seconds
+          setTimeout(() => {
+            URL.revokeObjectURL(audio.src);
+            resolve(0);
+          }, 5000);
+        });
+      } catch (error) {
+        console.error('Failed to get audio duration:', error);
+        duration = 0;
+      }
+
       const formData = new FormData();
       formData.append('file', file);
       formData.append('trackId', trackId);
+      formData.append('duration', duration.toString());
 
       // Simulate upload progress
       const progressInterval = setInterval(() => {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { uploadAudioFile, validateAudioFile, getAudioDuration } from '@/lib/supabaseStorage';
+import { uploadAudioFile, validateAudioFile } from '@/lib/supabaseStorage';
 import { AudioAsset, AudioAssetStatus } from '@/types/media';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get('file') as File;
     const trackId = formData.get('trackId') as string;
+    const duration = formData.get('duration') as string; // Get duration from client
 
     if (!file || !trackId) {
       return NextResponse.json(
@@ -33,9 +34,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    // Get duration
-    const duration = await getAudioDuration(file);
 
     // Upload to Supabase
     const { storageKey, publicUrl, error: uploadError } = await uploadAudioFile(file, trackId);
@@ -56,7 +54,7 @@ export async function POST(request: NextRequest) {
       publicUrl,
       mimeType: file.type,
       fileSize: file.size,
-      duration,
+      duration: duration ? parseFloat(duration) : 0, // Use client-provided duration
       originalFileName: file.name,
       uploadedAt: new Date(),
       updatedAt: new Date(),
