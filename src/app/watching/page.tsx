@@ -9,7 +9,7 @@ export default function WatchingPage() {
   const watching = items.filter((item) => item.status === 'watching' || item.status === 'playing');
 
   return (
-    <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: 'clamp(32px, 4vw, 48px) 24px' }}>
+    <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '32px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
         <Clock style={{ width: '32px', height: '32px', color: '#a855f7' }} />
         <h1 style={{ fontSize: 'clamp(28px, 3.5vw, 36px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>

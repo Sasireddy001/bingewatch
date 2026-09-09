@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
+import BottomNav from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsProvider } from "@/contexts/AnalyticsContext";
@@ -28,6 +29,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <BottomNav />
           </AnalyticsProvider>
         </AuthProvider>
       </body>
