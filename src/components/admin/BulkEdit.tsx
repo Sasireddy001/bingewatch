@@ -90,12 +90,15 @@ export function BulkEdit() {
 
       {isOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}>
-          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '32px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-              <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Bulk Edit Items</h2>
+          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '16px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                <Edit2 style={{ width: '24px', height: '24px', color: '#e50914', flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Bulk Edit Items</span>
+              </h2>
               <button
                 onClick={() => setIsOpen(false)}
-                style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = '#fafafa';
                 }}
@@ -109,7 +112,7 @@ export function BulkEdit() {
 
             <div style={{ marginBottom: '16px' }}>
               <div style={{ position: 'relative' }}>
-                <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#9ca3af' }} />
+                <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', color: '#9ca3af', zIndex: 1 }} />
                 <input
                   type="text"
                   placeholder="Search items..."
@@ -124,13 +127,20 @@ export function BulkEdit() {
                     color: '#fafafa',
                     fontSize: '14px',
                     fontFamily: 'Inter, sans-serif',
-                    outline: 'none'
+                    outline: 'none',
+                    boxSizing: 'border-box'
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = '#e50914';
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = '#404040';
                   }}
                 />
               </div>
             </div>
 
-            <div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
+            <div style={{ marginBottom: '16px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <button
                 onClick={selectAll}
                 style={{ padding: '8px 16px', backgroundColor: '#262626', color: '#fafafa', borderRadius: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s', minWidth: 'fit-content' }}
@@ -180,7 +190,7 @@ export function BulkEdit() {
                     if (!selectedIds.includes(item.id)) e.currentTarget.style.borderColor = '#404040';
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'nowrap' }}>
                     <div
                       style={{
                         width: '20px',
@@ -191,13 +201,14 @@ export function BulkEdit() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         borderColor: selectedIds.includes(item.id) ? '#a855f7' : '#525252',
-                        backgroundColor: selectedIds.includes(item.id) ? '#a855f7' : 'transparent'
+                        backgroundColor: selectedIds.includes(item.id) ? '#a855f7' : 'transparent',
+                        flexShrink: 0
                       }}
                     >
                       {selectedIds.includes(item.id) && <Check style={{ width: '12px', height: '12px', color: '#ffffff' }} />}
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ color: '#fafafa', fontWeight: '500', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>{item.title}</p>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ color: '#fafafa', fontWeight: '500', fontSize: '14px', fontFamily: 'Inter, sans-serif', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</p>
                       <p style={{ color: '#9ca3af', fontSize: '12px', fontFamily: 'Inter, sans-serif', textTransform: 'capitalize' }}>{item.type}</p>
                     </div>
                     <button
@@ -215,7 +226,8 @@ export function BulkEdit() {
                         transition: 'all 0.2s',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center'
+                        justifyContent: 'center',
+                        flexShrink: 0
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
@@ -239,7 +251,7 @@ export function BulkEdit() {
                 <select
                   value={updates.status || ''}
                   onChange={(e) => setUpdates({ ...updates, status: e.target.value as MediaStatus })}
-                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer' }}
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', cursor: 'pointer', boxSizing: 'border-box' }}
                 >
                   <option value="">No change</option>
                   <option value="watching">Watching</option>
@@ -310,13 +322,13 @@ export function BulkEdit() {
                       tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean),
                     })
                   }
-                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none', boxSizing: 'border-box' }}
                   placeholder="e.g., must-watch, classic"
                 />
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '16px' }}>
+            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -331,7 +343,8 @@ export function BulkEdit() {
                   fontFamily: 'Inter, sans-serif',
                   border: 'none',
                   cursor: 'pointer',
-                  transition: 'background-color 0.2s'
+                  transition: 'background-color 0.2s',
+                  minWidth: 'fit-content'
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = '#4b5563';
@@ -357,7 +370,8 @@ export function BulkEdit() {
                   border: 'none',
                   cursor: selectedIds.length === 0 ? 'not-allowed' : 'pointer',
                   opacity: selectedIds.length === 0 ? 0.5 : 1,
-                  transition: 'opacity 0.2s'
+                  transition: 'opacity 0.2s',
+                  minWidth: 'fit-content'
                 }}
                 onMouseEnter={(e) => {
                   if (selectedIds.length > 0) e.currentTarget.style.opacity = '0.9';
