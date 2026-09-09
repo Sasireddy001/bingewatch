@@ -5,14 +5,13 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 let supabase: any = null;
 
-if (typeof window !== 'undefined' && supabaseUrl && supabaseAnonKey) {
+// Initialize Supabase client (works on both client and server)
+if (supabaseUrl && supabaseAnonKey) {
   supabase = createClient(supabaseUrl, supabaseAnonKey);
 }
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  if (typeof window !== 'undefined') {
-    console.warn('Supabase credentials not found. Audio upload will not work.');
-  }
+  console.warn('Supabase credentials not found. Audio upload will not work.');
 }
 
 const BUCKET_NAME = 'audio-files';
