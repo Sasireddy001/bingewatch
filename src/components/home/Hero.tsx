@@ -71,7 +71,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: '75vh', minHeight: '550px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: 'auto', minHeight: '500px' }}>
       <AnimatePresence mode="wait">
         {allFeaturedItems.map((item, index) => (
           activeIndex === index && (
@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(16px, 3vw, 32px)', justifyContent: 'flex-start' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'center', padding: 'clamp(16px, 3vw, 32px)', justifyContent: 'flex-start' }}>
                 <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -174,11 +174,7 @@ export default function Hero() {
                       fontWeight: '400',
                       fontSize: 'clamp(11px, 1.2vw, 15px)',
                       fontFamily: 'Inter, sans-serif',
-                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden'
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
                     }}
                   >
                     {item.whyItMattered || item.description}
@@ -211,26 +207,6 @@ export default function Hero() {
                     </Button>
                   </motion.div>
                 </div>
-              </div>
-
-              {/* Slide Indicators */}
-              <div style={{ position: 'absolute', bottom: '12px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
-                {allFeaturedItems.map((_, idx) => (
-                  <button
-                    key={`indicator-${idx}`}
-                    onClick={() => setActiveIndex(idx)}
-                    style={{
-                      height: '4px',
-                      borderRadius: '9999px',
-                      transition: 'all 0.3s',
-                      backgroundColor: idx === activeIndex ? '#ffffff' : 'rgba(255, 255, 255, 0.4)',
-                      width: idx === activeIndex ? '48px' : '24px',
-                      border: 'none',
-                      cursor: 'pointer'
-                    }}
-                    aria-label={`Go to slide ${idx + 1}`}
-                  />
-                ))}
               </div>
             </motion.div>
           )
