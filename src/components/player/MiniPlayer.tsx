@@ -207,8 +207,14 @@ export default function MiniPlayer() {
           onAbort={() => console.log('[MiniPlayer] Audio aborted')}
           onError={(e) => console.error('[MiniPlayer] Audio error:', e)}
           preload="auto"
-          style={{ display: 'none' }}
+          controls
+          style={{ width: '100%', marginBottom: '8px' }}
         />
+
+        {/* Debug info */}
+        <div style={{ fontSize: '11px', color: '#666', marginBottom: '8px', fontFamily: 'monospace' }}>
+          Track: {currentTrack.title} | URL: {currentTrack.audioAssetId?.substring(0, 40)}... | Playing: {isPlaying ? 'Yes' : 'No'}
+        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '100%', margin: '0 auto' }}>
           {/* Track Info */}
