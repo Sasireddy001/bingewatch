@@ -20,6 +20,7 @@ interface SearchResult {
   type: MediaType;
   source: 'tmdb' | 'jikan' | 'rawg';
   data: any;
+  language?: string;
 }
 
 export function SmartImportWizard() {
@@ -47,6 +48,7 @@ export function SmartImportWizard() {
     isFavorite: false,
     runtime: 0,
     platform: '',
+    language: '',
     tags: [] as string[],
     collections: [] as string[],
   });
@@ -80,6 +82,7 @@ export function SmartImportWizard() {
           type: 'movie' as MediaType,
           source: 'tmdb' as const,
           data: item,
+          language: item.original_language || '',
         }));
         setResults(searchResults);
       } else if (selectedType === 'series') {
@@ -95,6 +98,7 @@ export function SmartImportWizard() {
           type: 'series' as MediaType,
           source: 'tmdb' as const,
           data: item,
+          language: item.original_language || '',
         }));
         setResults(searchResults);
       } else if (selectedType === 'anime') {
@@ -110,6 +114,7 @@ export function SmartImportWizard() {
           type: 'anime' as MediaType,
           source: 'jikan' as const,
           data: item,
+          language: item.origin || '',
         }));
         setResults(searchResults);
       } else if (selectedType === 'game') {
@@ -166,6 +171,10 @@ export function SmartImportWizard() {
 
       if (fetchedData) {
         const populatedData = populateFormData(fetchedData, result.type, result.source);
+        // Use language from search result if available
+        if (result.language) {
+          populatedData.language = result.language;
+        }
         setFormData(populatedData);
         setStep('review');
       }
@@ -190,6 +199,7 @@ export function SmartImportWizard() {
         releaseYear: data.release_date?.split('-')[0] ? parseInt(data.release_date.split('-')[0]) : new Date().getFullYear(),
         runtime: data.runtime || 0,
         platform: '',
+        language: data.original_language || '',
       };
     } else if (source === 'tmdb' && type === 'series') {
       baseData = {
@@ -202,6 +212,7 @@ export function SmartImportWizard() {
         releaseYear: data.first_air_date?.split('-')[0] ? parseInt(data.first_air_date.split('-')[0]) : new Date().getFullYear(),
         runtime: data.episode_run_time?.[0] || 0,
         platform: '',
+        language: data.original_language || '',
       };
     } else if (source === 'jikan') {
       baseData = {
@@ -214,6 +225,7 @@ export function SmartImportWizard() {
         releaseYear: data.year || new Date().getFullYear(),
         runtime: parseJikanDuration(data.duration),
         platform: data.studios?.map((s: any) => s.name).join(', ') || '',
+        language: data.origin || '',
       };
     } else if (source === 'rawg') {
       baseData = {
@@ -226,6 +238,7 @@ export function SmartImportWizard() {
         releaseYear: data.released?.split('-')[0] ? parseInt(data.released.split('-')[0]) : new Date().getFullYear(),
         runtime: 0,
         platform: getRAWGPlatforms(data),
+        language: '',
       };
     }
 
@@ -285,6 +298,7 @@ export function SmartImportWizard() {
         isFavorite: false,
         runtime: 0,
         platform: '',
+        language: '',
         tags: [],
         collections: [],
       });
@@ -595,6 +609,17 @@ export function SmartImportWizard() {
                       <option value="planned">Planned</option>
                       <option value="dropped">Dropped</option>
                     </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>Language</label>
+                    <input
+                      type="text"
+                      value={formData.language || ''}
+                      onChange={(e) => setFormData({ ...formData, language: e.target.value })}
+                      placeholder="e.g., English, Japanese, Hindi"
+                      style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#262626', border: '1px solid #404040', color: '#fafafa', fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none' }}
+                    />
                   </div>
 
                   <div style={{ gridColumn: '1 / -1' }}>
