@@ -3877,7 +3877,7 @@ export const useMediaStore = create<MediaStore>()(
     (set, get) => ({
       items: showcaseItems,
       collections: [],
-  
+
   addItem: (item) => {
     // Duplicate Detection: Check if item already exists
     const existingItem = get().items.find(
