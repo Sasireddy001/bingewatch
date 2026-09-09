@@ -99,7 +99,7 @@ export default function Hero() {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%)', zIndex: 2 }} />
               
               {/* Content Overlay - Netflix Style */}
-              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'flex-end', padding: 'clamp(0px, 4vw, 20px) clamp(24px, 3vw, 64px) clamp(16px, 3vw, 32px)', justifyContent: 'flex-start' }}>
+              <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', alignItems: 'center', padding: 'clamp(0px, 2vw, 10px) clamp(24px, 3vw, 64px) clamp(16px, 3vw, 32px)', justifyContent: 'flex-start' }}>
                 <div style={{ maxWidth: '100%', width: '100%' }}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
