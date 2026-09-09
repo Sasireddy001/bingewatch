@@ -13,7 +13,9 @@ export const metadata: Metadata = {
   title: "SasiHub - Premium Entertainment Archive",
   description: "Every movie, anime, series, and game I've explored, organized in one place.",
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
     apple: '/favicon.svg',
   },
 };
