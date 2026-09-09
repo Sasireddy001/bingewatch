@@ -37,13 +37,14 @@ export default function GamesPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '16px' }}>
-      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }} className="page-header">
+      <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 16px' }} className="page-content">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           style={{ marginBottom: '32px' }}
+          className="desktop-only-header"
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
             <Gamepad2 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
