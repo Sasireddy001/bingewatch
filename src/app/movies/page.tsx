@@ -326,21 +326,6 @@ export default function MoviesPage() {
                 {selectedDirector || selectedGenre || selectedLanguage}
               </motion.h2>
             )}
-            {viewBy === 'year' && (
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                style={{ 
-                  fontSize: '24px', 
-                  fontWeight: 'bold', 
-                  color: '#fafafa', 
-                  marginBottom: '24px',
-                  fontFamily: 'Inter, sans-serif'
-                }}
-              >
-                By Year
-              </motion.h2>
-            )}
             {displayedMovies.length === 0 ? (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
