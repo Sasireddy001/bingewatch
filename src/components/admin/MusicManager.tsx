@@ -25,6 +25,7 @@ export default function MusicManager() {
   }, [music]);
 
   const handleResetStore = () => {
+    console.log('[MusicManager] Resetting store...');
     localStorage.removeItem('media-storage');
     window.location.reload();
   };
@@ -97,9 +98,21 @@ export default function MusicManager() {
       if (data.success) {
         // Update the track with audio asset URL
         console.log('Updating track with audio URL:', data.audioAsset.publicUrl);
+        console.log('Track ID:', trackId);
+        
         updateItem(trackId, {
           audioAssetId: data.audioAsset.publicUrl, // Store the proxy URL for playback
         });
+
+        // Verify the update was applied
+        setTimeout(() => {
+          const { items } = useMediaStore.getState();
+          const updatedTrack = items.find(i => i.id === trackId);
+          console.log('Verification - Track after update:', {
+            id: updatedTrack?.id,
+            audioAssetId: updatedTrack?.audioAssetId,
+          });
+        }, 500);
 
         setPreviewUrl(data.audioAsset.publicUrl);
         alert('Audio uploaded successfully!');
@@ -177,35 +190,34 @@ export default function MusicManager() {
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Music Management</span>
                 </h2>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  {needsReset && (
-                    <button
-                      onClick={handleResetStore}
-                      style={{
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        backgroundColor: '#ef4444',
-                        color: '#ffffff',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                        fontFamily: 'Inter, sans-serif',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        border: 'none',
-                        transition: 'opacity 0.2s',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.opacity = '0.9';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.opacity = '1';
-                      }}
-                    >
-                      <RefreshCw style={{ width: '14px', height: '14px' }} />
-                      Reset Store
-                    </button>
-                  )}
+                  <button
+                    onClick={handleResetStore}
+                    style={{
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      backgroundColor: needsReset ? '#ef4444' : '#404040',
+                      color: '#ffffff',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      fontFamily: 'Inter, sans-serif',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      border: 'none',
+                      transition: 'opacity 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.opacity = '0.9';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.opacity = '1';
+                    }}
+                    title="Clear localStorage and reload"
+                  >
+                    <RefreshCw style={{ width: '14px', height: '14px' }} />
+                    {needsReset ? 'Reset Store' : 'Clear Cache'}
+                  </button>
                   <button
                     onClick={() => setIsOpen(false)}
                     style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
