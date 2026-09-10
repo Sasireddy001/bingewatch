@@ -10,18 +10,17 @@ export async function GET(
     const path = params.path.join('/');
     console.log('[AudioProxy] Requesting audio:', path);
 
-    // Since we're using private storage, we need to fetch using the downloadUrl
-    // But we don't have the downloadUrl in the request, so we need to construct it
-    // For now, let's try to fetch directly from Vercel Blob using the path
-
-    // The path is the storageKey (e.g., "audio/music-1-1234567890.mp3")
-    // We need to construct the proper URL for Vercel Blob Storage
-    const blobUrl = `https://${process.env.BLOB_STORE_ID}.public.blob.vercel-storage.com/${path}`;
+    // Construct the private blob URL
+    const blobUrl = `https://${process.env.BLOB_STORE_ID}.private.blob.vercel-storage.com/${path}`;
 
     console.log('[AudioProxy] Fetching from:', blobUrl);
 
-    // Fetch the blob content
-    const response = await fetch(blobUrl);
+    // Fetch with authentication using the BLOB_READ_WRITE_TOKEN
+    const response = await fetch(blobUrl, {
+      headers: {
+        'Authorization': `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+      },
+    });
 
     if (!response.ok) {
       console.error('[AudioProxy] Fetch failed:', response.status, response.statusText);
