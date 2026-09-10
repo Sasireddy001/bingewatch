@@ -30,14 +30,10 @@ export async function uploadAudioFile(
     const fileName = `${trackId}-${Date.now()}.${fileExt}`;
     const storageKey = `audio/${fileName}`;
 
-    // Convert File to ArrayBuffer to avoid disk writes
-    const arrayBuffer = await file.arrayBuffer();
-    const fileBuffer = new Uint8Array(arrayBuffer);
-
     // Upload file directly with proper audio settings
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from(BUCKET_NAME)
-      .upload(storageKey, fileBuffer, {
+      .upload(storageKey, file, {
         cacheControl: '3600',
         upsert: true,
         contentType: file.type, // Explicitly set content type
@@ -46,25 +42,9 @@ export async function uploadAudioFile(
 
     if (uploadError) {
       console.error('Upload error:', uploadError);
+      console.error('Upload error details:', JSON.stringify(uploadError, null, 2));
 
-      // Check if it's an RLS policy error
-      if (uploadError.message.includes('row-level security') || uploadError.message.includes('policy')) {
-        return {
-          storageKey: '',
-          publicUrl: '',
-          error: 'RLS Policy Error: Please ensure Supabase Storage has proper policies. Go to Supabase Dashboard → Storage → Policies → storage.objects → Add Policy with: Operation: INSERT, Check expression: bucket_id = "audio-files", Target roles: anon'
-        };
-      }
-
-      // Check if bucket doesn't exist
-      if (uploadError.message.includes('bucket') || uploadError.message.includes('not found')) {
-        return {
-          storageKey: '',
-          publicUrl: '',
-          error: 'Bucket not found: Please create the "audio-files" bucket in Supabase Storage first.'
-        };
-      }
-
+      // Return the actual error for debugging
       return { storageKey: '', publicUrl: '', error: `Upload failed: ${uploadError.message}` };
     }
 
