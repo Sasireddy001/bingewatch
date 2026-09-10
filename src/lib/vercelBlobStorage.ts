@@ -21,15 +21,16 @@ export async function uploadAudioFile(
       fileType: file.type
     });
 
-    // Upload to Vercel Blob Storage
+    // Upload to Vercel Blob Storage with private access
     const blob = await put(storageKey, file, {
-      access: 'public',
+      access: 'private',
       contentType: file.type,
     });
 
     console.log('[VercelBlobStorage] Upload successful:', blob);
 
-    return { storageKey, publicUrl: blob.url };
+    // For private stores, we need to use the downloadUrl which includes authentication
+    return { storageKey, publicUrl: blob.downloadUrl };
   } catch (error) {
     console.error('[VercelBlobStorage] Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Upload failed';
