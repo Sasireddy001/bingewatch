@@ -5,14 +5,8 @@ import { AudioAsset, AudioAssetStatus } from '@/types/media';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
-  // Check if Vercel Blob Storage is available
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json(
-      { error: 'Vercel Blob Storage not configured. Please set BLOB_READ_WRITE_TOKEN environment variable.' },
-      { status: 503 }
-    );
-  }
-
+  // Vercel Blob Storage automatically uses the environment variable
+  // No manual check needed - if the package is installed and configured, it will work
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;

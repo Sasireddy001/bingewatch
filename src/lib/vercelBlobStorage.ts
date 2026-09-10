@@ -1,5 +1,13 @@
 import { put, del } from '@vercel/blob';
 
+const storeId = process.env.BLOB_STORE_ID || 'store_HVXWO6PyufZ3QiZP';
+
+console.log('[VercelBlobStorage] Environment check:', {
+  storeId,
+  hasBlobReadWriteToken: !!process.env.BLOB_READ_WRITE_TOKEN,
+  allEnv: Object.keys(process.env).filter(k => k.includes('BLOB'))
+});
+
 export async function uploadAudioFile(
   file: File,
   trackId: string
@@ -13,13 +21,16 @@ export async function uploadAudioFile(
     console.log('[VercelBlobStorage] Attempting upload:', {
       storageKey,
       fileSize: file.size,
-      fileType: file.type
+      fileType: file.type,
+      storeId
     });
 
-    // Upload to Vercel Blob Storage
+    // Upload to Vercel Blob Storage with explicit store ID
     const blob = await put(storageKey, file, {
       access: 'public',
       contentType: file.type,
+    }, {
+      storeId
     });
 
     console.log('[VercelBlobStorage] Upload successful:', blob);
@@ -34,7 +45,7 @@ export async function uploadAudioFile(
 
 export async function deleteAudioFile(storageKey: string): Promise<{ error?: string }> {
   try {
-    await del(storageKey);
+    await del(storageKey, { storeId });
     return {};
   } catch (error) {
     console.error('[VercelBlobStorage] Delete error:', error);
