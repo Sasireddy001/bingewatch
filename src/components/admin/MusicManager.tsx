@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
-import { Music, Upload, Play, Check, X, Loader2 } from 'lucide-react';
+import { Music, Upload, Play, Check, X, Loader2, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function MusicManager() {
@@ -13,6 +13,21 @@ export default function MusicManager() {
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [needsReset, setNeedsReset] = useState(false);
+
+  // Check if music items have audioAssetId field
+  useEffect(() => {
+    const missingField = music.some(track => !('audioAssetId' in track));
+    if (missingField) {
+      console.log('[MusicManager] Music items missing audioAssetId field');
+      setNeedsReset(true);
+    }
+  }, [music]);
+
+  const handleResetStore = () => {
+    localStorage.removeItem('media-storage');
+    window.location.reload();
+  };
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>, trackId: string) => {
     const file = event.target.files?.[0];
@@ -161,18 +176,49 @@ export default function MusicManager() {
                   <Music style={{ width: '24px', height: '24px', color: '#a855f7', flexShrink: 0 }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Music Management</span>
                 </h2>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = '#fafafa';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = '#9ca3af';
-                  }}
-                >
-                  <X style={{ width: '24px', height: '24px' }} />
-                </button>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  {needsReset && (
+                    <button
+                      onClick={handleResetStore}
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        backgroundColor: '#ef4444',
+                        color: '#ffffff',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        fontFamily: 'Inter, sans-serif',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        border: 'none',
+                        transition: 'opacity 0.2s',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.opacity = '0.9';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.opacity = '1';
+                      }}
+                    >
+                      <RefreshCw style={{ width: '14px', height: '14px' }} />
+                      Reset Store
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = '#fafafa';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = '#9ca3af';
+                    }}
+                  >
+                    <X style={{ width: '24px', height: '24px' }} />
+                  </button>
+                </div>
               </div>
 
               {/* Storage Warning - Server-side only check */}

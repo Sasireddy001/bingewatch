@@ -4455,6 +4455,8 @@ export const useMediaStore = create<MediaStore>()(
   storage: createJSONStorage(() => localStorage),
   version: 4,
   migrate: (persistedState: any, version: number) => {
+    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 4 });
+    
     // Migrate from version 1 to version 2: Normalize language codes
     if (version === 1 && persistedState.items) {
       console.log('[MediaStore] Migrating to version 2: Normalizing language codes');
@@ -4479,6 +4481,21 @@ export const useMediaStore = create<MediaStore>()(
         audioAssetId: item.audioAssetId || undefined,
       }));
     }
+    
+    // Force migration for music items even if version is 4 but audioAssetId is missing
+    if (version === 4 && persistedState.items) {
+      const needsMigration = persistedState.items.some((item: any) => 
+        item.type === 'music' && !('audioAssetId' in item)
+      );
+      if (needsMigration) {
+        console.log('[MediaStore] Force migrating music items to add audioAssetId');
+        persistedState.items = persistedState.items.map((item: any) => ({
+          ...item,
+          audioAssetId: item.type === 'music' ? (item.audioAssetId || undefined) : item.audioAssetId,
+        }));
+      }
+    }
+    
     return persistedState;
   },
 }
