@@ -30,6 +30,13 @@ export async function uploadAudioFile(
     const fileName = `${trackId}-${Date.now()}.${fileExt}`;
     const storageKey = `audio/${fileName}`;
 
+    console.log('[SupabaseStorage] Attempting upload:', {
+      bucket: BUCKET_NAME,
+      storageKey,
+      fileSize: file.size,
+      fileType: file.type
+    });
+
     // Upload file directly with proper audio settings
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from(BUCKET_NAME)
@@ -41,12 +48,22 @@ export async function uploadAudioFile(
       });
 
     if (uploadError) {
-      console.error('Upload error:', uploadError);
-      console.error('Upload error details:', JSON.stringify(uploadError, null, 2));
+      console.error('[SupabaseStorage] Upload error:', uploadError);
+      console.error('[SupabaseStorage] Upload error details:', JSON.stringify(uploadError, null, 2));
 
-      // Return the actual error for debugging
+      // Check if it's an RLS error and provide specific guidance
+      if (uploadError.message.includes('row-level security') || uploadError.message.includes('violates')) {
+        return {
+          storageKey: '',
+          publicUrl: '',
+          error: 'RLS Policy Error: Go to Supabase Dashboard → Storage → Policies → Click "New Policy" → Select "Get started quickly" → Choose "Allow uploads" → Select bucket "audio-files" → Click "Use this template" → Save'
+        };
+      }
+
       return { storageKey: '', publicUrl: '', error: `Upload failed: ${uploadError.message}` };
     }
+
+    console.log('[SupabaseStorage] Upload successful:', uploadData);
 
     // Get signed URL (works with RLS enabled, more secure)
     const { data: { signedUrl } } = supabase.storage
@@ -57,9 +74,10 @@ export async function uploadAudioFile(
       return { storageKey: '', publicUrl: '', error: 'Failed to generate signed URL' };
     }
 
+    console.log('[SupabaseStorage] Signed URL generated successfully');
     return { storageKey, publicUrl: signedUrl };
   } catch (error) {
-    console.error('Upload error:', error);
+    console.error('[SupabaseStorage] Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Upload failed';
     return { storageKey: '', publicUrl: '', error: errorMessage };
   }
