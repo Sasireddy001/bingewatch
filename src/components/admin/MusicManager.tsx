@@ -83,7 +83,7 @@ export default function MusicManager() {
         // Update the track with audio asset URL
         console.log('Updating track with audio URL:', data.audioAsset.publicUrl);
         updateItem(trackId, {
-          audioAssetId: data.audioAsset.publicUrl, // Store the public URL, not the ID
+          audioAssetId: data.audioAsset.publicUrl, // Store the proxy URL for playback
         });
 
         setPreviewUrl(data.audioAsset.publicUrl);

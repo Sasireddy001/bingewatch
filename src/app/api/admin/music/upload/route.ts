@@ -45,7 +45,8 @@ export async function POST(request: NextRequest) {
       trackId,
       storageProvider: 'vercel-blob',
       storageKey,
-      publicUrl,
+      publicUrl: `/api/audio/${storageKey}`, // Use proxy URL for playback
+      downloadUrl: publicUrl, // Store the actual downloadUrl for reference
       mimeType: file.type,
       fileSize: file.size,
       duration: duration ? parseFloat(duration) : 0, // Use client-provided duration

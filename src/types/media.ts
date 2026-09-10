@@ -110,6 +110,7 @@ export interface AudioAsset {
   storageProvider: 'supabase' | 'vercel-blob';
   storageKey: string;
   publicUrl: string;
+  downloadUrl?: string; // For private stores
   mimeType: string;
   fileSize: number;
   duration: number; // in seconds
