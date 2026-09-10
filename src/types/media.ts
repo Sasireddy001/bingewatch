@@ -107,7 +107,7 @@ export type AudioAssetStatus = 'uploading' | 'ready' | 'failed' | 'archived';
 export interface AudioAsset {
   id: string;
   trackId: string;
-  storageProvider: 'supabase';
+  storageProvider: 'supabase' | 'vercel-blob';
   storageKey: string;
   publicUrl: string;
   mimeType: string;
