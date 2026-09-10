@@ -9,12 +9,17 @@ export async function GET(
   try {
     const { path } = await params;
     const pathString = path.join('/');
+    
+    // Prepend "audio/" to the path for Vercel Blob storage
+    const blobPath = `audio/${pathString}`;
+    
     console.log('[AudioProxy] Requesting audio:', pathString);
+    console.log('[AudioProxy] Blob path:', blobPath);
     console.log('[AudioProxy] BLOB_STORE_ID:', process.env.BLOB_STORE_ID);
     console.log('[AudioProxy] Has BLOB_READ_WRITE_TOKEN:', !!process.env.BLOB_READ_WRITE_TOKEN);
 
     // Construct the private blob URL
-    const blobUrl = `https://${process.env.BLOB_STORE_ID}.private.blob.vercel-storage.com/${pathString}`;
+    const blobUrl = `https://${process.env.BLOB_STORE_ID}.private.blob.vercel-storage.com/${blobPath}`;
 
     console.log('[AudioProxy] Fetching from:', blobUrl);
 
