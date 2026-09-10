@@ -35,7 +35,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Upload to Supabase
+    // Check file size (10MB limit for Vercel)
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    if (file.size > maxSize) {
+      return NextResponse.json(
+        { error: 'File too large. Maximum size is 10MB for Vercel deployment.' },
+        { status: 400 }
+      );
+    }
+
+    // Upload to Supabase (streams directly without saving to disk)
     const { storageKey, publicUrl, error: uploadError } = await uploadAudioFile(file, trackId);
 
     if (uploadError) {
