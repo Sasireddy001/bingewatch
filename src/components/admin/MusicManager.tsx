@@ -82,21 +82,9 @@ export default function MusicManager() {
       if (data.success) {
         // Update the track with audio asset URL
         console.log('Updating track with audio URL:', data.audioAsset.publicUrl);
-        console.log('Track ID before update:', trackId);
-        console.log('Current items before update:', items.filter(i => i.id === trackId));
-
         updateItem(trackId, {
           audioAssetId: data.audioAsset.publicUrl, // Store the proxy URL for playback
         });
-
-        console.log('Update called. Waiting for state to update...');
-
-        // Check if the update worked
-        setTimeout(() => {
-          const updatedItem = items.find(i => i.id === trackId);
-          console.log('Track after update:', updatedItem);
-          console.log('audioAssetId after update:', updatedItem?.audioAssetId);
-        }, 1000);
 
         setPreviewUrl(data.audioAsset.publicUrl);
         alert('Audio uploaded successfully!');
