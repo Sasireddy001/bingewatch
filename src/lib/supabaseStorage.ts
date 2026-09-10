@@ -48,12 +48,16 @@ export async function uploadAudioFile(
       return { storageKey: '', publicUrl: '', error: `Upload failed: ${uploadError.message}` };
     }
 
-    // Get public URL
-    const { data: { publicUrl } } = supabase.storage
+    // Get signed URL (works with RLS enabled, more secure)
+    const { data: { signedUrl } } = supabase.storage
       .from(BUCKET_NAME)
-      .getPublicUrl(storageKey);
+      .createSignedUrl(storageKey, 60 * 60 * 24 * 365 * 10); // 10 years expiration
 
-    return { storageKey, publicUrl };
+    if (!signedUrl) {
+      return { storageKey: '', publicUrl: '', error: 'Failed to generate signed URL' };
+    }
+
+    return { storageKey, publicUrl: signedUrl };
   } catch (error) {
     console.error('Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Upload failed';
