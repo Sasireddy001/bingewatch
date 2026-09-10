@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music Debug</title>
+</head>
+<body>
+    <h1>Music System Debug</h1>
+    <button onclick="checkLocalStorage()">Check LocalStorage</button>
+    <button onclick="checkAudioFiles()">Test Audio URLs</button>
+    <div id="results"></div>
+
+    <script>
+        function checkLocalStorage() {
+            const mediaStore = localStorage.getItem('media-storage');
+            if (mediaStore) {
+                const data = JSON.parse(mediaStore);
+                const musicItems = data.state.items.filter(item => item.type === 'music');
+                
+                let html = '<h2>Music Items in Store:</h2>';
+                musicItems.forEach(item => {
+                    html += `<div style="margin: 10px; padding: 10px; border: 1px solid #ccc;">
+                        <strong>${item.title}</strong><br>
+                        Audio Asset ID: ${item.audioAssetId || 'None'}<br>
+                        Category: ${item.category}<br>
+                        Year: ${item.releaseYear}
+                    </div>`;
+                });
+                
+                document.getElementById('results').innerHTML = html;
+            } else {
+                document.getElementById('results').innerHTML = '<p>No media store found in localStorage</p>';
+            }
+        }
+
+        async function checkAudioFiles() {
+            const mediaStore = localStorage.getItem('media-storage');
+            if (mediaStore) {
+                const data = JSON.parse(mediaStore);
+                const musicItems = data.state.items.filter(item => item.type === 'music' && item.audioAssetId);
+                
+                let html = '<h2>Audio URL Tests:</h2>';
+                
+                for (const item of musicItems) {
+                    const url = item.audioAssetId;
+                    html += `<div style="margin: 10px; padding: 10px; border: 1px solid #ccc;">
+                        <strong>${item.title}</strong><br>
+                        URL: ${url}<br>`;
+                    
+                    try {
+                        const response = await fetch(url, { method: 'HEAD' });
+                        html += `Status: ${response.status} ${response.statusText}<br>`;
+                        html += `Content-Type: ${response.headers.get('Content-Type')}<br>`;
+                        html += `Content-Length: ${response.headers.get('Content-Length')}<br>`;
+                        
+                        if (response.ok) {
+                            html += `<audio controls src="${url}" style="width: 100%; margin-top: 10px;"></audio>`;
+                        }
+                    } catch (error) {
+                        html += `Error: ${error.message}`;
+                    }
+                    
+                    html += '</div>';
+                }
+                
+                document.getElementById('results').innerHTML = html;
+            } else {
+                document.getElementById('results').innerHTML = '<p>No media store found in localStorage</p>';
+            }
+        }
+    </script>
+</body>
+</html>
