@@ -179,248 +179,270 @@ export default function MiniPlayer() {
 
   if (!currentTrack) return null;
 
-  return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 100, opacity: 0 }}
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          backgroundColor: '#171717',
-          borderTop: '1px solid #262626',
-          padding: '12px 16px',
-          zIndex: 1000,
-        }}
-      >
-        <audio
-          ref={audioRef}
-          src={currentTrack.audioAssetId && currentTrack.audioAssetId.trim().length > 0 ? currentTrack.audioAssetId : undefined}
-          onTimeUpdate={handleTimeUpdate}
-          onEnded={next}
-          onWaiting={() => console.log('[MiniPlayer] Audio waiting/buffering')}
-          onStalled={() => console.log('[MiniPlayer] Audio stalled')}
-          onSuspend={() => console.log('[MiniPlayer] Audio suspended')}
-          onAbort={() => console.log('[MiniPlayer] Audio aborted')}
-          onError={(e) => console.error('[MiniPlayer] Audio error:', e)}
-          preload="auto"
-          style={{ display: 'none' }}
-        />
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '100%', margin: '0 auto' }}>
-          {/* Track Info */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-            {currentTrack.poster && (
-              <img
-                src={currentTrack.poster}
-                alt={currentTrack.title}
+  return (
+    <>
+      <style>{`
+        .miniplayer-progress { display: none; }
+        .miniplayer-volume { display: none; }
+        .miniplayer-close { display: none; }
+        @media (min-width: 640px) {
+          .miniplayer-progress { display: flex; }
+          .miniplayer-close { display: flex; }
+        }
+        @media (min-width: 768px) {
+          .miniplayer-volume { display: block; }
+        }
+      `}</style>
+      <AnimatePresence>
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          style={{
+            position: 'fixed',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: '#171717',
+            borderTop: '1px solid #262626',
+            padding: 'clamp(8px, 2vw, 12px) clamp(12px, 3vw, 16px)',
+            zIndex: 1000,
+            maxWidth: '100vw',
+            overflow: 'hidden',
+          }}
+        >
+          <audio
+            ref={audioRef}
+            src={currentTrack.audioAssetId && currentTrack.audioAssetId.trim().length > 0 ? currentTrack.audioAssetId : undefined}
+            onTimeUpdate={handleTimeUpdate}
+            onEnded={next}
+            onWaiting={() => console.log('[MiniPlayer] Audio waiting/buffering')}
+            onStalled={() => console.log('[MiniPlayer] Audio stalled')}
+            onSuspend={() => console.log('[MiniPlayer] Audio suspended')}
+            onAbort={() => console.log('[MiniPlayer] Audio aborted')}
+            onError={(e) => console.error('[MiniPlayer] Audio error:', e)}
+            preload="auto"
+            style={{ display: 'none' }}
+          />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 16px)', maxWidth: '100%', margin: '0 auto' }}>
+            {/* Track Info */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', flex: 1, minWidth: 0 }}>
+              {currentTrack.poster && (
+                <img
+                  src={currentTrack.poster}
+                  alt={currentTrack.title}
+                  style={{
+                    width: 'clamp(36px, 10vw, 48px)',
+                    height: 'clamp(36px, 10vw, 48px)',
+                    borderRadius: '8px',
+                    objectFit: 'cover',
+                    flexShrink: 0,
+                  }}
+                />
+              )}
+              <div style={{ minWidth: 0 }}>
+                <h4 style={{ fontSize: 'clamp(12px, 3vw, 14px)', fontWeight: '600', color: '#fafafa', marginBottom: '2px', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {currentTrack.title}
+                </h4>
+                <p style={{ fontSize: 'clamp(10px, 2.5vw, 12px)', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {currentTrack.category}
+                </p>
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1.5vw, 8px)', flexShrink: 0 }}>
+              <button
+                onClick={previous}
                 style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '8px',
-                  objectFit: 'cover',
-                  flexShrink: 0,
+                  padding: 'clamp(6px, 2vw, 8px)',
+                  borderRadius: '50%',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: '#fafafa',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#262626';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                <SkipBack style={{ width: 'clamp(16px, 5vw, 20px)', height: 'clamp(16px, 5vw, 20px)' }} />
+              </button>
+
+              <button
+                onClick={isPlaying ? pause : resume}
+                style={{
+                  padding: 'clamp(8px, 2.5vw, 12px)',
+                  borderRadius: '50%',
+                  backgroundColor: '#a855f7',
+                  border: 'none',
+                  color: '#ffffff',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#9333ea';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#a855f7';
+                }}
+              >
+                {isPlaying ? (
+                  <Pause style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
+                ) : (
+                  <Play style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
+                )}
+              </button>
+
+              <button
+                onClick={next}
+                style={{
+                  padding: 'clamp(6px, 2vw, 8px)',
+                  borderRadius: '50%',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: '#fafafa',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#262626';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                <SkipForward style={{ width: 'clamp(16px, 5vw, 20px)', height: 'clamp(16px, 5vw, 20px)' }} />
+              </button>
+            </div>
+
+            {/* Progress - Hide on mobile */}
+            <div className="miniplayer-progress" style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
+              <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>
+                {formatTime(currentTime)}
+              </span>
+              <input
+                type="range"
+                min="0"
+                max={duration || 100}
+                value={currentTime}
+                onChange={handleSeek}
+                style={{
+                  flex: 1,
+                  height: '4px',
+                  borderRadius: '2px',
+                  background: '#404040',
+                  outline: 'none',
+                  cursor: 'pointer',
                 }}
               />
-            )}
-            <div style={{ minWidth: 0 }}>
-              <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#fafafa', marginBottom: '2px', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {currentTrack.title}
-              </h4>
-              <p style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {currentTrack.category}
-              </p>
+              <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>
+                {formatTime(duration)}
+              </span>
             </div>
-          </div>
 
-          {/* Controls */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              onClick={previous}
-              style={{
-                padding: '8px',
-                borderRadius: '50%',
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: '#fafafa',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#262626';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-              }}
-            >
-              <SkipBack style={{ width: '20px', height: '20px' }} />
-            </button>
+            {/* Volume - Hide on mobile */}
+            <div className="miniplayer-volume" style={{ position: 'relative' }}>
+              <button
+                onClick={() => setShowVolume(!showVolume)}
+                style={{
+                  padding: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: '#fafafa',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#262626';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                <Volume2 style={{ width: '20px', height: '20px' }} />
+              </button>
 
-            <button
-              onClick={isPlaying ? pause : resume}
-              style={{
-                padding: '12px',
-                borderRadius: '50%',
-                backgroundColor: '#a855f7',
-                border: 'none',
-                color: '#ffffff',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#9333ea';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#a855f7';
-              }}
-            >
-              {isPlaying ? (
-                <Pause style={{ width: '24px', height: '24px' }} />
-              ) : (
-                <Play style={{ width: '24px', height: '24px' }} />
-              )}
-            </button>
-
-            <button
-              onClick={next}
-              style={{
-                padding: '8px',
-                borderRadius: '50%',
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: '#fafafa',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#262626';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-              }}
-            >
-              <SkipForward style={{ width: '20px', height: '20px' }} />
-            </button>
-          </div>
-
-          {/* Progress */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
-            <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>
-              {formatTime(currentTime)}
-            </span>
-            <input
-              type="range"
-              min="0"
-              max={duration || 100}
-              value={currentTime}
-              onChange={handleSeek}
-              style={{
-                flex: 1,
-                height: '4px',
-                borderRadius: '2px',
-                background: '#404040',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
-            />
-            <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' }}>
-              {formatTime(duration)}
-            </span>
-          </div>
-
-          {/* Volume */}
-          <div style={{ position: 'relative' }}>
-            <button
-              onClick={() => setShowVolume(!showVolume)}
-              style={{
-                padding: '8px',
-                borderRadius: '50%',
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: '#fafafa',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#262626';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-              }}
-            >
-              <Volume2 style={{ width: '20px', height: '20px' }} />
-            </button>
-
-            <AnimatePresence>
-              {showVolume && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  style={{
-                    position: 'absolute',
-                    bottom: '100%',
-                    right: 0,
-                    marginBottom: '8px',
-                    backgroundColor: '#262626',
-                    border: '1px solid #404040',
-                    borderRadius: '8px',
-                    padding: '12px',
-                    width: '120px',
-                  }}
-                >
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    value={isMuted ? 0 : volume}
-                    onChange={handleVolumeChange}
+              <AnimatePresence>
+                {showVolume && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
                     style={{
-                      width: '100%',
-                      height: '4px',
-                      borderRadius: '2px',
-                      background: '#404040',
-                      outline: 'none',
-                      cursor: 'pointer',
+                      position: 'absolute',
+                      bottom: '100%',
+                      right: 0,
+                      marginBottom: '8px',
+                      backgroundColor: '#262626',
+                      border: '1px solid #404040',
+                      borderRadius: '8px',
+                      padding: '12px',
+                      width: '120px',
                     }}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  >
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      value={isMuted ? 0 : volume}
+                      onChange={handleVolumeChange}
+                      style={{
+                        width: '100%',
+                        height: '4px',
+                        borderRadius: '2px',
+                        background: '#404040',
+                        outline: 'none',
+                        cursor: 'pointer',
+                      }}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-          {/* Close */}
-          <button
-            onClick={() => {
-              pause();
-              useAudioPlayerStore.getState().reset();
-            }}
-            style={{
-              padding: '8px',
-              borderRadius: '50%',
-              backgroundColor: 'transparent',
-              border: 'none',
-              color: '#9ca3af',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#262626';
-              e.currentTarget.style.color = '#fafafa';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = '#9ca3af';
-            }}
-          >
-            <X style={{ width: '20px', height: '20px' }} />
-          </button>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+            {/* Close - Hide on mobile */}
+            <button
+              className="miniplayer-close"
+              onClick={() => {
+                pause();
+                useAudioPlayerStore.getState().reset();
+              }}
+              style={{
+                padding: '8px',
+                borderRadius: '50%',
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: '#9ca3af',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#262626';
+                e.currentTarget.style.color = '#fafafa';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+                e.currentTarget.style.color = '#9ca3af';
+              }}
+            >
+              <X style={{ width: '20px', height: '20px' }} />
+            </button>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </>
   );
 }
