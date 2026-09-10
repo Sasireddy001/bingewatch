@@ -8,7 +8,7 @@ console.log('[VercelBlobStorage] Environment check:', {
 export async function uploadAudioFile(
   file: File,
   trackId: string
-): Promise<{ storageKey: string; publicUrl: string; error?: string }> {
+): Promise<{ storageKey: string; publicUrl: string; downloadUrl?: string; error?: string }> {
   try {
     // Generate unique storage key
     const fileExt = file.name.split('.').pop();
@@ -29,8 +29,8 @@ export async function uploadAudioFile(
 
     console.log('[VercelBlobStorage] Upload successful:', blob);
 
-    // For private stores, we need to use the downloadUrl which includes authentication
-    return { storageKey, publicUrl: blob.downloadUrl };
+    // Return the proxy URL for playback (includes audio/ prefix)
+    return { storageKey, publicUrl: `/api/audio/${storageKey}`, downloadUrl: blob.downloadUrl };
   } catch (error) {
     console.error('[VercelBlobStorage] Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Upload failed';

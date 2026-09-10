@@ -29,8 +29,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Upload to Supabase
-    const { storageKey, publicUrl, error: uploadError } = await uploadAudioFile(file, trackId);
+    // Upload to Vercel Blob Storage
+    const { storageKey, publicUrl, downloadUrl, error: uploadError } = await uploadAudioFile(file, trackId);
 
     if (uploadError) {
       return NextResponse.json(
@@ -45,8 +45,8 @@ export async function POST(request: NextRequest) {
       trackId,
       storageProvider: 'vercel-blob',
       storageKey,
-      publicUrl: `/api/audio/${storageKey}`, // Use proxy URL for playback
-      downloadUrl: publicUrl, // Store the actual downloadUrl for reference
+      publicUrl: publicUrl, // Use the proxy URL from upload function
+      downloadUrl: downloadUrl, // Store the actual downloadUrl for reference
       mimeType: file.type,
       fileSize: file.size,
       duration: duration ? parseFloat(duration) : 0, // Use client-provided duration
