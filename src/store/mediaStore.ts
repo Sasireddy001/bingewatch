@@ -194,6 +194,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Ed Sheeran', 'Love Song', 'Hit'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2017-01-06'),
     updatedAt: new Date('2017-01-06'),
@@ -216,6 +217,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Ed Sheeran', 'Wedding', 'Ballad'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2017-09-01'),
     updatedAt: new Date('2017-09-01'),
@@ -238,6 +240,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Indie', 'Masterpiece'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2019-08-30'),
     updatedAt: new Date('2019-08-30'),
@@ -260,6 +263,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Soundtrack', 'Masterpiece'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2013-04-23'),
     updatedAt: new Date('2013-04-23'),
@@ -282,6 +286,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Dream Pop', 'Atmospheric'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2012-07-17'),
     updatedAt: new Date('2012-07-17'),
@@ -304,6 +309,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Baroque Pop', 'Masterpiece'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2012-06-22'),
     updatedAt: new Date('2012-06-22'),
@@ -326,6 +332,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Baroque Pop', 'Cinematic'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2012-01-01'),
     updatedAt: new Date('2012-01-01'),
@@ -348,6 +355,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Dream Pop', 'Storytelling'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2014-07-08'),
     updatedAt: new Date('2014-07-08'),
@@ -370,6 +378,7 @@ const showcaseItems: MediaItem[] = [
     language: 'English',
     tags: ['Lana Del Rey', 'Baroque Pop', 'Epic'],
     collections: [],
+    audioAssetId: undefined,
     watchHistory: [],
     createdAt: new Date('2012-01-01'),
     updatedAt: new Date('2012-01-01'),
@@ -4444,7 +4453,7 @@ export const useMediaStore = create<MediaStore>()(
 {
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
-  version: 3,
+  version: 4,
   migrate: (persistedState: any, version: number) => {
     // Migrate from version 1 to version 2: Normalize language codes
     if (version === 1 && persistedState.items) {
@@ -4460,6 +4469,14 @@ export const useMediaStore = create<MediaStore>()(
       persistedState.items = persistedState.items.map((item: any) => ({
         ...item,
         language: item.language || 'English',
+      }));
+    }
+    // Migrate from version 3 to version 4: Add missing audioAssetId fields
+    if (version <= 3 && persistedState.items) {
+      console.log('[MediaStore] Migrating to version 4: Adding missing audioAssetId fields');
+      persistedState.items = persistedState.items.map((item: any) => ({
+        ...item,
+        audioAssetId: item.audioAssetId || undefined,
       }));
     }
     return persistedState;
