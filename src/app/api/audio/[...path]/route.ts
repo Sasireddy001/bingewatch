@@ -4,14 +4,15 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
   try {
-    const path = params.path.join('/');
-    console.log('[AudioProxy] Requesting audio:', path);
+    const { path } = await params;
+    const pathString = path.join('/');
+    console.log('[AudioProxy] Requesting audio:', pathString);
 
     // Construct the private blob URL
-    const blobUrl = `https://${process.env.BLOB_STORE_ID}.private.blob.vercel-storage.com/${path}`;
+    const blobUrl = `https://${process.env.BLOB_STORE_ID}.private.blob.vercel-storage.com/${pathString}`;
 
     console.log('[AudioProxy] Fetching from:', blobUrl);
 
