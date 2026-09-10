@@ -175,8 +175,8 @@ export default function MusicManager() {
                 </button>
               </div>
 
-              {/* Supabase Warning */}
-              {typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_SUPABASE_URL && (
+              {/* Vercel Blob Storage Warning */}
+              {typeof window !== 'undefined' && !process.env.BLOB_READ_WRITE_TOKEN && (
                 <div style={{
                   padding: '12px 16px',
                   borderRadius: '8px',
@@ -187,8 +187,8 @@ export default function MusicManager() {
                   fontFamily: 'Inter, sans-serif',
                   marginBottom: '16px'
                 }}>
-                  <strong>⚠️ Supabase not configured</strong><br />
-                  Audio upload requires Supabase. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment variables.
+                  <strong>⚠️ Vercel Blob Storage not configured</strong><br />
+                  Audio upload requires Vercel Blob Storage. Add BLOB_READ_WRITE_TOKEN to your environment variables.
                 </div>
               )}
 

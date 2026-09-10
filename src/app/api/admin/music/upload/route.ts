@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { uploadAudioFile, validateAudioFile } from '@/lib/supabaseStorage';
+import { uploadAudioFile, validateAudioFile } from '@/lib/vercelBlobStorage';
 import { AudioAsset, AudioAssetStatus } from '@/types/media';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
-  // Check if Supabase is configured
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  // Check if Vercel Blob Storage is available
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return NextResponse.json(
-      { error: 'Supabase not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables.' },
+      { error: 'Vercel Blob Storage not configured. Please set BLOB_READ_WRITE_TOKEN environment variable.' },
       { status: 503 }
     );
   }
@@ -35,16 +35,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check file size (10MB limit for Vercel)
-    const maxSize = 10 * 1024 * 1024; // 10MB
-    if (file.size > maxSize) {
-      return NextResponse.json(
-        { error: 'File too large. Maximum size is 10MB for Vercel deployment.' },
-        { status: 400 }
-      );
-    }
-
-    // Upload to Supabase (streams directly without saving to disk)
+    // Upload to Supabase
     const { storageKey, publicUrl, error: uploadError } = await uploadAudioFile(file, trackId);
 
     if (uploadError) {
@@ -58,7 +49,7 @@ export async function POST(request: NextRequest) {
     const audioAsset: AudioAsset = {
       id: `audio-${Date.now()}`,
       trackId,
-      storageProvider: 'supabase',
+      storageProvider: 'vercel-blob',
       storageKey,
       publicUrl,
       mimeType: file.type,
