@@ -175,22 +175,8 @@ export default function MusicManager() {
                 </button>
               </div>
 
-              {/* Vercel Blob Storage Warning */}
-              {typeof window !== 'undefined' && !process.env.BLOB_READ_WRITE_TOKEN && (
-                <div style={{
-                  padding: '12px 16px',
-                  borderRadius: '8px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: '#ef4444',
-                  fontSize: '14px',
-                  fontFamily: 'Inter, sans-serif',
-                  marginBottom: '16px'
-                }}>
-                  <strong>⚠️ Vercel Blob Storage not configured</strong><br />
-                  Audio upload requires Vercel Blob Storage. Add BLOB_READ_WRITE_TOKEN to your environment variables.
-                </div>
-              )}
+              {/* Storage Warning - Server-side only check */}
+              {/* Environment variables are checked server-side in the upload route */}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '60vh', overflowY: 'auto' }}>
                 {music.map((track) => (
