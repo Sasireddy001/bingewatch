@@ -1,5 +1,5 @@
 // Navigation component with responsive desktop/mobile views
-// Admin navigation fixed with maxWidth: 1600px and reduced gap
+// Admin navigation fixed with maxWidth: 1600px, reduced gap, and overflowX for horizontal scrolling
 
 'use client';
 
@@ -33,7 +33,7 @@ export default function Navigation() {
   return (
     <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', width: '100%', left: 0, right: 0 }}>
       <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 48px)', height: '64px', width: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2vw, 32px)', height: '64px', width: '100%' }}>
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
@@ -75,7 +75,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Desktop */}
-          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.8vw, 12px)', flex: 1, overflowX: 'auto' }}>
+          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', flex: 1, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -88,10 +88,11 @@ export default function Navigation() {
                   textDecoration: 'none',
                   transition: 'all 0.2s',
                   whiteSpace: 'nowrap',
-                  padding: '4px 8px',
+                  padding: '6px 10px',
                   borderRadius: '6px',
                   backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
-                  border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent'
+                  border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent',
+                  flexShrink: 0
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = '#fafafa';
@@ -112,7 +113,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Mobile (Horizontally Scrollable) */}
-          <div className="mobile-nav hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', gap: '8px', paddingBottom: '4px', flex: 1, marginLeft: '8px' }}>
+          <div className="mobile-nav hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', overflowY: 'hidden', gap: '8px', paddingBottom: '4px', flex: 1, marginLeft: '8px', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -125,7 +126,7 @@ export default function Navigation() {
                   textDecoration: 'none',
                   transition: 'all 0.2s',
                   whiteSpace: 'nowrap',
-                  padding: '4px 8px',
+                  padding: '6px 10px',
                   borderRadius: '6px',
                   backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
                   border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent',
