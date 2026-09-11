@@ -7,13 +7,22 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
 ) {
+  const startTime = Date.now();
+  
   try {
     const { path } = await params;
     const pathString = path.join('/');
     
-    console.log('[AudioProxy] Full request URL:', request.url);
-    console.log('[AudioProxy] Path array:', path);
-    console.log('[AudioProxy] Path string:', pathString);
+    console.log('[AudioProxy] Request received:', {
+      url: request.url,
+      path: pathString,
+      method: request.method,
+      headers: {
+        range: request.headers.get('range'),
+        'user-agent': request.headers.get('user-agent'),
+        'accept': request.headers.get('accept'),
+      },
+    });
     
     // Prepend "audio/" to the path for Vercel Blob storage
     const blobPath = `audio/${pathString}`;
@@ -32,12 +41,17 @@ export async function GET(
       return NextResponse.json({ error: 'BLOB_READ_WRITE_TOKEN is missing' }, { status: 500 });
     }
 
+    const getStartTime = Date.now();
+
     // Use Vercel Blob's get function to fetch the blob
     // This handles authentication properly in the server context
     const result = await get(blobPath, { access: 'private' });
     
-    console.log('[AudioProxy] Blob fetched:', {
+    const getDuration = Date.now() - getStartTime;
+    
+    console.log('[AudioProxy] Blob fetch completed:', {
       statusCode: result?.statusCode,
+      duration: getDuration + 'ms',
     });
 
     if (!result || result.statusCode !== 200) {
@@ -46,6 +60,13 @@ export async function GET(
     }
 
     // Return the stream directly as shown in Vercel documentation
+    const totalDuration = Date.now() - startTime;
+    
+    console.log('[AudioProxy] Response sent:', {
+      totalDuration: totalDuration + 'ms',
+      contentType: result.blob.contentType,
+    });
+    
     return new NextResponse(result.stream, {
       headers: {
         'Content-Type': result.blob.contentType || 'audio/mpeg',

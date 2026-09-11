@@ -94,14 +94,49 @@ export default function MiniPlayer() {
       if (audioRef.current && audioRef.current.buffered && audioRef.current.buffered.length > 0) {
         const bufferedEnd = audioRef.current.buffered.end(0);
         const duration = audioRef.current.duration || 0;
+        const currentTime = audioRef.current.currentTime;
         const bufferedPercent = (bufferedEnd / duration) * 100;
-        // Only log if significant change (to reduce noise)
-        if (bufferedPercent > 0 && bufferedPercent < 100) {
-          console.log('[AUDIO] progress:', bufferedPercent.toFixed(1) + '%');
+        const remainingBuffer = bufferedEnd - currentTime;
+        
+        // Only log when buffer is low (less than 5 seconds remaining)
+        if (remainingBuffer > 0 && remainingBuffer < 5) {
+          console.log('[AUDIO] progress - LOW BUFFER:', {
+            currentTime: currentTime.toFixed(2),
+            duration: duration.toFixed(2),
+            bufferedEnd: bufferedEnd.toFixed(2),
+            bufferedPercent: bufferedPercent.toFixed(1) + '%',
+            remainingBuffer: remainingBuffer.toFixed(2) + 's',
+          });
         }
       }
     };
-    const handleWaiting = () => console.log('[AUDIO] waiting');
+    const handleWaiting = () => {
+      if (audioRef.current) {
+        const currentTime = audioRef.current.currentTime;
+        const duration = audioRef.current.duration;
+        const buffered = audioRef.current.buffered;
+        const readyState = audioRef.current.readyState;
+        const networkState = audioRef.current.networkState;
+        
+        let bufferedEnd = 0;
+        let remainingBuffer = 0;
+        if (buffered && buffered.length > 0) {
+          bufferedEnd = buffered.end(buffered.length - 1);
+          remainingBuffer = bufferedEnd - currentTime;
+        }
+        
+        console.log('[AUDIO] waiting - DIAGNOSTICS:', {
+          currentTime: currentTime.toFixed(2),
+          duration: duration ? duration.toFixed(2) : 'N/A',
+          bufferedEnd: bufferedEnd.toFixed(2),
+          remainingBuffer: remainingBuffer.toFixed(2),
+          readyState: readyState,
+          networkState: networkState,
+          readyStateMeaning: readyState === 0 ? 'HAVE_NOTHING' : readyState === 1 ? 'HAVE_METADATA' : readyState === 2 ? 'HAVE_CURRENT_DATA' : readyState === 3 ? 'HAVE_FUTURE_DATA' : readyState === 4 ? 'HAVE_ENOUGH_DATA' : 'UNKNOWN',
+          networkStateMeaning: networkState === 0 ? 'NETWORK_EMPTY' : networkState === 1 ? 'NETWORK_IDLE' : networkState === 2 ? 'NETWORK_LOADING' : networkState === 3 ? 'NETWORK_NO_SOURCE' : 'UNKNOWN',
+        });
+      }
+    };
     const handlePlaying = () => console.log('[AUDIO] playing');
     const handleError = (e: Event) => {
       console.error('[AUDIO] error:', {
