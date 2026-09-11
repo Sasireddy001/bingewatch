@@ -75,7 +75,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Desktop */}
-          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', flex: 1, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
+          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', flex: 1, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', marginLeft: '24px' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -113,7 +113,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Mobile (Horizontally Scrollable) */}
-          <div className="mobile-nav hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', overflowY: 'hidden', gap: '8px', paddingBottom: '4px', flex: 1, marginLeft: '8px', WebkitOverflowScrolling: 'touch' }}>
+          <div className="mobile-nav hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', overflowY: 'hidden', gap: '8px', paddingBottom: '4px', flex: 1, marginLeft: '24px', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
