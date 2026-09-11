@@ -198,10 +198,6 @@ export default function MediaDetailPage({
 
                   {/* Action Buttons */}
                   <div className="flex flex-wrap gap-3">
-                    <Button size="md" variant="primary" className="gap-2">
-                      <Play className="w-4 h-4" />
-                      Watch
-                    </Button>
                     <button
                       onClick={onToggleFavorite}
                       className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${

@@ -127,7 +127,7 @@ export default function HomePage() {
                   fontFamily: 'Inter, sans-serif'
                 }}
               >
-                The latest additions to my archive ({recentlyAdded.length} items).
+                The latest additions to my collection ({recentlyAdded.length} items).
               </p>
             </motion.div>
 
