@@ -11,6 +11,7 @@ import { CollectionsManager } from '@/components/admin/CollectionsManager';
 import { BulkAdd } from '@/components/admin/BulkAdd';
 import { BulkEdit } from '@/components/admin/BulkEdit';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
+import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
 import AddMedia from '@/components/admin/AddMedia';
 import AdminProtection from '@/components/admin/AdminProtection';
 import MusicManager from '@/components/admin/MusicManager';
@@ -183,6 +184,7 @@ function AdminPageContent() {
           transition={{ delay: 0.1 }}
           style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px', alignItems: 'stretch' }}
         >
+          <BulkSmartImportWizard />
           <SmartImportWizard />
           <DataBackup />
           <BulkAdd />

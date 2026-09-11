@@ -11,6 +11,8 @@ export interface TMDBMovie {
   runtime: number;
   genres: Array<{ id: number; name: string }>;
   vote_average: number;
+  original_language?: string;
+  popularity?: number;
 }
 
 export interface TMDBTV {
@@ -23,6 +25,9 @@ export interface TMDBTV {
   genres: Array<{ id: number; name: string }>;
   vote_average: number;
   episode_run_time: number[];
+  original_language?: string;
+  number_of_seasons?: number;
+  number_of_episodes?: number;
 }
 
 export async function searchTMDB(query: string, type: 'movie' | 'tv' = 'movie') {

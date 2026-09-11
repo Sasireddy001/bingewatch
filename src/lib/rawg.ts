@@ -13,6 +13,7 @@ export interface RAWGGame {
   publishers: Array<{ id: number; name: string; slug: string }>;
   platforms: Array<{ id: number; name: string; slug: string }>;
   playtime: number;
+  rating?: number;
 }
 
 export async function searchRAWG(query: string) {
