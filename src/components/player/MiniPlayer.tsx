@@ -57,12 +57,14 @@ export default function MiniPlayer() {
     const audioUrl = currentTrack.audioAssetId;
     const hasValidAudio = audioUrl && audioUrl.trim().length > 0;
 
+    console.log('=== MINIPLAYER TRACK CHANGE ===');
     console.log('[MiniPlayer] Track changed:', {
       trackId: currentTrack.id,
       trackTitle: currentTrack.title,
       audioUrl: audioUrl,
       hasValidAudio: hasValidAudio,
-      isPlaying: isPlaying
+      isPlaying: isPlaying,
+      hasAudioAssetId: 'audioAssetId' in currentTrack,
     });
 
     if (!hasValidAudio) {
@@ -74,6 +76,7 @@ export default function MiniPlayer() {
       return;
     }
 
+    console.log('[MiniPlayer] Setting audio.src to:', audioUrl);
     audioRef.current.src = audioUrl;
     
     // Configure audio for better streaming quality
@@ -81,6 +84,8 @@ export default function MiniPlayer() {
     audioRef.current.crossOrigin = 'anonymous';
     
     audioRef.current.load();
+
+    console.log('[MiniPlayer] Audio loaded, currentSrc:', audioRef.current.currentSrc);
 
     // Add event listeners for debugging and quality monitoring
     const handleLoadStart = () => console.log('[MiniPlayer] Audio load start');

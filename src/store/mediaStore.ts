@@ -4033,11 +4033,53 @@ export const useMediaStore = create<MediaStore>()(
   },
   
   updateItem: (id, updates) => {
+    console.log('[MediaStore] updateItem called:', { id, updates });
+    const currentState = get();
+    const itemBefore = currentState.items.find(i => i.id === id);
+    console.log('[MediaStore] Item before update:', itemBefore ? {
+      id: itemBefore.id,
+      title: itemBefore.title,
+      audioAssetId: itemBefore.audioAssetId,
+      hasAudioAssetId: 'audioAssetId' in itemBefore,
+    } : 'NOT FOUND');
+    
     set((state) => ({
       items: state.items.map((item) =>
         item.id === id ? { ...item, ...updates, updatedAt: new Date() } : item
       ),
     }));
+    
+    // Verify update after state change
+    setTimeout(() => {
+      const newState = get();
+      const itemAfter = newState.items.find(i => i.id === id);
+      console.log('[MediaStore] Item after update:', itemAfter ? {
+        id: itemAfter.id,
+        title: itemAfter.title,
+        audioAssetId: itemAfter.audioAssetId,
+        hasAudioAssetId: 'audioAssetId' in itemAfter,
+      } : 'NOT FOUND');
+      
+      // Check localStorage
+      const localStorageData = localStorage.getItem('media-storage');
+      if (localStorageData) {
+        try {
+          const parsed = JSON.parse(localStorageData);
+          const version = parsed.version;
+          const localStorageItem = parsed.state?.items?.find((i: any) => i.id === id);
+          console.log('[MediaStore] localStorage check:', {
+            version,
+            itemInLocalStorage: localStorageItem ? {
+              id: localStorageItem.id,
+              audioAssetId: localStorageItem.audioAssetId,
+              hasAudioAssetId: 'audioAssetId' in localStorageItem,
+            } : 'NOT FOUND',
+          });
+        } catch (e) {
+          console.error('[MediaStore] Failed to parse localStorage:', e);
+        }
+      }
+    }, 100);
   },
   
   updateBulkItems: (ids, updates) => {
@@ -4455,7 +4497,21 @@ export const useMediaStore = create<MediaStore>()(
   storage: createJSONStorage(() => localStorage),
   version: 4,
   migrate: (persistedState: any, version: number) => {
+    console.log('=== MEDIA STORE MIGRATION ===');
     console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 4 });
+    console.log('[MediaStore] Persisted state keys:', persistedState ? Object.keys(persistedState) : 'NULL');
+    console.log('[MediaStore] Persisted items count:', persistedState?.items?.length || 0);
+    
+    // Check if music items have audioAssetId
+    if (persistedState?.items) {
+      const musicItems = persistedState.items.filter((i: any) => i.type === 'music');
+      const itemsWithoutAudioAssetId = musicItems.filter((i: any) => !('audioAssetId' in i));
+      console.log('[MediaStore] Music items:', musicItems.length);
+      console.log('[MediaStore] Music items without audioAssetId:', itemsWithoutAudioAssetId.length);
+      if (itemsWithoutAudioAssetId.length > 0) {
+        console.log('[MediaStore] Items missing audioAssetId:', itemsWithoutAudioAssetId.map((i: any) => i.id));
+      }
+    }
     
     // Migrate from version 1 to version 2: Normalize language codes
     if (version === 1 && persistedState.items) {
@@ -4496,6 +4552,7 @@ export const useMediaStore = create<MediaStore>()(
       }
     }
     
+    console.log('[MediaStore] Migration complete');
     return persistedState;
   },
 }

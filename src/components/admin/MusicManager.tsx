@@ -37,7 +37,19 @@ export default function MusicManager() {
       return;
     }
 
-    console.log('File selected:', file.name, file.size, file.type);
+    console.log('=== UPLOAD START ===');
+    console.log('[MusicManager] File selected:', file.name, file.size, file.type);
+    console.log('[MusicManager] Track ID:', trackId);
+    
+    // Log track state before upload
+    const trackBefore = music.find(t => t.id === trackId);
+    console.log('[MusicManager] Track BEFORE upload:', trackBefore ? {
+      id: trackBefore.id,
+      title: trackBefore.title,
+      audioAssetId: trackBefore.audioAssetId,
+      hasAudioAssetId: 'audioAssetId' in trackBefore,
+    } : 'NOT FOUND');
+    
     setUploadingTrackId(trackId);
     setUploadProgress(prev => ({ ...prev, [trackId]: 0 }));
 
@@ -93,24 +105,30 @@ export default function MusicManager() {
 
       const data = await response.json();
 
-      console.log('Upload response:', data);
+      console.log('[MusicManager] Upload response:', data);
+      console.log('[MusicManager] Response success:', data.success);
+      console.log('[MusicManager] Audio asset:', data.audioAsset);
 
       if (data.success) {
         // Update the track with audio asset URL
-        console.log('Updating track with audio URL:', data.audioAsset.publicUrl);
-        console.log('Track ID:', trackId);
+        console.log('=== UPDATE ITEM START ===');
+        console.log('[MusicManager] Updating track with audio URL:', data.audioAsset.publicUrl);
+        console.log('[MusicManager] Track ID:', trackId);
         
         updateItem(trackId, {
           audioAssetId: data.audioAsset.publicUrl, // Store the proxy URL for playback
         });
 
+        console.log('=== UPDATE ITEM CALLED ===');
+
         // Verify the update was applied
         setTimeout(() => {
           const { items } = useMediaStore.getState();
           const updatedTrack = items.find(i => i.id === trackId);
-          console.log('Verification - Track after update:', {
+          console.log('[MusicManager] VERIFICATION - Track after update:', {
             id: updatedTrack?.id,
             audioAssetId: updatedTrack?.audioAssetId,
+            hasAudioAssetId: updatedTrack ? 'audioAssetId' in updatedTrack : false,
           });
         }, 500);
 

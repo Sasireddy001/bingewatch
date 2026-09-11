@@ -50,10 +50,12 @@ export const useAudioPlayerStore = create<AudioPlayerStore>((set, get) => ({
 
   // Actions
   playTrack: (track, queue) => {
+    console.log('=== PLAY TRACK START ===');
     console.log('[AudioPlayerStore] playTrack called:', {
       trackId: track.id,
       trackTitle: track.title,
       audioAssetId: track.audioAssetId,
+      hasAudioAssetId: 'audioAssetId' in track,
       queueProvided: !!queue,
       queueLength: queue?.length
     });
@@ -74,6 +76,20 @@ export const useAudioPlayerStore = create<AudioPlayerStore>((set, get) => ({
       queueLength: newQueue.length,
       currentIndex
     });
+    
+    // Verify state after update
+    setTimeout(() => {
+      const state = get();
+      console.log('[AudioPlayerStore] VERIFICATION - State after playTrack:', {
+        currentTrack: state.currentTrack ? {
+          id: state.currentTrack.id,
+          title: state.currentTrack.title,
+          audioAssetId: state.currentTrack.audioAssetId,
+          hasAudioAssetId: state.currentTrack ? 'audioAssetId' in state.currentTrack : false,
+        } : 'NULL',
+        isPlaying: state.isPlaying,
+      });
+    }, 100);
   },
 
   pause: () => set({ isPlaying: false }),
