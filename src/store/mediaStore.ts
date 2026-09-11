@@ -3924,8 +3924,8 @@ const initialCollections: Collection[] = Array.from(uniqueCollections).map((name
 export const initialCollectionsForMigration = initialCollections;
 
 export const useMediaStore = create<MediaStore>()((set, get) => ({
-  items: [],
-  collections: [],
+  items: validatedShowcaseItems, // Initialize with showcase data for instant load
+  collections: initialCollections,
 
   addItem: async (item) => {
     // Duplicate Detection: Check if item already exists
@@ -4526,30 +4526,44 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
 
   // Sync data from Supabase cloud
   syncFromCloud: async () => {
+    console.time('catalog-load');
+    console.log('[MediaStore] Starting catalog load from Supabase...');
+    
     try {
       const [cloudItems, cloudCollections] = await Promise.all([
         loadMediaItemsFromSupabase(),
         loadCollectionsFromSupabase(),
       ]);
 
+      console.log('[MediaStore] Supabase returned:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
+
       // If Supabase has data, use it (it's the authoritative source)
       if (cloudItems.length > 0) {
         set({ items: cloudItems, collections: cloudCollections });
+        console.log('[MediaStore] Using Supabase data as source of truth');
       } else {
         // If Supabase is empty, use showcase data as initial seed
+        console.log('[MediaStore] Supabase is empty, seeding with showcase data...');
         set({ items: validatedShowcaseItems, collections: initialCollections });
         
         // Sync showcase data to Supabase in background (silent)
+        console.log('[MediaStore] Starting background seed of Supabase...');
         Promise.all([
           syncMediaItemsToSupabase(validatedShowcaseItems),
           syncCollectionsToSupabase(initialCollections)
-        ]).catch(() => {
-          // Silent failure - Supabase not configured or tables don't exist
+        ]).then(() => {
+          console.log('[MediaStore] Background seed completed');
+        }).catch(() => {
+          console.log('[MediaStore] Background seed failed (Supabase not configured or tables missing)');
         });
       }
     } catch (error) {
+      console.error('[MediaStore] Error syncing from cloud:', error);
       // On error, use showcase data as fallback
       set({ items: validatedShowcaseItems, collections: initialCollections });
+      console.log('[MediaStore] Using showcase data as fallback due to error');
+    } finally {
+      console.timeEnd('catalog-load');
     }
   },
 

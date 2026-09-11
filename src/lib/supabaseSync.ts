@@ -61,7 +61,10 @@ export async function syncMediaItems(items: MediaItem[]): Promise<void> {
 
 // Load media items from Supabase
 export async function loadMediaItems(): Promise<MediaItem[]> {
+  console.time('supabase-fetch-items');
+  
   if (!supabase) {
+    console.timeEnd('supabase-fetch-items');
     // Silent fallback - Supabase not configured
     return [];
   }
@@ -72,7 +75,10 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
       .select('*')
       .order('createdAt', { ascending: false });
 
+    console.timeEnd('supabase-fetch-items');
+
     if (error) {
+      console.error('[SupabaseSync] Error loading items:', error);
       // Silent fallback - table doesn't exist or other error
       return [];
     }
@@ -84,8 +90,11 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
       updatedAt: new Date(item.updatedAt),
     }));
 
+    console.log('[SupabaseSync] Loaded', items.length, 'items from Supabase');
     return items;
   } catch (error) {
+    console.timeEnd('supabase-fetch-items');
+    console.error('[SupabaseSync] Load error:', error);
     // Silent fallback - any error
     return [];
   }
@@ -124,7 +133,10 @@ export async function syncCollections(collections: Collection[]): Promise<void> 
 
 // Load collections from Supabase
 export async function loadCollections(): Promise<Collection[]> {
+  console.time('supabase-fetch-collections');
+  
   if (!supabase) {
+    console.timeEnd('supabase-fetch-collections');
     // Silent fallback - Supabase not configured
     return [];
   }
@@ -135,7 +147,10 @@ export async function loadCollections(): Promise<Collection[]> {
       .select('*')
       .order('createdAt', { ascending: false });
 
+    console.timeEnd('supabase-fetch-collections');
+
     if (error) {
+      console.error('[SupabaseSync] Error loading collections:', error);
       // Silent fallback - table doesn't exist or other error
       return [];
     }
@@ -145,8 +160,11 @@ export async function loadCollections(): Promise<Collection[]> {
       createdAt: new Date(collection.createdAt),
     }));
 
+    console.log('[SupabaseSync] Loaded', collections.length, 'collections from Supabase');
     return collections;
   } catch (error) {
+    console.timeEnd('supabase-fetch-collections');
+    console.error('[SupabaseSync] Load error:', error);
     // Silent fallback - any error
     return [];
   }

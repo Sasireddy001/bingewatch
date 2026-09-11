@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { CatalogLoading } from '@/components/CatalogLoading';
+import { useSupabaseSync } from '@/hooks/useSupabaseSync';
 
 export default function GamesPage() {
   const { items, filterByType } = useMediaStore();
@@ -17,6 +18,9 @@ export default function GamesPage() {
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Sync from Supabase in background (non-blocking)
+  useSupabaseSync();
 
   if (!isMounted) {
     return <CatalogLoading />;

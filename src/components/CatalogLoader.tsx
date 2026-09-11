@@ -1,13 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 
 export function CatalogLoader() {
   const syncFromCloud = useMediaStore(state => state.syncFromCloud);
   const [isLoading, setIsLoading] = useState(true);
+  const hasLoaded = useRef(false);
 
   useEffect(() => {
+    console.log('[CatalogLoader] Component mounted');
+    
+    // Prevent duplicate loads
+    if (hasLoaded.current) {
+      console.log('[CatalogLoader] Skipping duplicate load (already loaded)');
+      setIsLoading(false);
+      return;
+    }
+    hasLoaded.current = true;
+
+    console.log('[CatalogLoader] Starting catalog load...');
+    
     // Load from Supabase on mount to get latest data
     const loadFromSupabase = async () => {
       try {
@@ -17,6 +30,7 @@ export function CatalogLoader() {
         // Error is already handled in syncFromCloud with fallback to showcase data
       } finally {
         setIsLoading(false);
+        console.log('[CatalogLoader] Catalog load completed, setting isLoading=false');
       }
     };
 
@@ -25,6 +39,7 @@ export function CatalogLoader() {
 
   // Show loading state while fetching
   if (isLoading) {
+    console.log('[CatalogLoader] Rendering loading state');
     return (
       <div style={{ 
         display: 'flex', 
@@ -49,5 +64,6 @@ export function CatalogLoader() {
     );
   }
 
+  console.log('[CatalogLoader] Rendering null (loading complete)');
   return null;
 }

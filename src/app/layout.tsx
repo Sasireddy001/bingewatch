@@ -6,7 +6,6 @@ import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsProvider } from "@/contexts/AnalyticsContext";
 import MiniPlayer from "@/components/player/MiniPlayer";
-import { CatalogLoader } from "@/components/CatalogLoader";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -31,7 +30,6 @@ export default function RootLayout({
       <body className={inter.className} style={{ width: '100%', overflowX: 'hidden' }}>
         <AuthProvider>
           <AnalyticsProvider>
-            <CatalogLoader />
             <Navigation />
             <main className="min-h-screen" style={{ width: '100%', overflowX: 'hidden' }}>
               {children}

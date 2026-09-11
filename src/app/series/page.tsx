@@ -8,6 +8,7 @@ import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { normalizeLanguage } from '@/lib/languageUtils';
 import { CatalogLoading } from '@/components/CatalogLoading';
+import { useSupabaseSync } from '@/hooks/useSupabaseSync';
 
 export default function SeriesPage() {
   const { items, filterByType } = useMediaStore();
@@ -21,6 +22,9 @@ export default function SeriesPage() {
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Sync from Supabase in background (non-blocking)
+  useSupabaseSync();
 
   if (!isMounted) {
     return <CatalogLoading />;
