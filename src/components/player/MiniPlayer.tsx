@@ -89,7 +89,7 @@ export default function MiniPlayer() {
 
     // Add event listeners for debugging and quality monitoring
     const handleLoadStart = () => {
-      console.log('[STEP 8] Audio load start');
+      console.log('[AUDIO] loadstart');
       console.log('[BUFFERING] isBuffering=true');
       setIsBuffering(true);
       
@@ -103,20 +103,16 @@ export default function MiniPlayer() {
         setIsBuffering(false);
         if (isPlaying && audioRef.current && audioRef.current.paused) {
           audioRef.current.play().catch(err => {
-            console.error('[MiniPlayer] Audio play error (timeout fallback):', err);
+            console.error('[AUDIO] error:', err);
             useAudioPlayerStore.getState().pause();
           });
         }
       }, 5000);
     };
-    const handleLoadedMetadata = () => console.log('[STEP 8] Audio loaded metadata:', {
-      duration: audioRef.current?.duration,
-      readyState: audioRef.current?.readyState,
-      networkState: audioRef.current?.networkState
-    });
-    const handleCanPlay = () => console.log('[STEP 8] Audio can play');
+    const handleLoadedMetadata = () => console.log('[AUDIO] loadedmetadata');
+    const handleCanPlay = () => console.log('[AUDIO] canplay');
     const handleCanPlayThrough = () => {
-      console.log('[STEP 8] Audio can play through (fully buffered)');
+      console.log('[AUDIO] canplaythrough');
       console.log('[BUFFERING] canplaythrough received');
       console.log('[BUFFERING] isBuffering=false');
       
@@ -131,7 +127,7 @@ export default function MiniPlayer() {
       if (isPlaying && audioRef.current && audioRef.current.paused) {
         console.log('[BUFFERING] Starting playback');
         audioRef.current.play().catch(err => {
-          console.error('[MiniPlayer] Audio play error:', err);
+          console.error('[AUDIO] error:', err);
           useAudioPlayerStore.getState().pause();
         });
       }
@@ -141,19 +137,19 @@ export default function MiniPlayer() {
         const bufferedEnd = audioRef.current.buffered.end(0);
         const duration = audioRef.current.duration || 0;
         const bufferedPercent = (bufferedEnd / duration) * 100;
-        console.log('[MiniPlayer] Buffering progress:', bufferedPercent.toFixed(1) + '%');
+        // Only log if significant change (to reduce noise)
+        if (bufferedPercent > 0 && bufferedPercent < 100) {
+          console.log('[AUDIO] progress:', bufferedPercent.toFixed(1) + '%');
+        }
       }
     };
     const handleWaiting = () => {
-      console.log('[MiniPlayer] Audio waiting for data (buffering)');
+      console.log('[AUDIO] waiting');
       // Don't pause - let the audio continue playing while buffering
     };
-    const handlePlaying = () => {
-      console.log('[MiniPlayer] Audio playing');
-      useAudioPlayerStore.getState().resume();
-    };
+    const handlePlaying = () => console.log('[AUDIO] playing');
     const handleError = (e: Event) => {
-      console.error('[STEP 8] Audio error:', {
+      console.error('[AUDIO] error:', {
         error: audioRef.current?.error,
         errorCode: audioRef.current?.error?.code,
         errorMessage: audioRef.current?.error?.message,
@@ -264,11 +260,6 @@ export default function MiniPlayer() {
             src={currentTrack.audioAssetId && currentTrack.audioAssetId.trim().length > 0 ? currentTrack.audioAssetId : undefined}
             onTimeUpdate={handleTimeUpdate}
             onEnded={next}
-            onWaiting={() => console.log('[MiniPlayer] Audio waiting/buffering')}
-            onStalled={() => console.log('[MiniPlayer] Audio stalled')}
-            onSuspend={() => console.log('[MiniPlayer] Audio suspended')}
-            onAbort={() => console.log('[MiniPlayer] Audio aborted')}
-            onError={(e) => console.error('[MiniPlayer] Audio error:', e)}
             preload="auto"
             style={{ display: 'none' }}
           />
