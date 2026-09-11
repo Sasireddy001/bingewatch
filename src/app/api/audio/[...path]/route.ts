@@ -65,37 +65,12 @@ export async function GET(
     console.log('[AudioProxy] Response sent:', {
       totalDuration: totalDuration + 'ms',
       contentType: result.blob.contentType,
-      blobSize: result.blob.size,
     });
     
-    // Convert stream to ArrayBuffer for audio element compatibility
-    const chunks: Uint8Array[] = [];
-    const reader = result.stream.getReader();
-    let totalLength = 0;
-    
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      totalLength += value.length;
-    }
-    
-    const arrayBuffer = new Uint8Array(totalLength);
-    let offset = 0;
-    for (const chunk of chunks) {
-      arrayBuffer.set(chunk, offset);
-      offset += chunk.length;
-    }
-    
-    console.log('[AudioProxy] Stream converted to ArrayBuffer:', {
-      size: arrayBuffer.byteLength,
-      duration: (Date.now() - startTime) + 'ms',
-    });
-    
-    return new NextResponse(arrayBuffer, {
+    // Return the stream directly for better HTML5 audio compatibility
+    return new NextResponse(result.stream, {
       headers: {
         'Content-Type': result.blob.contentType || 'audio/mpeg',
-        'Content-Length': arrayBuffer.byteLength.toString(),
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes',
       },

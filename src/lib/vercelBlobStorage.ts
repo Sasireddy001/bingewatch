@@ -10,18 +10,20 @@ export async function uploadAudioFile(
   trackId: string
 ): Promise<{ storageKey: string; publicUrl: string; downloadUrl?: string; error?: string }> {
   try {
-    // Generate unique storage key
+    // Generate deterministic storage key (use track ID instead of timestamp)
     const fileExt = file.name.split('.').pop();
-    const fileName = `${trackId}-${Date.now()}.${fileExt}`;
+    const fileName = `${trackId}.${fileExt}`;
     const storageKey = `audio/${fileName}`;
 
     console.log('[VercelBlobStorage] Attempting upload:', {
       storageKey,
       fileSize: file.size,
-      fileType: file.type
+      fileType: file.type,
+      fileName,
     });
 
     // Upload to Vercel Blob Storage with private access
+    // Using upsert to overwrite if file already exists
     const blob = await put(storageKey, file, {
       access: 'private',
       contentType: file.type,
@@ -29,7 +31,7 @@ export async function uploadAudioFile(
 
     console.log('[VercelBlobStorage] Upload successful:', blob);
 
-    // Return the proxy URL for playback
+    // Return the proxy URL for playback (deterministic URL based on track ID)
     const proxyPath = fileName;
     return { storageKey, publicUrl: `/api/audio/${proxyPath}`, downloadUrl: blob.downloadUrl };
   } catch (error) {

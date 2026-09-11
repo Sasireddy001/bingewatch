@@ -18,7 +18,7 @@ export default function MusicPage() {
     console.log('[STEP 4] All music items:', music.map(i => ({
       id: i.id,
       title: i.title,
-      audioAssetId: i.audioAssetId,
+      audioAssetId: i.audioAssetId || `/api/audio/${i.id}.mp3`, // Generate deterministic URL
       hasAudioAssetId: 'audioAssetId' in i,
     })));
     console.log('[STEP 4] localStorage:', localStorage.getItem('media-storage'));

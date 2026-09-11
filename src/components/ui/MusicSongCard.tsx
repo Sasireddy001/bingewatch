@@ -73,8 +73,10 @@ export default function MusicSongCard({
 
     if (!track.audioAssetId) {
       console.error('[STEP 5] No audio asset for track:', track.title);
-      alert('No audio file uploaded for this track');
-      return;
+      // Generate deterministic URL from track ID
+      const audioUrl = `/api/audio/${id}.mp3`;
+      console.log('[STEP 5] Using deterministic audio URL:', audioUrl);
+      track.audioAssetId = audioUrl;
     }
 
     if (isCurrentTrack) {

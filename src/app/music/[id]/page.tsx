@@ -21,13 +21,11 @@ export default function MusicDetailPage() {
   const handlePlay = () => {
     if (!item) return;
     
-    if (!item.audioAssetId) {
-      alert('No audio file uploaded for this track');
-      return;
-    }
+    // Use deterministic URL if no audioAssetId
+    const audioUrl = item.audioAssetId || `/api/audio/${id}.mp3`;
     
-    console.log('[MusicDetailPage] Playing track:', item.title, 'with URL:', item.audioAssetId);
-    playTrack(item);
+    console.log('[MusicDetailPage] Playing track:', item.title, 'with URL:', audioUrl);
+    playTrack({ ...item, audioAssetId: audioUrl });
   };
 
   if (!item) {
