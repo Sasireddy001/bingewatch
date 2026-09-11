@@ -24,6 +24,14 @@ export default function SearchPage() {
     year?: { min?: number; max?: number };
   }>({});
 
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
   // Prevent hydration mismatch
   useEffect(() => {
     setIsMounted(true);
@@ -32,14 +40,6 @@ export default function SearchPage() {
   if (!isMounted) {
     return null;
   }
-
-  // Debounce search query
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(query);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query]);
 
   const filteredItems = items.filter((item) => {
     const matchesQuery = debouncedQuery === '' || 
