@@ -1,20 +1,31 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Tv } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function SeriesPage() {
   const { items, filterByType } = useMediaStore();
-  const series = filterByType('series');
+  const [isMounted, setIsMounted] = useState(false);
   const [viewBy, setViewBy] = useState<'all' | 'network' | 'genre' | 'language' | 'episodes' | 'year'>('all');
   const [selectedNetwork, setSelectedNetwork] = useState<string>('');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  const series = filterByType('series');
 
   // Get unique values for filters (normalized)
   const genres = [...new Set(series.flatMap(item => item.genres))];

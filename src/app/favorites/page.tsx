@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import MediaCard from '@/components/ui/MediaCard';
 import { Heart } from 'lucide-react';
@@ -7,6 +8,17 @@ import { motion } from 'framer-motion';
 
 export default function FavoritesPage() {
   const { items } = useMediaStore();
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
   const favorites = items.filter((item) => item.isFavorite);
 
   return (

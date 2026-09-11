@@ -1,16 +1,27 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Music, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
 import MusicSongCard from '@/components/ui/MusicSongCard';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function MusicPage() {
   const { items, filterByType } = useMediaStore();
-  const music = filterByType('music');
+  const [isMounted, setIsMounted] = useState(false);
   const [expandedArtists, setExpandedArtists] = useState<Set<string>>(new Set());
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  const music = filterByType('music');
 
   const toggleArtist = (artist: string) => {
     setExpandedArtists(prev => {

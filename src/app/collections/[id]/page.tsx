@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Award } from 'lucide-react';
@@ -11,16 +12,27 @@ import { MediaItem } from '@/types/media';
 export default function CollectionDetailPage() {
   const params = useParams();
   const { items, collections } = useMediaStore();
+  const [isMounted, setIsMounted] = useState(false);
   const id = params.id as string;
 
-  // Find the collection from the store
-  const collection = collections.find(c => c.id === id);
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  // Find the collection by ID or name (for backward compatibility)
+  const collection = collections.find(c => c.id === id) || collections.find(c => c.name === id);
 
   if (!collection) {
     return (
       <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fafafa', marginBottom: '16px' }}>Collection Not Found: {id}</h1>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fafafa', marginBottom: '16px' }}>Collection Not Found</h1>
+          <p style={{ color: '#9ca3af', marginBottom: '16px' }}>ID: {id}</p>
           <Link href="/collections" style={{ color: '#a855f7', textDecoration: 'underline' }}>
             Back to Collections
           </Link>

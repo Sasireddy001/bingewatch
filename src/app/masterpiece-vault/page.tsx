@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Award, Star, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -8,6 +9,17 @@ import MediaCard from '@/components/ui/MediaCard';
 
 export default function MasterpieceVaultPage() {
   const { items } = useMediaStore();
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
   const masterpieces = items.filter((item) => item.collections && item.collections.includes('Masterpieces'));
 
   return (

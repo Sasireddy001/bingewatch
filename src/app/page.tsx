@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
@@ -9,7 +10,17 @@ import { Award } from 'lucide-react';
 
 export default function HomePage() {
   const { items, filterByType } = useMediaStore();
-  
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
   // Masterpieces: items in the Masterpieces collection
   const masterpieces = items.filter((item) => item.collections && item.collections.includes('Masterpieces'));
   

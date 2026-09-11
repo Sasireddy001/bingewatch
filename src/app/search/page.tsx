@@ -9,6 +9,7 @@ import { AdvancedFilters } from '@/components/admin/AdvancedFilters';
 
 export default function SearchPage() {
   const { searchItems, items, advancedFilter } = useMediaStore();
+  const [isMounted, setIsMounted] = useState(false);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedType, setSelectedType] = useState<MediaType | 'all'>('all');
@@ -22,6 +23,15 @@ export default function SearchPage() {
     rating?: { min?: number; max?: number };
     year?: { min?: number; max?: number };
   }>({});
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
 
   // Debounce search query
   useEffect(() => {

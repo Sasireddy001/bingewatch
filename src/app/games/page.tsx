@@ -1,16 +1,27 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Gamepad2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 
 export default function GamesPage() {
   const { items, filterByType } = useMediaStore();
-  const games = filterByType('game');
+  const [isMounted, setIsMounted] = useState(false);
   const [sortBy, setSortBy] = useState<'recent' | 'rating' | 'title' | 'year' | 'genre'>('recent');
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  const games = filterByType('game');
 
   const sortedGames = [...games].sort((a, b) => {
     switch (sortBy) {

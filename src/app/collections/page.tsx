@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Folder, Sparkles, Film } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -7,6 +8,16 @@ import Link from 'next/link';
 
 export default function CollectionsPage() {
   const { collections, filterByCollection, items } = useMediaStore();
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
 
   // Use actual collections from the store
   const allCollections = collections.map(collection => ({
@@ -111,7 +122,7 @@ export default function CollectionsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <a href={`/collections/${collection.id}`} style={{ display: 'block', textDecoration: 'none' }}>
+                  <Link href={`/collections/${collection.name}`} style={{ display: 'block', textDecoration: 'none' }}>
                     <div style={{ height: '176px', position: 'relative', overflow: 'hidden', borderRadius: '12px', backgroundColor: '#171717', border: '1px solid #262626', transition: 'all 0.3s' }}>
                       {/* Color Background */}
                       <div style={{ position: 'absolute', inset: 0, background: color, opacity: 0.1 }} />
@@ -152,7 +163,7 @@ export default function CollectionsPage() {
                         </div>
                       </div>
                     </div>
-                  </a>
+                  </Link>
                 </motion.div>
               );
             })}

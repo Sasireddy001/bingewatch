@@ -3895,11 +3895,28 @@ const showcaseItems: MediaItem[] = [
   };
 }) as MediaItem[];
 
+// Extract unique collections from showcaseItems to initialize collections
+const uniqueCollections = new Set<string>();
+showcaseItems.forEach(item => {
+  if (item.collections) {
+    item.collections.forEach(collection => uniqueCollections.add(collection));
+  }
+});
+
+const initialCollections: Collection[] = Array.from(uniqueCollections).map((name, index) => ({
+  id: `collection-${index}`,
+  name,
+  description: `Personal collection: ${name}`,
+  color: '#a855f7',
+  icon: '📁',
+  createdAt: new Date(),
+}));
+
 export const useMediaStore = create<MediaStore>()(
   persist(
     (set, get) => ({
       items: showcaseItems,
-      collections: [],
+      collections: initialCollections,
 
   addItem: (item) => {
     // Duplicate Detection: Check if item already exists
@@ -4495,14 +4512,14 @@ export const useMediaStore = create<MediaStore>()(
 {
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
-  version: 6,
+  version: 7,
   migrate: (persistedState: any, version: number) => {
     console.log('=== MEDIA STORE MIGRATION ===');
-    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 6 });
+    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 7 });
     
-    // Force complete reload for version 6 to ensure audioAssetId field exists
-    if (version <= 5) {
-      console.log('[MediaStore] Force reloading from initial data to ensure audioAssetId field exists');
+    // Force complete reload for version 7 to ensure collections are initialized from items
+    if (version <= 6) {
+      console.log('[MediaStore] Force reloading from initial data to ensure collections are initialized from items');
       // Return undefined to clear persisted state and reload from initial data
       return undefined;
     }

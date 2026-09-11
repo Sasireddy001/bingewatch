@@ -1,20 +1,31 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Film } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function MoviesPage() {
   const { items, filterByType } = useMediaStore();
-  const movies = filterByType('movie');
+  const [isMounted, setIsMounted] = useState(false);
   const [viewBy, setViewBy] = useState<'all' | 'director' | 'genre' | 'language' | 'year'>('all');
   const [selectedDirector, setSelectedDirector] = useState<string>('');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  const movies = filterByType('movie');
 
   // Get unique values for filters (normalized)
   const genres = [...new Set(movies.flatMap(item => item.genres))];

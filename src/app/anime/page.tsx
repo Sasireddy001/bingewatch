@@ -1,20 +1,31 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Tv } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function AnimePage() {
   const { items, filterByType } = useMediaStore();
-  const anime = filterByType('anime');
+  const [isMounted, setIsMounted] = useState(false);
   const [viewBy, setViewBy] = useState<'all' | 'studio' | 'genre' | 'language' | 'episodes' | 'year'>('all');
   const [selectedStudio, setSelectedStudio] = useState<string>('');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  const anime = filterByType('anime');
 
   // Get unique values for filters (normalized)
   const genres = [...new Set(anime.flatMap(item => item.genres))];
