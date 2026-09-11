@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { get } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,53 +32,46 @@ export async function GET(
       return NextResponse.json({ error: 'BLOB_READ_WRITE_TOKEN is missing' }, { status: 500 });
     }
 
-    // Use list to find the blob and get its downloadUrl
-    const { list } = await import('@vercel/blob');
-    const { blobs } = await list({ prefix: 'audio' });
-    const blob = blobs.find(b => b.pathname === blobPath);
+    // Use Vercel Blob's get function to fetch the blob
+    // This handles authentication properly in the server context
+    const result = await get(blobPath);
     
-    if (!blob) {
-      console.error('[AudioProxy] Blob not found:', blobPath);
-      return NextResponse.json({ error: 'Blob not found' }, { status: 404 });
-    }
-    
-    console.log('[AudioProxy] Blob found:', {
-      pathname: blob.pathname,
-      size: blob.size,
-      uploadedAt: blob.uploadedAt,
-      downloadUrl: blob.downloadUrl,
+    console.log('[AudioProxy] Blob fetched:', {
+      statusCode: result.statusCode,
     });
 
-    // Fetch using the downloadUrl (signed URL) from the server
-    // The server has BLOB_READ_WRITE_TOKEN, so this will work
-    const response = await fetch(blob.downloadUrl);
-    
-    console.log('[AudioProxy] Fetch response status:', response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('[AudioProxy] Fetch failed:', response.status, response.statusText, errorText);
-      return NextResponse.json({ 
-        error: 'Failed to fetch audio', 
-        status: response.status, 
-        details: errorText,
-        downloadUrl: blob.downloadUrl,
-        blobPath,
-      }, { status: response.status });
+    if (!result || result.statusCode !== 200) {
+      console.error('[AudioProxy] Failed to fetch blob');
+      return NextResponse.json({ error: 'Failed to fetch blob' }, { status: 404 });
     }
 
-    const arrayBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get('Content-Type') || 'audio/mpeg';
-
-    console.log('[AudioProxy] Successfully fetched audio:', {
+    // Convert the stream to ArrayBuffer
+    const chunks: Uint8Array[] = [];
+    const reader = result.stream.getReader();
+    let totalLength = 0;
+    
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      totalLength += value.length;
+    }
+    
+    const arrayBuffer = new Uint8Array(totalLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      arrayBuffer.set(chunk, offset);
+      offset += chunk.length;
+    }
+    
+    console.log('[AudioProxy] Successfully converted to ArrayBuffer:', {
       size: arrayBuffer.byteLength,
-      contentType
     });
 
     // Return the audio with proper headers
     return new NextResponse(arrayBuffer, {
       headers: {
-        'Content-Type': contentType,
+        'Content-Type': 'audio/mpeg',
         'Content-Length': arrayBuffer.byteLength.toString(),
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes',
