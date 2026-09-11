@@ -226,6 +226,10 @@ export default function MiniPlayer() {
   return (
     <>
       <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
         .miniplayer-progress { display: none; }
         .miniplayer-volume { display: none; }
         .miniplayer-close { display: none; }
@@ -335,7 +339,7 @@ export default function MiniPlayer() {
                 {isPlaying ? (
                   <Pause style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
                 ) : isBuffering ? (
-                  <Loader2 style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)', className: 'animate-spin' }} />
+                  <Loader2 style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)', animation: 'spin 1s linear infinite' }} />
                 ) : (
                   <Play style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
                 )}
