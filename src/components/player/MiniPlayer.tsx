@@ -29,10 +29,7 @@ export default function MiniPlayer() {
 
   // Log when component mounts
   useEffect(() => {
-    console.log('[AUDIO] MiniPlayer component mounted');
-    return () => {
-      console.log('[AUDIO] MiniPlayer component unmounted');
-    };
+    return () => {};
   }, []);
 
   useEffect(() => {
@@ -52,98 +49,36 @@ export default function MiniPlayer() {
     const audioUrl = currentTrack.audioAssetId;
     const hasValidAudio = audioUrl && audioUrl.trim().length > 0;
 
-    console.log('=== AUDIO ELEMENT STATE CHANGE ===');
-    console.log('[AUDIO] Track ID:', currentTrack.id);
-    console.log('[AUDIO] Track title:', currentTrack.title);
-    console.log('[AUDIO] Audio URL:', audioUrl);
-    console.log('[AUDIO] Has valid audio:', hasValidAudio);
-    console.log('[AUDIO] Is playing:', isPlaying);
-    console.log('[AUDIO] Has audioAssetId:', 'audioAssetId' in currentTrack);
-    console.log('[AUDIO] Current src:', audioRef.current.src);
-    console.log('[AUDIO] Current currentTime:', audioRef.current.currentTime);
+    // Only reload if the URL actually changed
+    if (audioRef.current.src === audioUrl) {
+      return;
+    }
 
     if (!hasValidAudio) {
-      console.warn('[AUDIO] No valid audio URL for track:', currentTrack.title);
-      // Clear the audio src to prevent empty string error
       audioRef.current.src = '';
       audioRef.current.load();
       useAudioPlayerStore.getState().pause();
       return;
     }
 
-    console.log('[AUDIO] Setting audio.src to:', audioUrl);
     audioRef.current.src = audioUrl;
-    console.log('[AUDIO] Audio src set, currentSrc:', audioRef.current.src);
-    
-    // Configure audio for better streaming quality
     audioRef.current.preload = 'auto';
     audioRef.current.crossOrigin = 'anonymous';
-    
     audioRef.current.load();
 
-    console.log('[STEP 6] Audio loaded, currentSrc:', audioRef.current.currentSrc);
-
-    // Add event listeners for debugging
-    const handleLoadStart = () => console.log('[AUDIO] loadstart');
-    const handleLoadedMetadata = () => console.log('[AUDIO] loadedmetadata');
-    const handleCanPlay = () => console.log('[AUDIO] canplay');
-    const handleCanPlayThrough = () => console.log('[AUDIO] canplaythrough');
-    const handleProgress = () => {
-      if (audioRef.current && audioRef.current.buffered && audioRef.current.buffered.length > 0) {
-        const bufferedEnd = audioRef.current.buffered.end(0);
-        const duration = audioRef.current.duration || 0;
-        const currentTime = audioRef.current.currentTime;
-        const bufferedPercent = (bufferedEnd / duration) * 100;
-        const remainingBuffer = bufferedEnd - currentTime;
-        
-        // Only log when buffer is low (less than 5 seconds remaining)
-        if (remainingBuffer > 0 && remainingBuffer < 5) {
-          console.log('[AUDIO] progress - LOW BUFFER:', {
-            currentTime: currentTime.toFixed(2),
-            duration: duration.toFixed(2),
-            bufferedEnd: bufferedEnd.toFixed(2),
-            bufferedPercent: bufferedPercent.toFixed(1) + '%',
-            remainingBuffer: remainingBuffer.toFixed(2) + 's',
-          });
-        }
-      }
-    };
-    const handleWaiting = () => {
-      if (audioRef.current) {
-        const currentTime = audioRef.current.currentTime;
-        const duration = audioRef.current.duration;
-        const buffered = audioRef.current.buffered;
-        const readyState = audioRef.current.readyState;
-        const networkState = audioRef.current.networkState;
-        
-        let bufferedEnd = 0;
-        let remainingBuffer = 0;
-        if (buffered && buffered.length > 0) {
-          bufferedEnd = buffered.end(buffered.length - 1);
-          remainingBuffer = bufferedEnd - currentTime;
-        }
-        
-        console.log('[AUDIO] waiting - DIAGNOSTICS:', {
-          currentTime: currentTime.toFixed(2),
-          duration: duration ? duration.toFixed(2) : 'N/A',
-          bufferedEnd: bufferedEnd.toFixed(2),
-          remainingBuffer: remainingBuffer.toFixed(2),
-          readyState: readyState,
-          networkState: networkState,
-          readyStateMeaning: readyState === 0 ? 'HAVE_NOTHING' : readyState === 1 ? 'HAVE_METADATA' : readyState === 2 ? 'HAVE_CURRENT_DATA' : readyState === 3 ? 'HAVE_FUTURE_DATA' : readyState === 4 ? 'HAVE_ENOUGH_DATA' : 'UNKNOWN',
-          networkStateMeaning: networkState === 0 ? 'NETWORK_EMPTY' : networkState === 1 ? 'NETWORK_IDLE' : networkState === 2 ? 'NETWORK_LOADING' : networkState === 3 ? 'NETWORK_NO_SOURCE' : 'UNKNOWN',
-        });
-      }
-    };
-    const handlePlaying = () => console.log('[AUDIO] playing');
+    // Add event listeners
+    const handleLoadStart = () => {};
+    const handleLoadedMetadata = () => {};
+    const handleCanPlay = () => {};
+    const handleCanPlayThrough = () => {};
+    const handleProgress = () => {};
+    const handleWaiting = () => {};
+    const handlePlaying = () => {};
     const handleError = (e: Event) => {
       console.error('[AUDIO] error:', {
         error: audioRef.current?.error,
         errorCode: audioRef.current?.error?.code,
         errorMessage: audioRef.current?.error?.message,
-        networkState: audioRef.current?.networkState,
-        readyState: audioRef.current?.readyState,
-        currentSrc: audioRef.current?.currentSrc
       });
       useAudioPlayerStore.getState().pause();
     };
@@ -157,21 +92,15 @@ export default function MiniPlayer() {
     audioRef.current.addEventListener('playing', handlePlaying);
     audioRef.current.addEventListener('error', handleError);
 
-    console.log('[AUDIO] Adding event listeners');
-
     if (isPlaying) {
-      console.log('[AUDIO] Calling audio.play()');
       audioRef.current.play().catch(err => {
         console.error('[AUDIO] play error:', err);
         useAudioPlayerStore.getState().pause();
       });
-    } else {
-      console.log('[AUDIO] Not calling play() - isPlaying is false');
     }
 
     // Cleanup
     return () => {
-      console.log('[AUDIO] Cleanup - Removing event listeners');
       if (audioRef.current) {
         audioRef.current.removeEventListener('loadstart', handleLoadStart);
         audioRef.current.removeEventListener('loadedmetadata', handleLoadedMetadata);
@@ -183,7 +112,7 @@ export default function MiniPlayer() {
         audioRef.current.removeEventListener('error', handleError);
       }
     };
-  }, [currentTrack?.id, currentTrack?.audioAssetId, isPlaying]);
+  }, [currentTrack?.id, currentTrack?.audioAssetId]);
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
@@ -250,7 +179,6 @@ export default function MiniPlayer() {
         >
           <audio
             ref={audioRef}
-            src={currentTrack.audioAssetId && currentTrack.audioAssetId.trim().length > 0 ? currentTrack.audioAssetId : undefined}
             onTimeUpdate={handleTimeUpdate}
             onEnded={next}
             preload="auto"
