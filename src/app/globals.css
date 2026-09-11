@@ -363,28 +363,30 @@
     right: 0;
     background: rgba(10, 10, 10, 0.98);
     backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: '1px solid rgba(255, 255, 255, 0.08)';
     padding: 12px 24px;
     z-index: 49;
   }
 }
 
-/* Logo responsive sizing */
-@media (max-width: 375px) {
-  nav img[alt="SasiHub"] {
+/* Mobile logo - show only SVG mark on small screens */
+@media (max-width: 480px) {
+  nav a span:last-child {
+    display: none;
+  }
+  nav a svg {
+    width: 28px !important;
     height: 28px !important;
   }
 }
 
-@media (min-width: 376px) and (max-width: 480px) {
-  nav img[alt="SasiHub"] {
-    height: 32px !important;
-  }
-}
-
 @media (min-width: 481px) and (max-width: 768px) {
-  nav img[alt="SasiHub"] {
-    height: 34px !important;
+  nav a span:last-child {
+    display: inline;
+  }
+  nav a svg {
+    width: 30px !important;
+    height: 30px !important;
   }
 }
 

@@ -5,7 +5,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Image from 'next/image';
 
 const navItems = [
   { href: '/', label: 'Home' },
@@ -36,36 +35,61 @@ export default function Navigation() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', height: '72px', width: '100%' }}>
           {/* Left: Brand */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-            <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', transition: 'opacity 0.2s' }}
+            <Link 
+              href="/" 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                textDecoration: 'none', 
+                transition: 'all 0.2s',
+                gap: '10px'
+              }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.opacity = '0.85';
+                e.currentTarget.style.opacity = '0.9';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.opacity = '1';
               }}
             >
-              <div style={{ 
-                position: 'relative',
-                height: '36px',
-                width: '140px',
-                display: 'flex',
-                alignItems: 'center',
-                overflow: 'hidden'
-              }}>
-                <Image
-                  src="/sasihub-logo.png"
-                  alt="SasiHub"
-                  width={140}
-                  height={36}
-                  style={{
-                    height: '100%',
-                    width: 'auto',
-                    objectFit: 'contain',
-                    objectPosition: 'left center'
-                  }}
-                  priority
+              {/* Stylized S mark with subtle play/film-strip motif */}
+              <svg 
+                width="32" 
+                height="32" 
+                viewBox="0 0 32 32" 
+                fill="none" 
+                xmlns="http://www.w3.org/2000/svg"
+                style={{ flexShrink: 0 }}
+                aria-hidden="true"
+              >
+                <path 
+                  d="M8 4 L8 14 L14 14 M8 14 L8 24 M14 8 L14 18 L20 18 M14 18 L14 22" 
+                  stroke="url(#gradient)" 
+                  strokeWidth="2.5" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
                 />
-              </div>
+                <defs>
+                  <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#a855f7" />
+                    <stop offset="100%" stopColor="#ec4899" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              
+              {/* SasiHub wordmark */}
+              <span 
+                style={{ 
+                  fontSize: '22px',
+                  fontWeight: '800',
+                  color: '#ffffff',
+                  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1,
+                  textTransform: 'none'
+                }}
+              >
+                <span style={{ color: '#fafafa' }}>Sasi</span><span style={{ color: '#a855f7' }}>Hub</span>
+              </span>
             </Link>
           </div>
 
@@ -79,7 +103,7 @@ export default function Navigation() {
                   fontSize: '13px',
                   fontWeight: '500',
                   color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
                   textDecoration: 'none',
                   transition: 'all 0.2s',
                   whiteSpace: 'nowrap',
@@ -120,7 +144,7 @@ export default function Navigation() {
                   fontSize: '12px',
                   fontWeight: '500',
                   color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
                   textDecoration: 'none',
                   transition: 'all 0.2s',
                   whiteSpace: 'nowrap',
