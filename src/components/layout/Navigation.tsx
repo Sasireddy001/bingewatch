@@ -141,8 +141,8 @@ export default function Navigation() {
             ))}
           </div>
 
-          {/* Right: Mobile Navigation - Horizontal scroll in same row */}
-          <div className="mobile-nav hide-scrollbar" style={{ display: 'none', alignItems: 'center', gap: '6px', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', justifyContent: 'flex-end', minWidth: 0, maxWidth: '100%' }}>
+          {/* Center: Mobile Navigation - Horizontal scroll in same row */}
+          <div className="mobile-nav hide-scrollbar" style={{ display: 'none', alignItems: 'center', gap: '6px', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', justifyContent: 'flex-end', minWidth: 0, width: '100%' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -178,6 +178,9 @@ export default function Navigation() {
               </Link>
             ))}
           </div>
+
+          {/* Right: Empty balancing space for desktop */}
+          <div className="desktop-spacer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }} />
         </div>
       </div>
     </nav>
