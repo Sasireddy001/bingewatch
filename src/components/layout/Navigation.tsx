@@ -75,7 +75,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Desktop */}
-          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', flex: 1, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', marginLeft: '24px' }}>
+          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', marginLeft: 'auto', marginRight: 'auto', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
