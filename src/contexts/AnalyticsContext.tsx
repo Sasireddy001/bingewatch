@@ -72,12 +72,14 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     if (!visitorId) {
       const newId = generateVisitorId();
       localStorage.setItem('visitorId', newId);
-      setUniqueVisitors((prev) => prev + 1);
-      // Save immediately
+      
+      // Increment unique visitors count
       const currentData = localStorage.getItem('analytics');
       const data = currentData ? JSON.parse(currentData) : {};
-      data.uniqueVisitors = (data.uniqueVisitors || 0) + 1;
+      const newCount = (data.uniqueVisitors || 0) + 1;
+      data.uniqueVisitors = newCount;
       localStorage.setItem('analytics', JSON.stringify(data));
+      setUniqueVisitors(newCount);
     }
 
     // Update last visitor timestamp on every load
@@ -102,56 +104,48 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       };
 
       // Track title views
+      let newTitleViews = titleViews;
       if (title) {
-        setTitleViews((prev) => {
-          const newTitleViews = {
-            ...prev,
-            [title]: (prev[title] || 0) + 1,
-          };
-          
-          // Update most viewed title
-          const topTitle = Object.entries(newTitleViews)
-            .sort((a, b) => b[1] - a[1])[0];
-          if (topTitle) {
-            setMostViewedTitle(topTitle[0]);
-          }
-          
-          return newTitleViews;
-        });
+        newTitleViews = {
+          ...titleViews,
+          [title]: (titleViews[title] || 0) + 1,
+        };
+        
+        // Update most viewed title
+        const topTitle = Object.entries(newTitleViews)
+          .sort((a, b) => b[1] - a[1])[0];
+        if (topTitle) {
+          setMostViewedTitle(topTitle[0]);
+        }
       }
 
       // Track collection views
+      let newCollectionViews = collectionViews;
       if (page.startsWith('/collections')) {
         const collectionName = page.split('/').pop() || 'Collections';
-        setCollectionViews((prev) => {
-          const newCollectionViews = {
-            ...prev,
-            [collectionName]: (prev[collectionName] || 0) + 1,
-          };
-          
-          // Update most viewed collection
-          const topCollection = Object.entries(newCollectionViews)
-            .sort((a, b) => b[1] - a[1])[0];
-          if (topCollection) {
-            setMostViewedCollection(topCollection[0]);
-          }
-          
-          return newCollectionViews;
-        });
+        newCollectionViews = {
+          ...collectionViews,
+          [collectionName]: (collectionViews[collectionName] || 0) + 1,
+        };
+        
+        // Update most viewed collection
+        const topCollection = Object.entries(newCollectionViews)
+          .sort((a, b) => b[1] - a[1])[0];
+        if (topCollection) {
+          setMostViewedCollection(topCollection[0]);
+        }
       }
 
-      // Save to localStorage (outside the state update)
-      setTimeout(() => {
-        const stored = localStorage.getItem('analytics');
-        const data = stored ? JSON.parse(stored) : {};
-        data.pageViews = newPageViews;
-        data.titleViews = titleViews;
-        data.collectionViews = collectionViews;
-        data.mostViewedTitle = mostViewedTitle;
-        data.mostViewedCollection = mostViewedCollection;
-        data.lastVisitorTimestamp = lastVisitorTimestamp;
-        localStorage.setItem('analytics', JSON.stringify(data));
-      }, 0);
+      // Save to localStorage
+      const stored = localStorage.getItem('analytics');
+      const data = stored ? JSON.parse(stored) : {};
+      data.pageViews = newPageViews;
+      data.titleViews = newTitleViews;
+      data.collectionViews = newCollectionViews;
+      data.mostViewedTitle = topTitle ? Object.entries(newTitleViews).sort((a, b) => b[1] - a[1])[0][0] : mostViewedTitle;
+      data.mostViewedCollection = topCollection ? Object.entries(newCollectionViews).sort((a, b) => b[1] - a[1])[0][0] : mostViewedCollection;
+      data.lastVisitorTimestamp = lastVisitorTimestamp;
+      localStorage.setItem('analytics', JSON.stringify(data));
 
       return newPageViews;
     });
