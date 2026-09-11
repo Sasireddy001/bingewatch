@@ -130,7 +130,7 @@ export async function POST(request: Request) {
     watchHistory: [],
     providerMetadata: ${JSON.stringify(item.providerMetadata)},
     createdAt: new Date(),
-    updatedAt: new Date(),
+    updatedAt: new Date()
   }`;
     }).join(',\n');
 
@@ -407,7 +407,13 @@ function validateTypeScriptSyntax(code: string): string | null {
 }
 
 function escapeTypeScriptString(str: string): string {
-  return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+  if (!str) return '';
+  return str
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/\t/g, '\\t');
 }
 
 function generateTypeScriptSnippet(items: any[]): string {
@@ -438,7 +444,7 @@ function generateTypeScriptSnippet(items: any[]): string {
     watchHistory: [],
     providerMetadata: ${JSON.stringify(item.providerMetadata)},
     createdAt: new Date(),
-    updatedAt: new Date(),
+    updatedAt: new Date()
   }`;
   }).join(',\n');
 }
