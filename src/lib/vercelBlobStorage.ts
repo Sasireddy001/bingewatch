@@ -21,18 +21,16 @@ export async function uploadAudioFile(
       fileType: file.type
     });
 
-    // Upload to Vercel Blob Storage with private access
+    // Upload to Vercel Blob Storage with public access to avoid authentication issues
     const blob = await put(storageKey, file, {
-      access: 'private',
+      access: 'public',
       contentType: file.type,
     });
 
     console.log('[VercelBlobStorage] Upload successful:', blob);
 
-    // Return the proxy URL for playback
-    // Use just the filename for the proxy path
-    const proxyPath = fileName;
-    return { storageKey, publicUrl: `/api/audio/${proxyPath}`, downloadUrl: blob.downloadUrl };
+    // Return the public URL directly - no proxy needed
+    return { storageKey, publicUrl: blob.url, downloadUrl: blob.url };
   } catch (error) {
     console.error('[VercelBlobStorage] Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Upload failed';

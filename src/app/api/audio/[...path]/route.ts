@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { get } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,50 +31,12 @@ export async function GET(
       return NextResponse.json({ error: 'BLOB_READ_WRITE_TOKEN is missing' }, { status: 500 });
     }
 
-    // Use Vercel Blob's get function to fetch the blob
-    const result = await get(blobPath);
-    
-    console.log('[AudioProxy] Blob fetched:', {
-      statusCode: result.statusCode,
-    });
-
-    if (!result || result.statusCode !== 200) {
-      console.error('[AudioProxy] Failed to fetch blob');
-      return NextResponse.json({ error: 'Failed to fetch blob' }, { status: 404 });
-    }
-
-    // Convert the stream to ArrayBuffer
-    const chunks: Uint8Array[] = [];
-    const reader = result.stream.getReader();
-    let totalLength = 0;
-    
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      totalLength += value.length;
-    }
-    
-    const arrayBuffer = new Uint8Array(totalLength);
-    let offset = 0;
-    for (const chunk of chunks) {
-      arrayBuffer.set(chunk, offset);
-      offset += chunk.length;
-    }
-    
-    console.log('[AudioProxy] Successfully converted to ArrayBuffer:', {
-      size: arrayBuffer.byteLength,
-    });
-
-    // Return the blob with proper headers
-    return new NextResponse(arrayBuffer, {
-      headers: {
-        'Content-Type': 'audio/mpeg',
-        'Content-Length': arrayBuffer.byteLength.toString(),
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'Accept-Ranges': 'bytes',
-      },
-    });
+    // Since we're using public access, we can redirect to the public URL
+    // But for now, return an error since we're not using the proxy anymore
+    return NextResponse.json({ 
+      error: 'Proxy not needed - using public URLs directly',
+      note: 'Audio files are now uploaded with public access',
+    }, { status: 200 });
   } catch (error: any) {
     console.error('[AudioProxy] Error:', error);
     return NextResponse.json({ 
