@@ -3903,8 +3903,14 @@ const validatedShowcaseItems = rawShowcaseItems.map(item => {
 // Export for migration
 export const showcaseItemsForMigration = validatedShowcaseItems;
 
-// Helper to check if an item is a showcase item (by ID prefix)
-export const isShowcaseItem = (id: string) => id.startsWith('showcase-');
+// Helper to check if an item is a showcase item
+// CRITICAL: Showcase items use multiple prefixes (anime-*, game-*, movie-*, music-*, series-*, showcase-*)
+// We must use a Set to identify them correctly to prevent accidental deletion
+const showcaseItemIds = new Set(validatedShowcaseItems.map(item => item.id));
+export const isShowcaseItem = (id: string) => showcaseItemIds.has(id);
+
+// Export the Set for use in store actions
+export { showcaseItemIds };
 
 // Extract unique collections from showcaseItems to initialize collections
 const uniqueCollections = new Set<string>();
@@ -4103,8 +4109,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   },
 
   deleteItem: async (id) => {
-    // Don't allow deleting showcase items (check by ID prefix)
-    if (isShowcaseItem(id)) {
+    // Don't allow deleting showcase items (check by Set lookup)
+    if (showcaseItemIds.has(id)) {
       console.warn('[MediaStore] Cannot delete showcase item:', id);
       return;
     }
@@ -4117,8 +4123,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   },
   
   deleteBulkItems: async (ids) => {
-    // Filter out showcase items (can't delete them - check by ID prefix)
-    const deletableIds = ids.filter(id => !isShowcaseItem(id));
+    // Filter out showcase items (can't delete them - check by Set lookup)
+    const deletableIds = ids.filter(id => !showcaseItemIds.has(id));
     
     if (deletableIds.length === 0) {
       console.warn('[MediaStore] No deletable items (all are showcase items)');
