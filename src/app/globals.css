@@ -347,31 +347,33 @@
 }
 
 /* Hide mobile navigation on desktop */
-@media (min-width: 769px) {
-  .mobile-nav {
+/* Desktop navigation - hide on mobile */
+@media (max-width: 768px) {
+  .desktop-nav {
+    display: none !important;
+  }
+  .desktop-spacer {
     display: none !important;
   }
 }
 
-/* Mobile navigation - show horizontal scroll on small screens */
+/* Mobile menu button - show on mobile */
 @media (max-width: 768px) {
-  .mobile-nav {
+  .mobile-menu-button {
     display: flex !important;
-    position: fixed;
-    top: 72px;
-    left: 0;
-    right: 0;
-    background: rgba(10, 10, 10, 0.98);
-    backdrop-filter: blur(20px);
-    border-bottom: '1px solid rgba(255, 255, 255, 0.08)';
-    padding: 12px 24px;
-    z-index: 49;
   }
 }
 
-/* Mobile logo - show only SVG mark on small screens */
+/* Mobile menu overlay - show when open */
+@media (max-width: 768px) {
+  .mobile-menu-overlay {
+    display: flex !important;
+  }
+}
+
+/* Mobile logo - show only SVG mark on very small screens */
 @media (max-width: 480px) {
-  nav a span:last-child {
+  nav a .desktop-wordmark {
     display: none;
   }
   nav a svg {
@@ -381,7 +383,7 @@
 }
 
 @media (min-width: 481px) and (max-width: 768px) {
-  nav a span:last-child {
+  nav a .desktop-wordmark {
     display: inline;
   }
   nav a svg {
