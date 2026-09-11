@@ -472,3 +472,16 @@
     padding: 0 32px;
   }
 }
+
+/* Logo responsive sizing */
+@media (max-width: 375px) {
+  nav img[alt="SasiHub"] {
+    height: 24px !important;
+  }
+}
+
+@media (min-width: 376px) and (max-width: 480px) {
+  nav img[alt="SasiHub"] {
+    height: 28px !important;
+  }
+}
