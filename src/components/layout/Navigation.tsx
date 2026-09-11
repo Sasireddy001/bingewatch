@@ -5,7 +5,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Award } from 'lucide-react';
+import Image from 'next/image';
 
 const navItems = [
   { href: '/', label: 'Home' },
@@ -35,42 +35,27 @@ export default function Navigation() {
       <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', height: '64px', width: '100%', position: 'relative' }}>
           {/* Left: Brand - Fixed Position */}
-          <div style={{ position: 'absolute', left: 0, flexShrink: 0 }}>
-            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-              <div style={{ 
-                width: 'clamp(24px, 4vw, 36px)', 
-                height: 'clamp(24px, 4vw, 36px)', 
-                borderRadius: '8px', 
-                background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(229, 9, 20, 0.3)',
-                transition: 'transform 0.2s, box-shadow 0.2s'
+          <div style={{ position: 'absolute', left: 0, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', transition: 'opacity 0.2s' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.opacity = '0.9';
               }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'scale(1.05)';
-                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(229, 9, 20, 0.4)';
+              onMouseLeave={(e) => {
+                e.currentTarget.style.opacity = '1';
+              }}
+            >
+              <Image
+                src="/sasihub-logo.png"
+                alt="SasiHub"
+                width={180}
+                height={40}
+                style={{
+                  height: 'clamp(28px, 3.5vw, 40px)',
+                  width: 'auto',
+                  objectFit: 'contain'
                 }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(229, 9, 20, 0.3)';
-                }}
-              >
-                <Award style={{ width: 'clamp(18px, 2.2vw, 24px)', height: 'clamp(18px, 2.2vw, 24px)', color: '#ffffff' }} />
-              </div>
-              <span 
-                style={{ 
-                  fontSize: 'clamp(14px, 2vw, 22px)',
-                  fontWeight: '800',
-                  color: '#ffffff',
-                  fontFamily: 'Inter, sans-serif',
-                  letterSpacing: '-0.03em',
-                  lineHeight: 1
-                }}
-              >
-                SasiHub
-              </span>
+                priority
+              />
             </Link>
           </div>
 
