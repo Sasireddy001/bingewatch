@@ -254,7 +254,7 @@ Provider logic is isolated in `src/lib/providers/`. Each provider has its own mo
 
 ### Vercel Deployment
 
-The application is deployed on Vercel: https://bingewatch-seven.vercel.app/
+The application is deployed on Vercel: https://bingewatch-sasihub.vercel.app/
 
 To deploy your own version:
 

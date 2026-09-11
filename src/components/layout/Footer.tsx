@@ -44,7 +44,7 @@ export function Footer() {
               <Code style={{ width: 'clamp(18px, 2.2vw, 20px)', height: 'clamp(18px, 2.2vw, 20px)' }} />
             </a>
             <a
-              href="https://bingewatch-seven.vercel.app"
+              href="https://bingewatch-sasihub.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: '#6b7280', transition: 'color 0.2s', textDecoration: 'none' }}
