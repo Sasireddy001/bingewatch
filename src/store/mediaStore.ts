@@ -462,7 +462,7 @@ const showcaseItems: MediaItem[] = [
     category: 'Sci-Fi & Fantasy',
     description: 'Nine noble families fight for control over the lands of Westeros, while an ancient enemy returns.',
     poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
+    banner: 'https://image.tmdb.org/t/p/original/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg',
     releaseYear: 2011,
     status: 'Returning Series',
     personalRating: 9.0,
