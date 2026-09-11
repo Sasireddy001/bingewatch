@@ -5,6 +5,17 @@ import { useMediaStore } from '@/store/mediaStore';
 import { Music, Upload, Play, Check, X, Loader2, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+// Client-side logger that sends logs to server
+const logToServer = (type: string, data: any) => {
+  console.log(`[${type}]`, data);
+  // Send to server for Vercel dashboard visibility
+  fetch('/api/debug/logs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type, data, timestamp: new Date().toISOString() }),
+  }).catch(err => console.error('Failed to send logs to server:', err));
+};
+
 export default function MusicManager() {
   const { items, filterByType, updateItem } = useMediaStore();
   const music = filterByType('music');
@@ -37,13 +48,16 @@ export default function MusicManager() {
       return;
     }
 
-    console.log('=== UPLOAD START ===');
-    console.log('[MusicManager] File selected:', file.name, file.size, file.type);
-    console.log('[MusicManager] Track ID:', trackId);
+    logToServer('UPLOAD_START', {
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      trackId,
+    });
     
     // Log track state before upload
     const trackBefore = music.find(t => t.id === trackId);
-    console.log('[MusicManager] Track BEFORE upload:', trackBefore ? {
+    logToServer('TRACK_BEFORE_UPLOAD', trackBefore ? {
       id: trackBefore.id,
       title: trackBefore.title,
       audioAssetId: trackBefore.audioAssetId,
@@ -105,27 +119,26 @@ export default function MusicManager() {
 
       const data = await response.json();
 
-      console.log('[MusicManager] Upload response:', data);
-      console.log('[MusicManager] Response success:', data.success);
-      console.log('[MusicManager] Audio asset:', data.audioAsset);
+      logToServer('UPLOAD_RESPONSE', data);
 
       if (data.success) {
         // Update the track with audio asset URL
-        console.log('=== UPDATE ITEM START ===');
-        console.log('[MusicManager] Updating track with audio URL:', data.audioAsset.publicUrl);
-        console.log('[MusicManager] Track ID:', trackId);
+        logToServer('UPDATE_ITEM_START', {
+          audioUrl: data.audioAsset.publicUrl,
+          trackId,
+        });
         
         updateItem(trackId, {
           audioAssetId: data.audioAsset.publicUrl, // Store the proxy URL for playback
         });
 
-        console.log('=== UPDATE ITEM CALLED ===');
+        logToServer('UPDATE_ITEM_CALLED', { trackId });
 
         // Verify the update was applied
         setTimeout(() => {
           const { items } = useMediaStore.getState();
           const updatedTrack = items.find(i => i.id === trackId);
-          console.log('[MusicManager] VERIFICATION - Track after update:', {
+          logToServer('VERIFICATION_AFTER_UPDATE', {
             id: updatedTrack?.id,
             audioAssetId: updatedTrack?.audioAssetId,
             hasAudioAssetId: updatedTrack ? 'audioAssetId' in updatedTrack : false,
@@ -135,11 +148,11 @@ export default function MusicManager() {
         setPreviewUrl(data.audioAsset.publicUrl);
         alert('Audio uploaded successfully!');
       } else {
-        console.error('Upload failed:', data.error);
+        logToServer('UPLOAD_FAILED', { error: data.error });
         alert('Upload failed: ' + data.error);
       }
     } catch (error) {
-      console.error('Upload error:', error);
+      logToServer('UPLOAD_ERROR', { error: String(error) });
       alert('Upload failed');
     } finally {
       setUploadingTrackId(null);
