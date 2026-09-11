@@ -5,7 +5,7 @@ import { Star, Play } from 'lucide-react';
 import Link from 'next/link';
 import { useMediaStore } from '@/store/mediaStore';
 import { useAudioPlayerStore } from '@/store/audioPlayerStore';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 interface MusicSongCardProps {
@@ -31,6 +31,25 @@ export default function MusicSongCard({
   const { playTrack, currentTrack, isPlaying } = useAudioPlayerStore();
   const [isHovering, setIsHovering] = useState(false);
 
+  // STEP 4: Log store state on mount
+  useEffect(() => {
+    console.log('=== STEP 4: PAGE LOAD ===');
+    console.log('[STEP 4] Track ID:', id);
+    const track = items.find(item => item.id === id);
+    console.log('[STEP 4] Track:', track ? {
+      id: track.id,
+      title: track.title,
+      audioAssetId: track.audioAssetId,
+      hasAudioAssetId: 'audioAssetId' in track,
+    } : 'NOT FOUND');
+    console.log('[STEP 4] All music items:', items.filter(i => i.type === 'music').map(i => ({
+      id: i.id,
+      title: i.title,
+      audioAssetId: i.audioAssetId,
+      hasAudioAssetId: 'audioAssetId' in i,
+    })));
+  }, [id, items]);
+
   const track = items.find(item => item.id === id);
   const isCurrentTrack = currentTrack?.id === id;
   const isCurrentlyPlaying = isCurrentTrack && isPlaying;
@@ -39,29 +58,28 @@ export default function MusicSongCard({
     e.preventDefault();
     e.stopPropagation();
 
-    console.log('[MusicSongCard] Play clicked:', {
-      id,
-      title,
-      hasTrack: !!track,
-      isCurrentTrack,
-      isPlaying,
-      audioAssetId: track?.audioAssetId
-    });
+    console.log('=== STEP 5: PLAY CLICKED ===');
+    console.log('[STEP 5] Track ID:', id);
+    console.log('[STEP 5] Track title:', title);
+    console.log('[STEP 5] Has track:', !!track);
+    console.log('[STEP 5] Track audioAssetId:', track?.audioAssetId);
+    console.log('[STEP 5] Is current track:', isCurrentTrack);
+    console.log('[STEP 5] Is playing:', isPlaying);
 
     if (!track) {
-      console.error('[MusicSongCard] No track found for id:', id);
+      console.error('[STEP 5] No track found for id:', id);
       return;
     }
 
     if (!track.audioAssetId) {
-      console.error('[MusicSongCard] No audio asset for track:', track.title);
+      console.error('[STEP 5] No audio asset for track:', track.title);
       alert('No audio file uploaded for this track');
       return;
     }
 
     if (isCurrentTrack) {
       // Toggle play/pause for current track
-      console.log('[MusicSongCard] Toggling play/pause for current track');
+      console.log('[STEP 5] Toggling play/pause for current track');
       if (isPlaying) {
         useAudioPlayerStore.getState().pause();
       } else {
@@ -69,7 +87,7 @@ export default function MusicSongCard({
       }
     } else {
       // Play new track
-      console.log('[MusicSongCard] Playing new track:', track.title, 'with URL:', track.audioAssetId);
+      console.log('[STEP 5] Playing new track:', track.title, 'with URL:', track.audioAssetId);
       playTrack(track);
     }
   };

@@ -119,40 +119,74 @@ export default function MusicManager() {
 
       const data = await response.json();
 
-      logToServer('UPLOAD_RESPONSE', data);
+      console.log('=== STEP 1: UPLOAD RESPONSE ===');
+      console.log('[STEP 1] Upload response:', data);
+      console.log('[STEP 1] Track ID:', trackId);
+      console.log('[STEP 1] Audio URL:', data.audioAsset?.publicUrl);
+      console.log('[STEP 1] Download URL:', data.audioAsset?.downloadUrl);
 
       if (data.success) {
-        // Update the track with audio asset URL
-        logToServer('UPDATE_ITEM_START', {
-          audioUrl: data.audioAsset.publicUrl,
-          trackId,
+        console.log('=== STEP 2: BEFORE UPDATE ITEM ===');
+        const trackBefore = music.find(t => t.id === trackId);
+        console.log('[STEP 2] Track before update:', {
+          id: trackBefore?.id,
+          title: trackBefore?.title,
+          audioAssetId: trackBefore?.audioAssetId,
+          hasAudioAssetId: 'audioAssetId' in (trackBefore || {}),
         });
+
+        console.log('=== STEP 2: CALLING UPDATE ITEM ===');
+        console.log('[STEP 2] updateItem(', trackId, ', { audioAssetId:', data.audioAsset.publicUrl, '})');
         
         updateItem(trackId, {
-          audioAssetId: data.audioAsset.publicUrl, // Store the proxy URL for playback
+          audioAssetId: data.audioAsset.publicUrl,
         });
 
-        logToServer('UPDATE_ITEM_CALLED', { trackId });
-
-        // Verify the update was applied
+        console.log('=== STEP 3: AFTER UPDATE ITEM ===');
         setTimeout(() => {
           const { items } = useMediaStore.getState();
-          const updatedTrack = items.find(i => i.id === trackId);
-          logToServer('VERIFICATION_AFTER_UPDATE', {
-            id: updatedTrack?.id,
-            audioAssetId: updatedTrack?.audioAssetId,
-            hasAudioAssetId: updatedTrack ? 'audioAssetId' in updatedTrack : false,
+          const trackAfter = items.find(i => i.id === trackId);
+          console.log('[STEP 3] Track after update:', {
+            id: trackAfter?.id,
+            title: trackAfter?.title,
+            audioAssetId: trackAfter?.audioAssetId,
+            hasAudioAssetId: 'audioAssetId' in (trackAfter || {}),
           });
-        }, 500);
+
+          console.log('=== STEP 3: STORE STATE ===');
+          console.log('[STEP 3] All music items:', items.filter(i => i.type === 'music').map(i => ({
+            id: i.id,
+            title: i.title,
+            audioAssetId: i.audioAssetId,
+            hasAudioAssetId: 'audioAssetId' in i,
+          })));
+
+          console.log('=== STEP 3: LOCALSTORAGE ===');
+          const localStorageData = localStorage.getItem('media-storage');
+          if (localStorageData) {
+            try {
+              const parsed = JSON.parse(localStorageData);
+              console.log('[STEP 3] localStorage version:', parsed.version);
+              const localStorageItem = parsed.state?.items?.find((i: any) => i.id === trackId);
+              console.log('[STEP 3] localStorage track:', localStorageItem ? {
+                id: localStorageItem.id,
+                audioAssetId: localStorageItem.audioAssetId,
+                hasAudioAssetId: 'audioAssetId' in localStorageItem,
+              } : 'NOT FOUND');
+            } catch (e) {
+              console.error('[STEP 3] Failed to parse localStorage:', e);
+            }
+          }
+        }, 100);
 
         setPreviewUrl(data.audioAsset.publicUrl);
         alert('Audio uploaded successfully!');
       } else {
-        logToServer('UPLOAD_FAILED', { error: data.error });
+        console.error('[STEP 1] Upload failed:', data.error);
         alert('Upload failed: ' + data.error);
       }
     } catch (error) {
-      logToServer('UPLOAD_ERROR', { error: String(error) });
+      console.error('[STEP 1] Upload error:', error);
       alert('Upload failed');
     } finally {
       setUploadingTrackId(null);

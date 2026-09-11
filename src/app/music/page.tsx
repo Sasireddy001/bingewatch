@@ -3,7 +3,7 @@
 import { useMediaStore } from '@/store/mediaStore';
 import { Music, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MusicSongCard from '@/components/ui/MusicSongCard';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
@@ -11,6 +11,18 @@ export default function MusicPage() {
   const { items, filterByType } = useMediaStore();
   const music = filterByType('music');
   const [expandedArtists, setExpandedArtists] = useState<Set<string>>(new Set());
+
+  // STEP 4: Log store state on page load
+  useEffect(() => {
+    console.log('=== STEP 4: PAGE LOAD ===');
+    console.log('[STEP 4] All music items:', music.map(i => ({
+      id: i.id,
+      title: i.title,
+      audioAssetId: i.audioAssetId,
+      hasAudioAssetId: 'audioAssetId' in i,
+    })));
+    console.log('[STEP 4] localStorage:', localStorage.getItem('media-storage'));
+  }, [music]);
 
   // Group by artist
   const artistsMap = music.reduce((acc, item) => {

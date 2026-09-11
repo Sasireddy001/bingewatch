@@ -57,18 +57,16 @@ export default function MiniPlayer() {
     const audioUrl = currentTrack.audioAssetId;
     const hasValidAudio = audioUrl && audioUrl.trim().length > 0;
 
-    console.log('=== MINIPLAYER TRACK CHANGE ===');
-    console.log('[MiniPlayer] Track changed:', {
-      trackId: currentTrack.id,
-      trackTitle: currentTrack.title,
-      audioUrl: audioUrl,
-      hasValidAudio: hasValidAudio,
-      isPlaying: isPlaying,
-      hasAudioAssetId: 'audioAssetId' in currentTrack,
-    });
+    console.log('=== STEP 6: MINIPLAYER TRACK CHANGE ===');
+    console.log('[STEP 6] Track ID:', currentTrack.id);
+    console.log('[STEP 6] Track title:', currentTrack.title);
+    console.log('[STEP 6] Audio URL:', audioUrl);
+    console.log('[STEP 6] Has valid audio:', hasValidAudio);
+    console.log('[STEP 6] Is playing:', isPlaying);
+    console.log('[STEP 6] Has audioAssetId:', 'audioAssetId' in currentTrack);
 
     if (!hasValidAudio) {
-      console.warn('[MiniPlayer] No valid audio URL for track:', currentTrack.title);
+      console.warn('[STEP 6] No valid audio URL for track:', currentTrack.title);
       // Clear the audio src to prevent empty string error
       audioRef.current.src = '';
       audioRef.current.load();
@@ -76,7 +74,7 @@ export default function MiniPlayer() {
       return;
     }
 
-    console.log('[MiniPlayer] Setting audio.src to:', audioUrl);
+    console.log('[STEP 6] Setting audio.src to:', audioUrl);
     audioRef.current.src = audioUrl;
     
     // Configure audio for better streaming quality
@@ -85,17 +83,17 @@ export default function MiniPlayer() {
     
     audioRef.current.load();
 
-    console.log('[MiniPlayer] Audio loaded, currentSrc:', audioRef.current.currentSrc);
+    console.log('[STEP 6] Audio loaded, currentSrc:', audioRef.current.currentSrc);
 
     // Add event listeners for debugging and quality monitoring
-    const handleLoadStart = () => console.log('[MiniPlayer] Audio load start');
-    const handleLoadedMetadata = () => console.log('[MiniPlayer] Audio loaded metadata:', {
+    const handleLoadStart = () => console.log('[STEP 8] Audio load start');
+    const handleLoadedMetadata = () => console.log('[STEP 8] Audio loaded metadata:', {
       duration: audioRef.current?.duration,
       readyState: audioRef.current?.readyState,
       networkState: audioRef.current?.networkState
     });
-    const handleCanPlay = () => console.log('[MiniPlayer] Audio can play');
-    const handleCanPlayThrough = () => console.log('[MiniPlayer] Audio can play through (fully buffered)');
+    const handleCanPlay = () => console.log('[STEP 8] Audio can play');
+    const handleCanPlayThrough = () => console.log('[STEP 8] Audio can play through (fully buffered)');
     const handleProgress = () => {
       if (audioRef.current && audioRef.current.buffered && audioRef.current.buffered.length > 0) {
         const bufferedEnd = audioRef.current.buffered.end(0);
@@ -113,7 +111,7 @@ export default function MiniPlayer() {
       useAudioPlayerStore.getState().resume();
     };
     const handleError = (e: Event) => {
-      console.error('[MiniPlayer] Audio error:', {
+      console.error('[STEP 8] Audio error:', {
         error: audioRef.current?.error,
         errorCode: audioRef.current?.error?.code,
         errorMessage: audioRef.current?.error?.message,
