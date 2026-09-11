@@ -29,10 +29,10 @@ export async function uploadAudioFile(
 
     console.log('[VercelBlobStorage] Upload successful:', blob);
 
-    // Return the proxy URL for playback
-    // Use just the filename for the proxy path, the proxy will prepend "audio/"
-    const proxyPath = fileName;
-    return { storageKey, publicUrl: `/api/audio/${proxyPath}`, downloadUrl: blob.downloadUrl };
+    // Return the downloadUrl directly for playback
+    // The downloadUrl is already signed and authenticated by Vercel Blob
+    // No proxy needed
+    return { storageKey, publicUrl: blob.downloadUrl, downloadUrl: blob.downloadUrl };
   } catch (error) {
     console.error('[VercelBlobStorage] Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Upload failed';
