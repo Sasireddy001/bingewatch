@@ -33,7 +33,7 @@ export default function Navigation() {
   return (
     <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', width: '100%', left: 0, right: 0 }}>
       <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px', width: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 48px)', height: '64px', width: '100%' }}>
           {/* Left: Brand */}
           <div style={{ flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
@@ -75,7 +75,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Desktop */}
-          <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1vw, 16px)' }}>
+          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.8vw, 12px)', flex: 1, overflowX: 'auto' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
