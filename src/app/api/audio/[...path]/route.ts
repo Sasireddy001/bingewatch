@@ -37,7 +37,7 @@ export async function GET(
     const result = await get(blobPath, { access: 'private' });
     
     console.log('[AudioProxy] Blob fetched:', {
-      statusCode: result.statusCode,
+      statusCode: result?.statusCode,
     });
 
     if (!result || result.statusCode !== 200) {
