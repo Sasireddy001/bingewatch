@@ -355,19 +355,27 @@
   .desktop-spacer {
     display: none !important;
   }
+  
+  /* Change grid to 2 columns on mobile: logo left (auto), nav right (1fr) */
+  .nav-grid {
+    grid-template-columns: auto 1fr !important;
+  }
 }
 
-/* Mobile menu button - show on mobile */
+/* Mobile navigation - show horizontal scroll in same row on mobile */
 @media (max-width: 768px) {
-  .mobile-menu-button {
+  .mobile-nav {
     display: flex !important;
   }
 }
 
-/* Mobile menu overlay - show when open */
-@media (max-width: 768px) {
-  .mobile-menu-overlay {
-    display: flex !important;
+/* Desktop navigation - show on desktop */
+@media (min-width: 769px) {
+  .mobile-nav {
+    display: none !important;
+  }
+  .nav-grid {
+    grid-template-columns: 1fr auto 1fr !important;
   }
 }
 
