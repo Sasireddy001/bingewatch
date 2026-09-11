@@ -77,7 +77,7 @@ export default function MoviesPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+      <div style={{ maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -113,7 +113,7 @@ export default function MoviesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          style={{ marginBottom: '16px' }}
+          style={{ marginBottom: '24px' }}
         >
           <SegmentedControl
             options={viewOptions}
@@ -136,7 +136,7 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}
           >
             {directors.map((director) => {
               const directorItem = directorsMap[director][0];
@@ -211,7 +211,7 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}
           >
             {languages.map((language) => (
               <motion.div
@@ -269,7 +269,7 @@ export default function MoviesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}
           >
             {genres.map((genre) => (
               <motion.div
@@ -375,7 +375,7 @@ export default function MoviesPage() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
                 data-grid="media"
-                style={{ display: 'grid', gap: '12px', justifyContent: 'start' }}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
               >
                 {displayedMovies.map((item, index) => (
                   <motion.div
