@@ -120,24 +120,43 @@ export default function MusicManager() {
       const data = await response.json();
 
       console.log('=== STEP 1: UPLOAD RESPONSE ===');
-      console.log('[STEP 1] Upload response:', data);
       console.log('[STEP 1] Track ID:', trackId);
       console.log('[STEP 1] Audio URL:', data.audioAsset?.publicUrl);
-      console.log('[STEP 1] Download URL:', data.audioAsset?.downloadUrl);
+
+      // Send to server for logging
+      fetch('/api/debug/logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          type: 'STEP_1_UPLOAD_RESPONSE', 
+          data: {
+            trackId,
+            audioUrl: data.audioAsset?.publicUrl,
+          },
+          timestamp: new Date().toISOString()
+        }),
+      }).catch(err => console.error('Failed to send logs:', err));
 
       if (data.success) {
         console.log('=== STEP 2: BEFORE UPDATE ITEM ===');
         const trackBefore = music.find(t => t.id === trackId);
-        console.log('[STEP 2] Track before update:', {
-          id: trackBefore?.id,
-          title: trackBefore?.title,
-          audioAssetId: trackBefore?.audioAssetId,
-          hasAudioAssetId: 'audioAssetId' in (trackBefore || {}),
-        });
+        console.log('[STEP 2] Has audioAssetId:', 'audioAssetId' in (trackBefore || {}));
+
+        // Send to server
+        fetch('/api/debug/logs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            type: 'STEP_2_BEFORE_UPDATE', 
+            data: {
+              trackId,
+              hasAudioAssetId: 'audioAssetId' in (trackBefore || {}),
+            },
+            timestamp: new Date().toISOString()
+          }),
+        }).catch(err => console.error('Failed to send logs:', err));
 
         console.log('=== STEP 2: CALLING UPDATE ITEM ===');
-        console.log('[STEP 2] updateItem(', trackId, ', { audioAssetId:', data.audioAsset.publicUrl, '})');
-        
         updateItem(trackId, {
           audioAssetId: data.audioAsset.publicUrl,
         });
@@ -146,20 +165,23 @@ export default function MusicManager() {
         setTimeout(() => {
           const { items } = useMediaStore.getState();
           const trackAfter = items.find(i => i.id === trackId);
-          console.log('[STEP 3] Track after update:', {
-            id: trackAfter?.id,
-            title: trackAfter?.title,
-            audioAssetId: trackAfter?.audioAssetId,
-            hasAudioAssetId: 'audioAssetId' in (trackAfter || {}),
-          });
+          console.log('[STEP 3] Has audioAssetId:', 'audioAssetId' in (trackAfter || {}));
+          console.log('[STEP 3] audioAssetId value:', trackAfter?.audioAssetId);
 
-          console.log('=== STEP 3: STORE STATE ===');
-          console.log('[STEP 3] All music items:', items.filter(i => i.type === 'music').map(i => ({
-            id: i.id,
-            title: i.title,
-            audioAssetId: i.audioAssetId,
-            hasAudioAssetId: 'audioAssetId' in i,
-          })));
+          // Send to server
+          fetch('/api/debug/logs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              type: 'STEP_3_AFTER_UPDATE', 
+              data: {
+                trackId,
+                hasAudioAssetId: 'audioAssetId' in (trackAfter || {}),
+                audioAssetId: trackAfter?.audioAssetId,
+              },
+              timestamp: new Date().toISOString()
+            }),
+          }).catch(err => console.error('Failed to send logs:', err));
 
           console.log('=== STEP 3: LOCALSTORAGE ===');
           const localStorageData = localStorage.getItem('media-storage');
@@ -168,11 +190,22 @@ export default function MusicManager() {
               const parsed = JSON.parse(localStorageData);
               console.log('[STEP 3] localStorage version:', parsed.version);
               const localStorageItem = parsed.state?.items?.find((i: any) => i.id === trackId);
-              console.log('[STEP 3] localStorage track:', localStorageItem ? {
-                id: localStorageItem.id,
-                audioAssetId: localStorageItem.audioAssetId,
-                hasAudioAssetId: 'audioAssetId' in localStorageItem,
-              } : 'NOT FOUND');
+              console.log('[STEP 3] localStorage has audioAssetId:', localStorageItem ? 'audioAssetId' in localStorageItem : false);
+
+              // Send to server
+              fetch('/api/debug/logs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                  type: 'STEP_3_LOCALSTORAGE', 
+                  data: {
+                    version: parsed.version,
+                    hasAudioAssetId: localStorageItem ? 'audioAssetId' in localStorageItem : false,
+                    audioAssetId: localStorageItem?.audioAssetId,
+                  },
+                  timestamp: new Date().toISOString()
+                }),
+              }).catch(err => console.error('Failed to send logs:', err));
             } catch (e) {
               console.error('[STEP 3] Failed to parse localStorage:', e);
             }
