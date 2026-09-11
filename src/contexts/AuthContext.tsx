@@ -16,15 +16,22 @@ const ADMIN_EMAIL = 'sasidharmopuru@gmail.com';
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+    
     // Check if user is already logged in
     const storedEmail = localStorage.getItem('adminEmail');
     if (storedEmail === ADMIN_EMAIL) {
       setIsAdmin(true);
     }
     setIsLoading(false);
-  }, []);
+  }, [isMounted]);
 
   const login = async (email: string): Promise<boolean> => {
     if (email === ADMIN_EMAIL) {

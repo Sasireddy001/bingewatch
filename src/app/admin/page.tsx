@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
@@ -18,6 +18,7 @@ import MusicManager from '@/components/admin/MusicManager';
 function AdminPageContent() {
   const { addItem, collections, items } = useMediaStore();
   const { uniqueVisitors, mostViewedTitle, mostViewedCollection, lastVisitorTimestamp, resetAnalytics } = useAnalytics();
+  const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
   const [showAddMedia, setShowAddMedia] = useState(false);
@@ -41,6 +42,15 @@ function AdminPageContent() {
     tags: [] as string[],
     collections: [] as string[],
   });
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
 
   const categories: Record<MediaType, string[]> = {
     movie: ['Action', 'Thriller', 'Crime', 'Drama', 'Mystery', 'Sci-Fi', 'Horror', 'Fantasy', 'Animation', 'Comedy'],
