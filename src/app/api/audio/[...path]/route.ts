@@ -65,6 +65,7 @@ export async function GET(
     console.log('[AudioProxy] Response sent:', {
       totalDuration: totalDuration + 'ms',
       contentType: result.blob.contentType,
+      streamType: 'ReadableStream',
     });
     
     // Return the stream directly for better HTML5 audio compatibility
