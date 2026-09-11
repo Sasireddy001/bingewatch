@@ -27,6 +27,14 @@ export default function MiniPlayer() {
   const [showVolume, setShowVolume] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
 
+  // Log when component mounts
+  useEffect(() => {
+    console.log('[AUDIO] MiniPlayer component mounted');
+    return () => {
+      console.log('[AUDIO] MiniPlayer component unmounted');
+    };
+  }, []);
+
   useEffect(() => {
     if (!audioRef.current) return;
 
@@ -57,16 +65,18 @@ export default function MiniPlayer() {
     const audioUrl = currentTrack.audioAssetId;
     const hasValidAudio = audioUrl && audioUrl.trim().length > 0;
 
-    console.log('=== STEP 6: MINIPLAYER TRACK CHANGE ===');
-    console.log('[STEP 6] Track ID:', currentTrack.id);
-    console.log('[STEP 6] Track title:', currentTrack.title);
-    console.log('[STEP 6] Audio URL:', audioUrl);
-    console.log('[STEP 6] Has valid audio:', hasValidAudio);
-    console.log('[STEP 6] Is playing:', isPlaying);
-    console.log('[STEP 6] Has audioAssetId:', 'audioAssetId' in currentTrack);
+    console.log('=== AUDIO ELEMENT STATE CHANGE ===');
+    console.log('[AUDIO] Track ID:', currentTrack.id);
+    console.log('[AUDIO] Track title:', currentTrack.title);
+    console.log('[AUDIO] Audio URL:', audioUrl);
+    console.log('[AUDIO] Has valid audio:', hasValidAudio);
+    console.log('[AUDIO] Is playing:', isPlaying);
+    console.log('[AUDIO] Has audioAssetId:', 'audioAssetId' in currentTrack);
+    console.log('[AUDIO] Current src:', audioRef.current.src);
+    console.log('[AUDIO] Current currentTime:', audioRef.current.currentTime);
 
     if (!hasValidAudio) {
-      console.warn('[STEP 6] No valid audio URL for track:', currentTrack.title);
+      console.warn('[AUDIO] No valid audio URL for track:', currentTrack.title);
       // Clear the audio src to prevent empty string error
       audioRef.current.src = '';
       audioRef.current.load();
@@ -74,8 +84,9 @@ export default function MiniPlayer() {
       return;
     }
 
-    console.log('[STEP 6] Setting audio.src to:', audioUrl);
+    console.log('[AUDIO] Setting audio.src to:', audioUrl);
     audioRef.current.src = audioUrl;
+    console.log('[AUDIO] Audio src set, currentSrc:', audioRef.current.src);
     
     // Configure audio for better streaming quality
     audioRef.current.preload = 'auto';
@@ -159,15 +170,21 @@ export default function MiniPlayer() {
     audioRef.current.addEventListener('playing', handlePlaying);
     audioRef.current.addEventListener('error', handleError);
 
+    console.log('[AUDIO] Adding event listeners');
+
     if (isPlaying) {
+      console.log('[AUDIO] Calling audio.play()');
       audioRef.current.play().catch(err => {
         console.error('[AUDIO] play error:', err);
         useAudioPlayerStore.getState().pause();
       });
+    } else {
+      console.log('[AUDIO] Not calling play() - isPlaying is false');
     }
 
     // Cleanup
     return () => {
+      console.log('[AUDIO] Cleanup - Removing event listeners');
       if (audioRef.current) {
         audioRef.current.removeEventListener('loadstart', handleLoadStart);
         audioRef.current.removeEventListener('loadedmetadata', handleLoadedMetadata);
