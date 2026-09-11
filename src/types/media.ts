@@ -6,6 +6,87 @@ export type RecommendationType = 'hidden_gem' | 'must_watch' | 'must_play' | 'ma
 
 export type MediaProvider = 'tmdb' | 'anilist' | 'igdb' | 'musicbrainz' | 'manual';
 
+// Music-specific types
+export type AlbumType = 'album' | 'single' | 'ep' | 'compilation' | 'live' | 'remix' | 'soundtrack';
+
+export interface ExternalMusicLink {
+  provider: 'spotify' | 'apple-music' | 'youtube-music' | 'youtube' | 'amazon-music' | 'deezer' | 'tidal' | 'soundcloud';
+  url: string;
+  label?: string;
+}
+
+export interface MusicArtist {
+  id: string;
+  slug: string;
+  name: string;
+  image: string;
+  biography?: string;
+  genres: string[];
+  languages: string[];
+  country?: string;
+  activeYears?: string;
+  externalIds?: {
+    musicbrainz?: string;
+    spotify?: string;
+    appleMusic?: string;
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface MusicAlbum {
+  id: string;
+  slug: string;
+  title: string;
+  artistId: string;
+  artistName: string;
+  artwork: string;
+  releaseDate?: string;
+  releaseYear: number;
+  albumType: AlbumType;
+  genres: string[];
+  language: string;
+  description?: string;
+  trackCount: number;
+  externalIds?: {
+    musicbrainz?: string;
+    spotify?: string;
+    appleMusic?: string;
+  };
+  externalLinks?: ExternalMusicLink[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface MusicSong {
+  id: string;
+  slug: string;
+  title: string;
+  artistId: string;
+  artistName: string;
+  albumId?: string;
+  albumName?: string;
+  artwork: string;
+  releaseDate?: string;
+  releaseYear: number;
+  duration?: number; // in seconds
+  trackNumber?: number;
+  discNumber?: number;
+  language: string;
+  genre: string;
+  explicit?: boolean;
+  description?: string;
+  externalIds?: {
+    musicbrainz?: string;
+    spotify?: string;
+    appleMusic?: string;
+  };
+  externalLinks?: ExternalMusicLink[];
+  isFavorite: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface ExternalProvider {
   provider: MediaProvider;
   id: string | number;
@@ -77,8 +158,17 @@ export interface MediaItem {
   isMasterpiece?: boolean;
   isFeatured?: boolean;
   
-  // Audio asset reference (for music tracks)
+  // Audio asset reference (for music tracks - DEPRECATED for catalog use)
   audioAssetId?: string;
+  
+  // Music-specific fields for catalog use
+  artistId?: string;
+  artistName?: string;
+  albumId?: string;
+  albumName?: string;
+  trackNumber?: number;
+  duration?: number;
+  externalMusicLinks?: ExternalMusicLink[];
   
   createdAt: Date;
   updatedAt: Date;

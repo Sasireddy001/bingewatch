@@ -1,11 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Star, Play } from 'lucide-react';
+import { Star, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
-import { useMediaStore } from '@/store/mediaStore';
-import { useAudioPlayerStore } from '@/store/audioPlayerStore';
-import { useState, useEffect } from 'react';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 interface MusicSongCardProps {
@@ -16,6 +13,7 @@ interface MusicSongCardProps {
   year?: number;
   language?: string;
   isMasterpiece?: boolean;
+  externalLinks?: Array<{ provider: string; url: string; label?: string }>;
 }
 
 export default function MusicSongCard({
@@ -26,72 +24,10 @@ export default function MusicSongCard({
   year,
   language,
   isMasterpiece = false,
+  externalLinks,
 }: MusicSongCardProps) {
-  const { items } = useMediaStore();
-  const { playTrack, currentTrack, isPlaying } = useAudioPlayerStore();
-  const [isHovering, setIsHovering] = useState(false);
-
-  // STEP 4: Log store state on mount
-  useEffect(() => {
-    console.log('=== STEP 4: PAGE LOAD ===');
-    console.log('[STEP 4] Track ID:', id);
-    const track = items.find(item => item.id === id);
-    console.log('[STEP 4] Track:', track ? {
-      id: track.id,
-      title: track.title,
-      audioAssetId: track.audioAssetId,
-      hasAudioAssetId: 'audioAssetId' in track,
-    } : 'NOT FOUND');
-    console.log('[STEP 4] All music items:', items.filter(i => i.type === 'music').map(i => ({
-      id: i.id,
-      title: i.title,
-      audioAssetId: i.audioAssetId,
-      hasAudioAssetId: 'audioAssetId' in i,
-    })));
-  }, [id, items]);
-
-  const track = items.find(item => item.id === id);
-  const isCurrentTrack = currentTrack?.id === id;
-  const isCurrentlyPlaying = isCurrentTrack && isPlaying;
-
-  const handlePlay = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    console.log('=== STEP 5: PLAY CLICKED ===');
-    console.log('[STEP 5] Track ID:', id);
-    console.log('[STEP 5] Track title:', title);
-    console.log('[STEP 5] Has track:', !!track);
-    console.log('[STEP 5] Track audioAssetId:', track?.audioAssetId);
-    console.log('[STEP 5] Is current track:', isCurrentTrack);
-    console.log('[STEP 5] Is playing:', isPlaying);
-
-    if (!track) {
-      console.error('[STEP 5] No track found for id:', id);
-      return;
-    }
-
-    if (!track.audioAssetId) {
-      console.error('[STEP 5] No audio asset for track:', track.title);
-      // Generate deterministic URL from track ID
-      const audioUrl = `/api/audio/${id}.mp3`;
-      console.log('[STEP 5] Using deterministic audio URL:', audioUrl);
-      track.audioAssetId = audioUrl;
-    }
-
-    if (isCurrentTrack) {
-      // Toggle play/pause for current track
-      console.log('[STEP 5] Toggling play/pause for current track');
-      if (isPlaying) {
-        useAudioPlayerStore.getState().pause();
-      } else {
-        useAudioPlayerStore.getState().resume();
-      }
-    } else {
-      // Play new track
-      console.log('[STEP 5] Playing new track:', track.title, 'with URL:', track.audioAssetId);
-      playTrack(track);
-    }
+  const handleExternalLink = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -108,49 +44,50 @@ export default function MusicSongCard({
           padding: '16px',
           borderRadius: '8px',
           backgroundColor: '#171717',
-          border: isCurrentTrack ? '1px solid #a855f7' : '1px solid #262626',
+          border: '1px solid #262626',
           cursor: 'pointer',
           transition: 'all 0.2s ease-out'
         }}
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
       >
-        {/* Play Button */}
-        <button
-          onClick={handlePlay}
-          style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '50%',
-            backgroundColor: isCurrentTrack ? '#a855f7' : '#a855f7',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.1)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)';
-          }}
-        >
-          {isCurrentlyPlaying ? (
-            <div style={{ width: '12px', height: '12px', backgroundColor: '#ffffff', borderRadius: '2px' }} />
-          ) : (
-            <Play style={{ width: '16px', height: '16px', color: '#ffffff', fill: '#ffffff', marginLeft: '2px' }} />
-          )}
-        </button>
+        {/* External Link Button */}
+        {externalLinks && externalLinks.length > 0 && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleExternalLink(externalLinks[0].url);
+            }}
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              backgroundColor: '#262626',
+              border: '1px solid #404040',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#404040';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#262626';
+            }}
+            title={`Listen on ${externalLinks[0].label || externalLinks[0].provider}`}
+          >
+            <ExternalLink style={{ width: '16px', height: '16px', color: '#fafafa' }} />
+          </button>
+        )}
 
         {/* Song Info */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <h4 style={{
             fontSize: '14px',
             fontWeight: '600',
-            color: isCurrentTrack ? '#a855f7' : '#ffffff',
+            color: '#ffffff',
             marginBottom: '4px',
             fontFamily: 'Inter, sans-serif',
             overflow: 'hidden',

@@ -1,9 +1,9 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Music, ChevronDown, ChevronUp } from 'lucide-react';
+import { Music, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import MusicSongCard from '@/components/ui/MusicSongCard';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
@@ -11,28 +11,6 @@ export default function MusicPage() {
   const { items, filterByType } = useMediaStore();
   const music = filterByType('music');
   const [expandedArtists, setExpandedArtists] = useState<Set<string>>(new Set());
-
-  // STEP 4: Log store state on page load
-  useEffect(() => {
-    console.log('=== STEP 4: PAGE LOAD ===');
-    console.log('[STEP 4] All music items:', music.map(i => ({
-      id: i.id,
-      title: i.title,
-      audioAssetId: i.audioAssetId || `/api/audio/${i.id}.mp3`, // Generate deterministic URL
-      hasAudioAssetId: 'audioAssetId' in i,
-    })));
-    console.log('[STEP 4] localStorage:', localStorage.getItem('media-storage'));
-  }, [music]);
-
-  // Group by artist
-  const artistsMap = music.reduce((acc, item) => {
-    const artist = item.tags[0] || 'Unknown';
-    if (!acc[artist]) acc[artist] = [];
-    acc[artist].push(item);
-    return acc;
-  }, {} as Record<string, typeof music>);
-
-  const artists = Object.keys(artistsMap).sort();
 
   const toggleArtist = (artist: string) => {
     setExpandedArtists(prev => {
@@ -54,6 +32,15 @@ export default function MusicPage() {
     setExpandedArtists(new Set());
   };
 
+  // Group by artist
+  const artistsMap = music.reduce((acc, item) => {
+    const artist = item.tags[0] || 'Unknown';
+    if (!acc[artist]) acc[artist] = [];
+    acc[artist].push(item);
+    return acc;
+  }, {} as Record<string, typeof music>);
+
+  const artists = Object.keys(artistsMap).sort();
   const totalSongs = music.length;
   const totalArtists = artists.length;
 
@@ -86,7 +73,7 @@ export default function MusicPage() {
               fontFamily: 'Inter, sans-serif'
             }}
           >
-            Your music collection ({totalArtists} artists, {totalSongs} songs)
+            Artists, albums and songs from my personal listening collection
           </p>
         </motion.div>
 
@@ -147,8 +134,8 @@ export default function MusicPage() {
           </button>
         </motion.div>
 
-        {/* Artists */}
-        {artists.length === 0 ? (
+        {/* Content */}
+        {music.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -220,7 +207,7 @@ export default function MusicPage() {
                     }}
                   >
                     {/* Artist Image */}
-                    {firstSong.artistImage && (
+                    {firstSong.artistImage ? (
                       <img
                         src={firstSong.artistImage}
                         alt={artist}
@@ -233,19 +220,63 @@ export default function MusicPage() {
                           flexShrink: 0
                         }}
                       />
+                    ) : (
+                      <div style={{
+                        width: 'clamp(48px, 6vw, 60px)',
+                        height: 'clamp(48px, 6vw, 60px)',
+                        borderRadius: '50%',
+                        backgroundColor: '#262626',
+                        flexShrink: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                        <Music style={{ width: '24px', height: '24px', color: '#737373' }} />
+                      </div>
                     )}
 
                     {/* Artist Info */}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <h3 style={{ 
-                        fontSize: '18px', 
-                        fontWeight: '600', 
-                        color: '#fafafa', 
-                        marginBottom: '4px',
-                        fontFamily: 'Inter, sans-serif'
-                      }}>
-                        {artist}
-                      </h3>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                        <h3 style={{ 
+                          fontSize: '18px', 
+                          fontWeight: '600', 
+                          color: '#fafafa', 
+                          fontFamily: 'Inter, sans-serif'
+                        }}>
+                          {artist}
+                        </h3>
+                        {firstSong.externalMusicLinks && firstSong.externalMusicLinks.length > 0 && (
+                          <a
+                            href={firstSong.externalMusicLinks[0].url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              padding: '4px 8px',
+                              borderRadius: '6px',
+                              backgroundColor: '#262626',
+                              border: '1px solid #404040',
+                              color: '#fafafa',
+                              fontSize: '12px',
+                              fontFamily: 'Inter, sans-serif',
+                              textDecoration: 'none',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              transition: 'all 0.2s',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = '#404040';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = '#262626';
+                            }}
+                          >
+                            <ExternalLink style={{ width: '14px', height: '14px' }} />
+                            Listen
+                          </a>
+                        )}
+                      </div>
                       <p style={{ 
                         fontSize: '14px', 
                         color: '#9ca3af', 
@@ -288,6 +319,7 @@ export default function MusicPage() {
                               year={song.releaseYear}
                               language={normalizeLanguage(song.language)}
                               isMasterpiece={song.collections && song.collections.includes('Masterpieces')}
+                              externalLinks={song.externalMusicLinks}
                             />
                           ))}
                         </div>
