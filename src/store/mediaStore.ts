@@ -94,7 +94,7 @@ const showcaseItems: MediaItem[] = [
     category: 'Dark Fantasy',
     genres: ['Action', 'Drama', 'Fantasy'],
     poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
+    banner: 'https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg',
     releaseYear: 2013,
     status: 'Ended',
     personalRating: 9.8,
