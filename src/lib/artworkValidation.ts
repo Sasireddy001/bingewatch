@@ -14,7 +14,7 @@ export interface ArtworkValidationResult {
 const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
   'Attack on Titan': {
     poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/3T5N0Fg6hE3lE6JHJJPKrjtdI4j.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg',
   },
   'Fight Club': {
     poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
@@ -22,7 +22,7 @@ const KNOWN_ARTWORK: Record<string, { poster: string; backdrop: string }> = {
   },
   'Game of Thrones': {
     poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
-    backdrop: 'https://image.tmdb.org/t/p/original/suopoADq0k8YZr4dQXcU6pToj6s.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg',
   },
   'Lana Del Rey': {
     poster: '/lana-del-rey.jpg',
