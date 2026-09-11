@@ -3984,6 +3984,11 @@ export const useMediaStore = create<MediaStore>()(
     }
 
     set((state) => ({ items: [...state.items, newItem] }));
+    
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after addItem failed:', err)
+    );
   },
   
   addBulkItems: (items) => {
@@ -4051,6 +4056,11 @@ export const useMediaStore = create<MediaStore>()(
     });
 
     set((state) => ({ items: [...state.items, ...newItems] }));
+    
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after addBulkItems failed:', err)
+    );
   },
   
   updateItem: (id, updates) => {
@@ -4070,37 +4080,10 @@ export const useMediaStore = create<MediaStore>()(
       ),
     }));
     
-    // Verify update after state change
-    setTimeout(() => {
-      const newState = get();
-      const itemAfter = newState.items.find(i => i.id === id);
-      console.log('[MediaStore] Item after update:', itemAfter ? {
-        id: itemAfter.id,
-        title: itemAfter.title,
-        audioAssetId: itemAfter.audioAssetId,
-        hasAudioAssetId: 'audioAssetId' in itemAfter,
-      } : 'NOT FOUND');
-      
-      // Check localStorage
-      const localStorageData = localStorage.getItem('media-storage');
-      if (localStorageData) {
-        try {
-          const parsed = JSON.parse(localStorageData);
-          const version = parsed.version;
-          const localStorageItem = parsed.state?.items?.find((i: any) => i.id === id);
-          console.log('[MediaStore] localStorage check:', {
-            version,
-            itemInLocalStorage: localStorageItem ? {
-              id: localStorageItem.id,
-              audioAssetId: localStorageItem.audioAssetId,
-              hasAudioAssetId: 'audioAssetId' in localStorageItem,
-            } : 'NOT FOUND',
-          });
-        } catch (e) {
-          console.error('[MediaStore] Failed to parse localStorage:', e);
-        }
-      }
-    }, 100);
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after updateItem failed:', err)
+    );
   },
   
   updateBulkItems: (ids, updates) => {
@@ -4109,18 +4092,33 @@ export const useMediaStore = create<MediaStore>()(
         ids.includes(item.id) ? { ...item, ...updates, updatedAt: new Date() } : item
       ),
     }));
+    
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after updateBulkItems failed:', err)
+    );
   },
   
   deleteItem: (id) => {
     set((state) => ({
       items: state.items.filter((item) => item.id !== id),
     }));
+    
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after deleteItem failed:', err)
+    );
   },
   
   deleteBulkItems: (ids) => {
     set((state) => ({
       items: state.items.filter((item) => !ids.includes(item.id)),
     }));
+    
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after deleteBulkItems failed:', err)
+    );
   },
   
   toggleFavorite: (id) => {
@@ -4129,6 +4127,11 @@ export const useMediaStore = create<MediaStore>()(
         item.id === id ? { ...item, isFavorite: !item.isFavorite, updatedAt: new Date() } : item
       ),
     }));
+    
+    // Auto-sync to Supabase
+    syncMediaItemsToSupabase([...get().items]).catch(err => 
+      console.error('[MediaStore] Auto-sync after toggleFavorite failed:', err)
+    );
   },
   
   filterByType: (type) => {
@@ -4217,6 +4220,11 @@ export const useMediaStore = create<MediaStore>()(
       createdAt: new Date(),
     };
     set((state) => ({ collections: [...state.collections, newCollection] }));
+    
+    // Auto-sync to Supabase
+    syncCollectionsToSupabase([...get().collections]).catch(err => 
+      console.error('[MediaStore] Auto-sync after addCollection failed:', err)
+    );
   },
   
   updateCollection: (id, updates) => {
@@ -4225,6 +4233,11 @@ export const useMediaStore = create<MediaStore>()(
         col.id === id ? { ...col, ...updates } : col
       ),
     }));
+    
+    // Auto-sync to Supabase
+    syncCollectionsToSupabase([...get().collections]).catch(err => 
+      console.error('[MediaStore] Auto-sync after updateCollection failed:', err)
+    );
   },
   
   deleteCollection: (id) => {
@@ -4235,6 +4248,14 @@ export const useMediaStore = create<MediaStore>()(
         collections: item.collections.filter((c) => c !== id),
       })),
     }));
+    
+    // Auto-sync to Supabase
+    Promise.all([
+      syncCollectionsToSupabase([...get().collections]),
+      syncMediaItemsToSupabase([...get().items])
+    ]).catch(err => 
+      console.error('[MediaStore] Auto-sync after deleteCollection failed:', err)
+    );
   },
   
   addWatchHistory: (itemId, entry) => {
@@ -4548,6 +4569,28 @@ export const useMediaStore = create<MediaStore>()(
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
   version: 7,
+  onRehydrateStorage: () => (state) => {
+    // Load from Supabase on hydration to get latest data
+    if (state) {
+      loadMediaItemsFromSupabase().then(cloudItems => {
+        if (cloudItems.length > 0) {
+          state.items = cloudItems;
+          console.log('[MediaStore] Loaded from Supabase on rehydration:', cloudItems.length, 'items');
+        }
+      }).catch(err => {
+        console.error('[MediaStore] Failed to load from Supabase on rehydration:', err);
+      });
+      
+      loadCollectionsFromSupabase().then(cloudCollections => {
+        if (cloudCollections.length > 0) {
+          state.collections = cloudCollections;
+          console.log('[MediaStore] Loaded collections from Supabase on rehydration:', cloudCollections.length, 'collections');
+        }
+      }).catch(err => {
+        console.error('[MediaStore] Failed to load collections from Supabase on rehydration:', err);
+      });
+    }
+  },
   migrate: (persistedState: any, version: number) => {
     console.log('=== MEDIA STORE MIGRATION ===');
     console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 7 });

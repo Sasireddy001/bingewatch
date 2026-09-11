@@ -364,7 +364,8 @@
   
   /* Ensure mobile nav has space to scroll */
   .mobile-nav {
-    padding-right: 8px !important;
+    padding-right: 24px !important;
+    scroll-padding-right: 24px !important;
   }
 }
 
