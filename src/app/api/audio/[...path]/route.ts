@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { head } from '@vercel/blob';
+import { list } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,18 +32,23 @@ export async function GET(
       return NextResponse.json({ error: 'BLOB_READ_WRITE_TOKEN is missing' }, { status: 500 });
     }
 
-    // Use Vercel Blob's head function to get the blob
-    const blob = await head(blobPath);
+    // List blobs to find the matching one
+    const { blobs } = await list({ prefix: 'audio' });
+    const blob = blobs.find(b => b.pathname === blobPath);
     
-    console.log('[AudioProxy] Blob info:', {
-      url: blob.url,
+    if (!blob) {
+      console.error('[AudioProxy] Blob not found:', blobPath);
+      return NextResponse.json({ error: 'Blob not found' }, { status: 404 });
+    }
+    
+    console.log('[AudioProxy] Blob found:', {
+      pathname: blob.pathname,
       size: blob.size,
       uploadedAt: blob.uploadedAt,
-      contentType: blob.contentType,
     });
 
-    // Fetch the blob using the URL returned by head()
-    const response = await fetch(blob.url);
+    // Use the blob's downloadUrl which is already signed
+    const response = await fetch(blob.downloadUrl);
     
     console.log('[AudioProxy] Fetch response status:', response.status);
 
@@ -54,13 +59,13 @@ export async function GET(
         error: 'Failed to fetch audio', 
         status: response.status, 
         details: errorText,
-        blobUrl: blob.url,
+        downloadUrl: blob.downloadUrl,
         blobPath,
       }, { status: response.status });
     }
 
     const arrayBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get('Content-Type') || blob.contentType || 'audio/mpeg';
+    const contentType = response.headers.get('Content-Type') || 'audio/mpeg';
 
     console.log('[AudioProxy] Successfully fetched audio:', {
       size: arrayBuffer.byteLength,
