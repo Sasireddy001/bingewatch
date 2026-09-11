@@ -59,8 +59,17 @@ export default function EditMedia({ onCancel }: EditMediaProps) {
     e.preventDefault();
     if (!selectedItem) return;
 
-    updateItem(selectedItem.id, formData);
-    onCancel();
+    try {
+      updateItem(selectedItem.id, formData);
+      onCancel();
+      alert('Successfully updated item!');
+    } catch (error) {
+      if (error instanceof Error) {
+        alert(error.message);
+      } else {
+        alert('Failed to update item. Please try again.');
+      }
+    }
   };
 
   const handleGenreToggle = (genre: string) => {

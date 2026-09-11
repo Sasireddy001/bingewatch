@@ -64,29 +64,38 @@ function AdminPageContent() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addItem({
-      ...formData,
-      watchHistory: [],
-    });
-    setIsOpen(false);
-    setFormData({
-      title: '',
-      description: '',
-      type: 'movie',
-      category: '',
-      genres: [],
-      poster: '',
-      banner: '',
-      releaseYear: new Date().getFullYear(),
-      status: 'watching',
-      personalRating: 0,
-      personalReview: '',
-      isFavorite: false,
-      runtime: 0,
-      platform: '',
-      tags: [],
-      collections: [],
-    });
+    try {
+      addItem({
+        ...formData,
+        watchHistory: [],
+      });
+      setIsOpen(false);
+      setFormData({
+        title: '',
+        description: '',
+        type: 'movie',
+        category: '',
+        genres: [],
+        poster: '',
+        banner: '',
+        releaseYear: new Date().getFullYear(),
+        status: 'watching',
+        personalRating: 0,
+        personalReview: '',
+        isFavorite: false,
+        runtime: 0,
+        platform: '',
+        tags: [],
+        collections: [],
+      });
+      alert('Successfully added to archive!');
+    } catch (error) {
+      if (error instanceof Error) {
+        alert(error.message);
+      } else {
+        alert('Failed to add item. Please try again.');
+      }
+    }
   };
 
   const handleImportMedia = async (result: any) => {
@@ -131,6 +140,8 @@ function AdminPageContent() {
             alert('Failed to add item. Please try again.');
           }
         }
+      } else {
+        alert('No details found for this item. Please try again.');
       }
     } catch (error) {
       console.error('Import failed:', error);
