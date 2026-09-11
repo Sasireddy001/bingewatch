@@ -3903,9 +3903,8 @@ const validatedShowcaseItems = rawShowcaseItems.map(item => {
 // Export for migration
 export const showcaseItemsForMigration = validatedShowcaseItems;
 
-// Helper to check if an item is a showcase item
-const showcaseItemIds = new Set(validatedShowcaseItems.map(item => item.id));
-export const isShowcaseItem = (id: string) => showcaseItemIds.has(id);
+// Helper to check if an item is a showcase item (by ID prefix)
+export const isShowcaseItem = (id: string) => id.startsWith('showcase-');
 
 // Extract unique collections from showcaseItems to initialize collections
 const uniqueCollections = new Set<string>();
@@ -3973,7 +3972,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
 
     const newItem: MediaItem = {
       ...item,
-      id: crypto.randomUUID(),
+      id: `user-${crypto.randomUUID()}`, // Namespaced user ID
       tags: enhancedTags,
       genres: enhancedGenres,
       category: item.category || category,
@@ -4042,7 +4041,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
 
       const newItem: MediaItem = {
         ...item,
-        id: crypto.randomUUID(),
+        id: `user-${crypto.randomUUID()}`, // Namespaced user ID
         tags: enhancedTags,
         genres: enhancedGenres,
         category: item.category || category,
@@ -4104,8 +4103,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   },
 
   deleteItem: async (id) => {
-    // Don't allow deleting showcase items
-    if (showcaseItemIds.has(id)) {
+    // Don't allow deleting showcase items (check by ID prefix)
+    if (isShowcaseItem(id)) {
       console.warn('[MediaStore] Cannot delete showcase item:', id);
       return;
     }
@@ -4118,8 +4117,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   },
   
   deleteBulkItems: async (ids) => {
-    // Filter out showcase items (can't delete them)
-    const deletableIds = ids.filter(id => !showcaseItemIds.has(id));
+    // Filter out showcase items (can't delete them - check by ID prefix)
+    const deletableIds = ids.filter(id => !isShowcaseItem(id));
     
     if (deletableIds.length === 0) {
       console.warn('[MediaStore] No deletable items (all are showcase items)');
@@ -4231,7 +4230,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   addCollection: async (collection) => {
     const newCollection: Collection = {
       ...collection,
-      id: crypto.randomUUID(),
+      id: `collection-${crypto.randomUUID()}`, // Namespaced collection ID
       createdAt: new Date(),
     };
     
@@ -4447,7 +4446,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
         set((state) => ({
           items: [...state.items, ...newItems.map((item) => ({
             ...item,
-            id: crypto.randomUUID(),
+            id: `user-${crypto.randomUUID()}`, // Namespaced user ID for imports
             createdAt: new Date(),
             updatedAt: new Date(),
           }))],
@@ -4457,7 +4456,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       if (data.collections && Array.isArray(data.collections)) {
         const newCollections: Collection[] = data.collections.map((col: any) => ({
           ...col,
-          id: crypto.randomUUID(),
+          id: `collection-${crypto.randomUUID()}`, // Namespaced collection ID for imports
           createdAt: col.createdAt ? new Date(col.createdAt) : new Date(),
         }));
         
