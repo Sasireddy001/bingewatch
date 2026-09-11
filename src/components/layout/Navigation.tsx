@@ -41,8 +41,8 @@ export default function Navigation() {
                 display: 'flex', 
                 alignItems: 'center', 
                 textDecoration: 'none', 
-                transition: 'all 0.2s',
-                gap: '10px'
+                transition: 'all 0.2s ease',
+                gap: '8px'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.opacity = '0.9';
@@ -51,39 +51,47 @@ export default function Navigation() {
                 e.currentTarget.style.opacity = '1';
               }}
             >
-              {/* Stylized S mark with subtle play/film-strip motif */}
+              {/* Stylized S mark - elegant geometric design */}
               <svg 
-                width="32" 
-                height="32" 
-                viewBox="0 0 32 32" 
+                width="28" 
+                height="28" 
+                viewBox="0 0 28 28" 
                 fill="none" 
                 xmlns="http://www.w3.org/2000/svg"
                 style={{ flexShrink: 0 }}
                 aria-hidden="true"
               >
-                <path 
-                  d="M8 4 L8 14 L14 14 M8 14 L8 24 M14 8 L14 18 L20 18 M14 18 L14 22" 
-                  stroke="url(#gradient)" 
-                  strokeWidth="2.5" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round"
-                />
                 <defs>
-                  <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#a855f7" />
                     <stop offset="100%" stopColor="#ec4899" />
                   </linearGradient>
                 </defs>
+                <path 
+                  d="M7 4 L7 12 L12 12 M7 12 L7 20 M12 7 L12 15 L17 15 M12 15 L12 18" 
+                  stroke="url(#logoGradient)" 
+                  strokeWidth="2.2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                />
+                <circle 
+                  cx="14" 
+                  cy="14" 
+                  r="10" 
+                  stroke="url(#logoGradient)" 
+                  strokeWidth="1.5" 
+                  opacity="0.3"
+                />
               </svg>
               
               {/* SasiHub wordmark */}
               <span 
                 style={{ 
-                  fontSize: '22px',
-                  fontWeight: '800',
+                  fontSize: '20px',
+                  fontWeight: '700',
                   color: '#ffffff',
                   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
-                  letterSpacing: '-0.02em',
+                  letterSpacing: '-0.01em',
                   lineHeight: 1,
                   textTransform: 'none'
                 }}

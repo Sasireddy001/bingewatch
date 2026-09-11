@@ -158,14 +158,17 @@ export default function MediaDetailPage({
                   {/* Type Badge */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                     <span style={{ 
-                      padding: '6px 12px', 
-                      borderRadius: '9999px', 
-                      backgroundColor: 'rgba(229, 9, 20, 0.2)', 
-                      color: '#f87171', 
-                      fontSize: 'clamp(10px, 1.1vw, 12px)', 
-                      fontWeight: '700', 
+                      padding: '8px 16px', 
+                      borderRadius: '6px', 
+                      backgroundColor: 'rgba(168, 85, 247, 0.15)',
+                      backdropFilter: 'blur(10px)',
+                      WebkitBackdropFilter: 'blur(10px)',
+                      border: '1px solid rgba(168, 85, 247, 0.3)',
+                      color: '#ffffff', 
+                      fontSize: 'clamp(11px, 1.1vw, 12px)', 
+                      fontWeight: '600', 
                       textTransform: 'uppercase', 
-                      letterSpacing: '0.1em',
+                      letterSpacing: '0.08em',
                       fontFamily: 'Inter, sans-serif'
                     }}>
                       {getMediaLabel()}
@@ -228,23 +231,41 @@ export default function MediaDetailPage({
                       style={{
                         padding: '12px 24px',
                         borderRadius: '8px',
-                        background: isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)',
-                        border: isFavorite ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(255, 255, 255, 0.2)',
+                        background: isFavorite 
+                          ? 'rgba(168, 85, 247, 0.2)' 
+                          : 'rgba(255, 255, 255, 0.05)',
+                        border: isFavorite 
+                          ? '1px solid rgba(168, 85, 247, 0.4)' 
+                          : '1px solid rgba(255, 255, 255, 0.15)',
+                        backdropFilter: 'blur(10px)',
+                        WebkitBackdropFilter: 'blur(10px)',
                         color: '#ffffff',
                         fontWeight: '600',
                         fontSize: '14px',
                         fontFamily: 'Inter, sans-serif',
                         cursor: 'pointer',
-                        transition: 'all 0.2s',
+                        transition: 'all 0.2s ease',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = isFavorite ? 'rgba(236, 72, 153, 1)' : 'rgba(255, 255, 255, 0.15)';
+                        if (isFavorite) {
+                          e.currentTarget.style.background = 'rgba(168, 85, 247, 0.3)';
+                          e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.5)';
+                        } else {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+                        }
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.background = isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)';
+                        if (isFavorite) {
+                          e.currentTarget.style.background = 'rgba(168, 85, 247, 0.2)';
+                          e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.4)';
+                        } else {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                        }
                       }}
                     >
                       <Heart style={{ width: '20px', height: '20px', fill: isFavorite ? 'currentColor' : 'none' }} />
@@ -345,9 +366,12 @@ export default function MediaDetailPage({
                       key={collection}
                       style={{
                         padding: '8px 16px',
-                        borderRadius: '9999px',
-                        backgroundColor: 'rgba(236, 72, 153, 0.2)',
-                        color: '#f472b6',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(168, 85, 247, 0.15)',
+                        backdropFilter: 'blur(10px)',
+                        WebkitBackdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(168, 85, 247, 0.3)',
+                        color: '#d8b4fe',
                         fontSize: '14px',
                         fontFamily: 'Inter, sans-serif',
                         fontWeight: '500'
@@ -375,7 +399,7 @@ export default function MediaDetailPage({
                   {item.title}
                 </h1>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                  <span style={{ padding: '6px 12px', borderRadius: '9999px', backgroundColor: 'rgba(229, 9, 20, 0.2)', color: '#f87171', fontSize: '14px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'Inter, sans-serif' }}>
+                  <span style={{ padding: '8px 16px', borderRadius: '6px', backgroundColor: 'rgba(168, 85, 247, 0.15)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(168, 85, 247, 0.3)', color: '#ffffff', fontSize: '14px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'Inter, sans-serif' }}>
                     {getMediaLabel()}
                   </span>
                   {item.releaseYear && (

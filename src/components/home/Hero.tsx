@@ -83,19 +83,21 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    style={{ marginBottom: '8px' }}
+                    style={{ marginBottom: '32px' }}
                   >
                     <span 
                       style={{
-                        padding: '6px 12px',
-                        borderRadius: '9999px',
-                        backgroundColor: 'rgba(229, 9, 20, 0.9)',
+                        padding: '8px 16px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(168, 85, 247, 0.15)',
+                        backdropFilter: 'blur(10px)',
+                        WebkitBackdropFilter: 'blur(10px)',
                         color: '#ffffff',
-                        fontSize: 'clamp(10px, 1.1vw, 12px)',
-                        fontWeight: '700',
+                        fontSize: 'clamp(11px, 1.1vw, 12px)',
+                        fontWeight: '600',
                         textTransform: 'uppercase',
-                        letterSpacing: '0.1em',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        letterSpacing: '0.08em',
+                        border: '1px solid rgba(168, 85, 247, 0.3)',
                         fontFamily: 'Inter, sans-serif',
                         display: 'inline-block'
                       }}
@@ -111,7 +113,7 @@ export default function Hero() {
                     style={{
                       fontWeight: '800',
                       color: '#ffffff',
-                      marginBottom: '8px',
+                      marginBottom: '16px',
                       letterSpacing: '-0.02em',
                       lineHeight: 1.1,
                       fontSize: 'clamp(1.4rem, 4.5vw, 3.5rem)',
@@ -126,7 +128,7 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {[...Array(5)].map((_, i) => (
@@ -134,8 +136,8 @@ export default function Hero() {
                       ))}
                     </div>
                     <span style={{ fontSize: 'clamp(12px, 1.4vw, 18px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '13px', margin: '0 6px' }}>•</span>
-                    <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(10px, 1.2vw, 14px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '13px', margin: '0 4px' }}>•</span>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.85)', fontSize: 'clamp(10px, 1.2vw, 14px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
                       {item.genres && item.genres.length > 0 ? item.genres.slice(0, 3).join(' • ') : 'Drama'}
                     </span>
                   </motion.div>
@@ -146,12 +148,13 @@ export default function Hero() {
                     transition={{ delay: 0.5 }}
                     style={{
                       color: '#e5e5e5',
-                      marginBottom: '16px',
-                      lineHeight: 1.4,
+                      marginBottom: '24px',
+                      lineHeight: 1.5,
                       fontWeight: '400',
                       fontSize: 'clamp(11px, 1.2vw, 15px)',
                       fontFamily: 'Inter, sans-serif',
-                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)'
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)',
+                      maxWidth: '100%'
                     }}
                   >
                     {item.whyItMattered || item.description}
@@ -161,36 +164,81 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
-                    style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
                   >
                     <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                      <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
-                        <Play style={{ width: '16px', height: '16px' }} />
+                      <button
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          padding: '12px 24px',
+                          borderRadius: '8px',
+                          background: '#ffffff',
+                          border: 'none',
+                          color: '#0a0a0a',
+                          fontWeight: '600',
+                          fontSize: '14px',
+                          fontFamily: 'Inter, sans-serif',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#f5f5f5';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.4)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = '#ffffff';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                          e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.3)';
+                        }}
+                      >
+                        <Play style={{ width: '16px', height: '16px', fill: 'currentColor' }} />
                         Explore
-                      </Button>
+                      </button>
                     </Link>
                     <button
                       onClick={handleFavorite}
                       style={{
-                        padding: '8px 20px',
-                        borderRadius: '8px',
-                        background: item.isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)',
-                        border: item.isFavorite ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(255, 255, 255, 0.2)',
-                        color: '#ffffff',
-                        fontWeight: '600',
-                        fontSize: '13px',
-                        fontFamily: 'Inter, sans-serif',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '8px'
+                        gap: '8px',
+                        padding: '12px 24px',
+                        borderRadius: '8px',
+                        background: item.isFavorite 
+                          ? 'rgba(168, 85, 247, 0.2)' 
+                          : 'rgba(255, 255, 255, 0.05)',
+                        border: item.isFavorite 
+                          ? '1px solid rgba(168, 85, 247, 0.4)' 
+                          : '1px solid rgba(255, 255, 255, 0.15)',
+                        color: '#ffffff',
+                        fontWeight: '600',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        backdropFilter: 'blur(10px)',
+                        WebkitBackdropFilter: 'blur(10px)'
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = item.isFavorite ? 'rgba(236, 72, 153, 1)' : 'rgba(255, 255, 255, 0.15)';
+                        if (item.isFavorite) {
+                          e.currentTarget.style.background = 'rgba(168, 85, 247, 0.3)';
+                          e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.5)';
+                        } else {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+                        }
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.background = item.isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)';
+                        if (item.isFavorite) {
+                          e.currentTarget.style.background = 'rgba(168, 85, 247, 0.2)';
+                          e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.4)';
+                        } else {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                        }
                       }}
                     >
                       <Heart style={{ width: '16px', height: '16px', fill: item.isFavorite ? 'currentColor' : 'none' }} />
