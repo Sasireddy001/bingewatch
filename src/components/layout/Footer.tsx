@@ -7,7 +7,7 @@ import TMDBAttribution from '@/components/ui/TMDBAttribution';
 export function Footer() {
   return (
     <footer style={{ position: 'relative', padding: 'clamp(32px, 4vw, 48px) 16px', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
-      <div style={{ width: '100%', maxWidth: '80rem', margin: '0 auto' }}>
+      <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(16px, 2vw, 24px)' }}>
           <div style={{ textAlign: 'center' }}>
             <p 
