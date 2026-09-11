@@ -33,18 +33,21 @@ export async function GET(
     }
 
     // Use Vercel Blob's get function to fetch the blob
-    const blob = await get(blobPath);
+    const result = await get(blobPath, { type: 'arrayBuffer' });
     
     console.log('[AudioProxy] Blob fetched:', {
-      size: blob.size,
-      uploadedAt: blob.uploadedAt,
+      statusCode: result.statusCode,
     });
 
+    if (!result || result.statusCode !== 200) {
+      console.error('[AudioProxy] Failed to fetch blob');
+      return NextResponse.json({ error: 'Failed to fetch blob' }, { status: 404 });
+    }
+
     // Return the blob with proper headers
-    return new NextResponse(blob, {
+    return new NextResponse(result, {
       headers: {
-        'Content-Type': blob.type || 'audio/mpeg',
-        'Content-Length': blob.size.toString(),
+        'Content-Type': 'audio/mpeg',
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes',
       },
