@@ -68,11 +68,26 @@ export async function GET(
       blobSize: result.blob.size,
     });
     
-    // Use the blob directly instead of the stream
-    // The blob should be compatible with HTML5 audio element
-    const arrayBuffer = await result.blob.arrayBuffer();
+    // Convert stream to ArrayBuffer for audio element compatibility
+    const chunks: Uint8Array[] = [];
+    const reader = result.stream.getReader();
+    let totalLength = 0;
     
-    console.log('[AudioProxy] Blob converted to ArrayBuffer:', {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      totalLength += value.length;
+    }
+    
+    const arrayBuffer = new Uint8Array(totalLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      arrayBuffer.set(chunk, offset);
+      offset += chunk.length;
+    }
+    
+    console.log('[AudioProxy] Stream converted to ArrayBuffer:', {
       size: arrayBuffer.byteLength,
       duration: (Date.now() - startTime) + 'ms',
     });
