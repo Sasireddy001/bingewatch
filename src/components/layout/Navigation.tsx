@@ -1,3 +1,6 @@
+// Navigation component with responsive desktop/mobile views
+// Admin navigation fixed with maxWidth: 1600px and reduced gap
+
 'use client';
 
 import Link from 'next/link';
