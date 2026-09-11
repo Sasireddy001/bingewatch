@@ -9,7 +9,7 @@ import { normalizeLanguage } from '@/lib/languageUtils';
 import { syncMediaItems as syncMediaItemsToSupabase, loadMediaItems as loadMediaItemsFromSupabase } from '@/lib/supabaseSync';
 import { syncCollections as syncCollectionsToSupabase, loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
 
-// Trigger Vercel redeploy - v2
+// Trigger Vercel redeploy - v3
 
 interface MediaStore {
   items: MediaItem[];
@@ -4524,14 +4524,31 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
         loadCollectionsFromSupabase(),
       ]);
 
-      // Always use Supabase data (even if empty) - it's the authoritative source
-      set({ items: cloudItems, collections: cloudCollections });
-      
-      console.log('[MediaStore] Synced from cloud:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
+      // If Supabase has data, use it (it's the authoritative source)
+      if (cloudItems.length > 0) {
+        set({ items: cloudItems, collections: cloudCollections });
+        console.log('[MediaStore] Synced from cloud:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
+      } else {
+        // If Supabase is empty, use showcase data as seed and sync it to Supabase
+        set({ items: showcaseItems, collections: initialCollections });
+        console.log('[MediaStore] Using showcase data as initial seed (Supabase is empty)');
+        
+        // Sync showcase data to Supabase in background
+        try {
+          await Promise.all([
+            syncMediaItemsToSupabase(showcaseItems),
+            syncCollectionsToSupabase(initialCollections)
+          ]);
+          console.log('[MediaStore] Seeded Supabase with showcase data');
+        } catch (error) {
+          console.error('[MediaStore] Failed to seed Supabase with showcase data:', error);
+        }
+      }
     } catch (error) {
       console.error('[MediaStore] Error syncing from cloud:', error);
-      // On error, show empty state - do NOT fall back to showcase data
-      set({ items: [], collections: [] });
+      // On error, use showcase data as fallback
+      set({ items: showcaseItems, collections: initialCollections });
+      console.log('[MediaStore] Using showcase data as fallback due to error');
       throw error; // Re-throw to allow caller to handle
     }
   },
