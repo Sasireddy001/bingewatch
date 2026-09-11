@@ -62,10 +62,10 @@ function AdminPageContent() {
     music: ['Rock', 'Pop', 'Hip-Hop', 'Electronic', 'Classical', 'Jazz', 'R&B', 'Country', 'Indie', 'Metal'],
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      addItem({
+      await addItem({
         ...formData,
         watchHistory: [],
       });

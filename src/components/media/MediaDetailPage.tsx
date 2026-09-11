@@ -121,16 +121,16 @@ export default function MediaDetailPage({
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.5) 50%, transparent 100%)', zIndex: 10 }} />
         
         {/* Hero Content */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 'clamp(16px, 2vw, 64px) clamp(24px, 3vw, 64px)', zIndex: 20, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 'clamp(16px, 2vw, 64px) clamp(24px, 3vw, 64px)', zIndex: 20 }}>
           <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 32px)', alignItems: 'flex-start' }}
+              style={{ display: 'flex', flexDirection: 'row', gap: 'clamp(16px, 2vw, 32px)', alignItems: 'flex-end' }}
             >
               {/* Poster - Hidden on mobile, shown on desktop */}
               {isDesktop && (
-                <div style={{ flexShrink: 0 }}>
+                <div style={{ flexShrink: 0, marginBottom: '16px' }}>
                   <div style={{ width: 'clamp(140px, 15vw, 224px)', aspectRatio: '2/3', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#171717', border: '1px solid #262626', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
                     {item.poster ? (
                       <img

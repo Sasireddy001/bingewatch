@@ -38,6 +38,11 @@
   a:hover {
     color: inherit;
   }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
 }
 
 @layer components {
@@ -360,12 +365,6 @@
   .nav-grid {
     grid-template-columns: max-content 1fr !important;
     gap: 12px !important;
-  }
-  
-  /* Ensure mobile nav has space to scroll */
-  .mobile-nav {
-    padding-right: 24px !important;
-    scroll-padding-right: 24px !important;
   }
 }
 

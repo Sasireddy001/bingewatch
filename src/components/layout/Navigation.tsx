@@ -177,6 +177,8 @@ export default function Navigation() {
                 {item.label}
               </Link>
             ))}
+            {/* Trailing spacer to ensure last item can scroll fully into view */}
+            <div style={{ width: '24px', flexShrink: 0 }} />
           </div>
 
           {/* Right: Empty balancing space for desktop */}

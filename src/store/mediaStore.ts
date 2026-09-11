@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import { validateMediaArtwork } from '@/lib/artworkValidation';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
 import { generateAutoTags } from '@/lib/tagGenerator';
@@ -15,13 +14,13 @@ import { syncCollections as syncCollectionsToSupabase, loadCollections as loadCo
 interface MediaStore {
   items: MediaItem[];
   collections: Collection[];
-  addItem: (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  addBulkItems: (items: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>[]) => void;
-  updateItem: (id: string, updates: Partial<MediaItem>) => void;
-  updateBulkItems: (ids: string[], updates: Partial<MediaItem>) => void;
-  deleteItem: (id: string) => void;
-  deleteBulkItems: (ids: string[]) => void;
-  toggleFavorite: (id: string) => void;
+  addItem: (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  addBulkItems: (items: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>[]) => Promise<void>;
+  updateItem: (id: string, updates: Partial<MediaItem>) => Promise<void>;
+  updateBulkItems: (ids: string[], updates: Partial<MediaItem>) => Promise<void>;
+  deleteItem: (id: string) => Promise<void>;
+  deleteBulkItems: (ids: string[]) => Promise<void>;
+  toggleFavorite: (id: string) => Promise<void>;
   filterByType: (type: MediaType) => MediaItem[];
   filterByStatus: (status: MediaStatus) => MediaItem[];
   filterByGenre: (genre: string) => MediaItem[];
@@ -43,9 +42,9 @@ interface MediaStore {
     totalSeries: number;
     totalGames: number;
   };
-  addCollection: (collection: Omit<Collection, 'id' | 'createdAt'>) => void;
-  updateCollection: (id: string, updates: Partial<Collection>) => void;
-  deleteCollection: (id: string) => void;
+  addCollection: (collection: Omit<Collection, 'id' | 'createdAt'>) => Promise<void>;
+  updateCollection: (id: string, updates: Partial<Collection>) => Promise<void>;
+  deleteCollection: (id: string) => Promise<void>;
   addWatchHistory: (itemId: string, entry: Omit<WatchHistoryEntry, 'date'>) => void;
   exportToCSV: () => string;
   importFromCSV: (csvData: string) => void;
@@ -3916,13 +3915,11 @@ const initialCollections: Collection[] = Array.from(uniqueCollections).map((name
   createdAt: new Date(),
 }));
 
-export const useMediaStore = create<MediaStore>()(
-  persist(
-    (set, get) => ({
-      items: showcaseItems,
-      collections: initialCollections,
+export const useMediaStore = create<MediaStore>()((set, get) => ({
+  items: [],
+  collections: [],
 
-  addItem: (item) => {
+  addItem: async (item) => {
     // Duplicate Detection: Check if item already exists
     const existingItem = get().items.find(
       (existing) =>
@@ -3983,15 +3980,20 @@ export const useMediaStore = create<MediaStore>()(
       });
     }
 
+    // Update local state immediately for responsiveness
     set((state) => ({ items: [...state.items, newItem] }));
     
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after addItem failed:', err)
-    );
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase([...get().items]);
+      console.log('[MediaStore] Successfully synced to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync to Supabase, item saved locally only:', error);
+      // Item is already in local state, so it's not lost
+    }
   },
   
-  addBulkItems: (items) => {
+  addBulkItems: async (items) => {
     const existingItems = get().items;
     const filteredItems = items.filter((item) => {
       const isDuplicate = existingItems.some(
@@ -4055,83 +4057,97 @@ export const useMediaStore = create<MediaStore>()(
       return newItem;
     });
 
+    // Update local state immediately for responsiveness
     set((state) => ({ items: [...state.items, ...newItems] }));
     
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after addBulkItems failed:', err)
-    );
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase([...get().items]);
+      console.log('[MediaStore] Successfully synced bulk add to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync bulk add to Supabase, items saved locally only:', error);
+    }
   },
   
-  updateItem: (id, updates) => {
-    console.log('[MediaStore] updateItem called:', { id, updates });
-    const currentState = get();
-    const itemBefore = currentState.items.find(i => i.id === id);
-    console.log('[MediaStore] Item before update:', itemBefore ? {
-      id: itemBefore.id,
-      title: itemBefore.title,
-      audioAssetId: itemBefore.audioAssetId,
-      hasAudioAssetId: 'audioAssetId' in itemBefore,
-    } : 'NOT FOUND');
-    
-    set((state) => ({
-      items: state.items.map((item) =>
-        item.id === id ? { ...item, ...updates, updatedAt: new Date() } : item
-      ),
-    }));
-    
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after updateItem failed:', err)
+  updateItem: async (id, updates) => {
+    const updatedItems = get().items.map((item) =>
+      item.id === id ? { ...item, ...updates, updatedAt: new Date() } : item
     );
+    
+    // Update local state immediately for responsiveness
+    set(() => ({ items: updatedItems }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase(updatedItems);
+      console.log('[MediaStore] Successfully synced update to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync update to Supabase, update saved locally only:', error);
+    }
   },
   
-  updateBulkItems: (ids, updates) => {
-    set((state) => ({
-      items: state.items.map((item) =>
-        ids.includes(item.id) ? { ...item, ...updates, updatedAt: new Date() } : item
-      ),
-    }));
-    
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after updateBulkItems failed:', err)
+  updateBulkItems: async (ids, updates) => {
+    const updatedItems = get().items.map((item) =>
+      ids.includes(item.id) ? { ...item, ...updates, updatedAt: new Date() } : item
     );
+    
+    // Update local state immediately for responsiveness
+    set(() => ({ items: updatedItems }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase(updatedItems);
+      console.log('[MediaStore] Successfully synced bulk update to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync bulk update to Supabase, update saved locally only:', error);
+    }
+  },
+
+  deleteItem: async (id) => {
+    const updatedItems = get().items.filter((item) => item.id !== id);
+    
+    // Update local state immediately for responsiveness
+    set(() => ({ items: updatedItems }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase(updatedItems);
+      console.log('[MediaStore] Successfully synced delete to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync delete to Supabase, delete saved locally only:', error);
+    }
   },
   
-  deleteItem: (id) => {
-    set((state) => ({
-      items: state.items.filter((item) => item.id !== id),
-    }));
+  deleteBulkItems: async (ids) => {
+    const updatedItems = get().items.filter((item) => !ids.includes(item.id));
     
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after deleteItem failed:', err)
-    );
+    // Update local state immediately for responsiveness
+    set(() => ({ items: updatedItems }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase(updatedItems);
+      console.log('[MediaStore] Successfully synced bulk delete to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync bulk delete to Supabase, delete saved locally only:', error);
+    }
   },
   
-  deleteBulkItems: (ids) => {
-    set((state) => ({
-      items: state.items.filter((item) => !ids.includes(item.id)),
-    }));
-    
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after deleteBulkItems failed:', err)
+  toggleFavorite: async (id) => {
+    const updatedItems = get().items.map((item) =>
+      item.id === id ? { ...item, isFavorite: !item.isFavorite, updatedAt: new Date() } : item
     );
-  },
-  
-  toggleFavorite: (id) => {
-    set((state) => ({
-      items: state.items.map((item) =>
-        item.id === id ? { ...item, isFavorite: !item.isFavorite, updatedAt: new Date() } : item
-      ),
-    }));
     
-    // Auto-sync to Supabase
-    syncMediaItemsToSupabase([...get().items]).catch(err => 
-      console.error('[MediaStore] Auto-sync after toggleFavorite failed:', err)
-    );
+    // Update local state immediately for responsiveness
+    set(() => ({ items: updatedItems }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await syncMediaItemsToSupabase(updatedItems);
+      console.log('[MediaStore] Successfully synced favorite toggle to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync favorite toggle to Supabase, toggle saved locally only:', error);
+    }
   },
   
   filterByType: (type) => {
@@ -4213,49 +4229,62 @@ export const useMediaStore = create<MediaStore>()(
     };
   },
   
-  addCollection: (collection) => {
+  addCollection: async (collection) => {
     const newCollection: Collection = {
       ...collection,
       id: crypto.randomUUID(),
       createdAt: new Date(),
     };
+    
+    // Update local state immediately for responsiveness
     set((state) => ({ collections: [...state.collections, newCollection] }));
     
-    // Auto-sync to Supabase
-    syncCollectionsToSupabase([...get().collections]).catch(err => 
-      console.error('[MediaStore] Auto-sync after addCollection failed:', err)
-    );
+    // Try to sync to Supabase in background
+    try {
+      await syncCollectionsToSupabase([...get().collections]);
+      console.log('[MediaStore] Successfully synced collection add to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync collection add to Supabase, collection saved locally only:', error);
+    }
   },
   
-  updateCollection: (id, updates) => {
-    set((state) => ({
-      collections: state.collections.map((col) =>
-        col.id === id ? { ...col, ...updates } : col
-      ),
-    }));
-    
-    // Auto-sync to Supabase
-    syncCollectionsToSupabase([...get().collections]).catch(err => 
-      console.error('[MediaStore] Auto-sync after updateCollection failed:', err)
+  updateCollection: async (id, updates) => {
+    const updatedCollections = get().collections.map((col) =>
+      col.id === id ? { ...col, ...updates } : col
     );
+    
+    // Update local state immediately for responsiveness
+    set(() => ({ collections: updatedCollections }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await syncCollectionsToSupabase(updatedCollections);
+      console.log('[MediaStore] Successfully synced collection update to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync collection update to Supabase, update saved locally only:', error);
+    }
   },
   
-  deleteCollection: (id) => {
-    set((state) => ({
-      collections: state.collections.filter((col) => col.id !== id),
-      items: state.items.map((item) => ({
-        ...item,
-        collections: item.collections.filter((c) => c !== id),
-      })),
+  deleteCollection: async (id) => {
+    const updatedCollections = get().collections.filter((col) => col.id !== id);
+    const updatedItems = get().items.map((item) => ({
+      ...item,
+      collections: item.collections.filter((c) => c !== id),
     }));
     
-    // Auto-sync to Supabase
-    Promise.all([
-      syncCollectionsToSupabase([...get().collections]),
-      syncMediaItemsToSupabase([...get().items])
-    ]).catch(err => 
-      console.error('[MediaStore] Auto-sync after deleteCollection failed:', err)
-    );
+    // Update local state immediately for responsiveness
+    set(() => ({ collections: updatedCollections, items: updatedItems }));
+    
+    // Try to sync to Supabase in background
+    try {
+      await Promise.all([
+        syncCollectionsToSupabase(updatedCollections),
+        syncMediaItemsToSupabase(updatedItems)
+      ]);
+      console.log('[MediaStore] Successfully synced collection delete to Supabase');
+    } catch (error) {
+      console.error('[MediaStore] Failed to sync collection delete to Supabase, delete saved locally only:', error);
+    }
   },
   
   addWatchHistory: (itemId, entry) => {
@@ -4542,12 +4571,23 @@ export const useMediaStore = create<MediaStore>()(
         loadCollectionsFromSupabase(),
       ]);
 
+      // If Supabase returns empty data (not configured or no data), use showcase data as fallback
+      const finalItems = cloudItems.length > 0 ? cloudItems : showcaseItems;
+      const finalCollections = cloudCollections.length > 0 ? cloudCollections : initialCollections;
+
+      set({ items: finalItems, collections: finalCollections });
+      
       if (cloudItems.length > 0) {
-        set({ items: cloudItems, collections: cloudCollections });
         console.log('[MediaStore] Synced from cloud:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
+      } else {
+        console.log('[MediaStore] Using showcase data (Supabase not configured or empty)');
       }
     } catch (error) {
       console.error('[MediaStore] Error syncing from cloud:', error);
+      // On error, fall back to showcase data
+      set({ items: showcaseItems, collections: initialCollections });
+      console.log('[MediaStore] Using showcase data as fallback due to error');
+      throw error; // Re-throw to allow caller to handle
     }
   },
 
@@ -4564,48 +4604,7 @@ export const useMediaStore = create<MediaStore>()(
       console.error('[MediaStore] Error syncing to cloud:', error);
     }
   },
-}),
-{
-  name: 'media-storage',
-  storage: createJSONStorage(() => localStorage),
-  version: 7,
-  onRehydrateStorage: () => (state) => {
-    // Load from Supabase on hydration to get latest data
-    if (state) {
-      loadMediaItemsFromSupabase().then(cloudItems => {
-        if (cloudItems.length > 0) {
-          state.items = cloudItems;
-          console.log('[MediaStore] Loaded from Supabase on rehydration:', cloudItems.length, 'items');
-        }
-      }).catch(err => {
-        console.error('[MediaStore] Failed to load from Supabase on rehydration:', err);
-      });
-      
-      loadCollectionsFromSupabase().then(cloudCollections => {
-        if (cloudCollections.length > 0) {
-          state.collections = cloudCollections;
-          console.log('[MediaStore] Loaded collections from Supabase on rehydration:', cloudCollections.length, 'collections');
-        }
-      }).catch(err => {
-        console.error('[MediaStore] Failed to load collections from Supabase on rehydration:', err);
-      });
-    }
-  },
-  migrate: (persistedState: any, version: number) => {
-    console.log('=== MEDIA STORE MIGRATION ===');
-    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 7 });
-    
-    // Force complete reload for version 7 to ensure collections are initialized from items
-    if (version <= 6) {
-      console.log('[MediaStore] Force reloading from initial data to ensure collections are initialized from items');
-      // Return undefined to clear persisted state and reload from initial data
-      return undefined;
-    }
-    
-    return persistedState;
-  },
-}
-));
+}));
 
 function parseCSVLine(line: string): string[] {
   const result: string[] = [];

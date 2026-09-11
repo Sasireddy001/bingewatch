@@ -34,9 +34,9 @@ export default function AnimeDetailPage() {
     );
   }
 
-  const toggleFavorite = () => {
+  const toggleFavorite = async () => {
     setIsFavorite(!isFavorite);
-    updateItem(item.id, { isFavorite: !isFavorite });
+    await updateItem(item.id, { isFavorite: !isFavorite });
   };
 
   return (
