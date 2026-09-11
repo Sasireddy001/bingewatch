@@ -130,7 +130,7 @@ export default function MediaDetailPage({
             >
               {/* Poster - Hidden on mobile, shown on desktop */}
               {isDesktop && (
-                <div style={{ flexShrink: 0 }}>
+                <div style={{ flexShrink: 0, position: 'relative', zIndex: -1 }}>
                   <div style={{ width: 'clamp(140px, 15vw, 224px)', aspectRatio: '2/3', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#171717', border: '1px solid #262626', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
                     {item.poster ? (
                       <img
