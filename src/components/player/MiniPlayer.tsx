@@ -27,6 +27,7 @@ export default function MiniPlayer() {
   const [showVolume, setShowVolume] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
+  const bufferingTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -89,7 +90,24 @@ export default function MiniPlayer() {
     // Add event listeners for debugging and quality monitoring
     const handleLoadStart = () => {
       console.log('[STEP 8] Audio load start');
+      console.log('[BUFFERING] isBuffering=true');
       setIsBuffering(true);
+      
+      // Set timeout fallback: if canplaythrough doesn't fire in 5 seconds, play anyway
+      if (bufferingTimeoutRef.current) {
+        window.clearTimeout(bufferingTimeoutRef.current);
+      }
+      bufferingTimeoutRef.current = window.setTimeout(() => {
+        console.log('[BUFFERING] Timeout reached, forcing playback');
+        console.log('[BUFFERING] isBuffering=false');
+        setIsBuffering(false);
+        if (isPlaying && audioRef.current && audioRef.current.paused) {
+          audioRef.current.play().catch(err => {
+            console.error('[MiniPlayer] Audio play error (timeout fallback):', err);
+            useAudioPlayerStore.getState().pause();
+          });
+        }
+      }, 5000);
     };
     const handleLoadedMetadata = () => console.log('[STEP 8] Audio loaded metadata:', {
       duration: audioRef.current?.duration,
@@ -99,9 +117,19 @@ export default function MiniPlayer() {
     const handleCanPlay = () => console.log('[STEP 8] Audio can play');
     const handleCanPlayThrough = () => {
       console.log('[STEP 8] Audio can play through (fully buffered)');
+      console.log('[BUFFERING] canplaythrough received');
+      console.log('[BUFFERING] isBuffering=false');
+      
+      // Clear timeout since canplaythrough fired
+      if (bufferingTimeoutRef.current) {
+        window.clearTimeout(bufferingTimeoutRef.current);
+        bufferingTimeoutRef.current = null;
+      }
+      
       setIsBuffering(false);
       // Start playback only when fully buffered
       if (isPlaying && audioRef.current && audioRef.current.paused) {
+        console.log('[BUFFERING] Starting playback');
         audioRef.current.play().catch(err => {
           console.error('[MiniPlayer] Audio play error:', err);
           useAudioPlayerStore.getState().pause();
@@ -159,6 +187,11 @@ export default function MiniPlayer() {
         audioRef.current.removeEventListener('waiting', handleWaiting);
         audioRef.current.removeEventListener('playing', handlePlaying);
         audioRef.current.removeEventListener('error', handleError);
+      }
+      // Clear timeout on cleanup
+      if (bufferingTimeoutRef.current) {
+        window.clearTimeout(bufferingTimeoutRef.current);
+        bufferingTimeoutRef.current = null;
       }
     };
   }, [currentTrack?.id, currentTrack?.audioAssetId, isPlaying]);
