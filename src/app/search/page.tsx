@@ -45,7 +45,7 @@ export default function SearchPage() {
     const matchesQuery = debouncedQuery === '' || 
       item.title.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
       item.description.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-      item.genres.some((g) => g.toLowerCase().includes(debouncedQuery.toLowerCase()));
+      (item.genres && item.genres.some((g) => g.toLowerCase().includes(debouncedQuery.toLowerCase())));
     
     const matchesType = selectedType === 'all' || item.type === selectedType;
     const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
