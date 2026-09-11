@@ -3,7 +3,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 
 export default function AdminProtection({ children }: { children: React.ReactNode }) {
   const { isAdmin, isLoading, login } = useAuth();
@@ -32,7 +32,10 @@ export default function AdminProtection({ children }: { children: React.ReactNod
   if (isLoading) {
     return (
       <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ color: '#fafafa' }}>Loading...</div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
+          <Loader2 style={{ width: '48px', height: '48px', color: '#a855f7', animation: 'spin 1s linear infinite' }} />
+          <div style={{ color: '#fafafa', fontSize: '16px', fontFamily: 'Inter, sans-serif' }}>Loading...</div>
+        </div>
       </div>
     );
   }
