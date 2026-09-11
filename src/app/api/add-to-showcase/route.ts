@@ -78,7 +78,18 @@ export async function POST(request: Request) {
       console.log(`Filtered out ${duplicates.length} duplicate items:`, duplicates);
     }
 
-    // Step 4: Generate the new items as TypeScript code
+    // Step 4: Validate item structure before generating code
+    const structureValidation = validateItemStructure(filteredItems);
+    if (!structureValidation.valid) {
+      return NextResponse.json({
+        error: 'Item structure validation failed',
+        details: structureValidation.errors,
+        fallback: true,
+        snippet: generateTypeScriptSnippet(filteredItems)
+      }, { status: 500 });
+    }
+
+    // Step 5: Generate the new items as TypeScript code
     const newItemsCode = filteredItems.map((item: any, index: number) => {
       const id = `showcase-${Date.now()}-${index}`;
       return `  {
@@ -110,7 +121,7 @@ export async function POST(request: Request) {
   }`;
     }).join(',\n');
 
-    // Step 5: Validate generated TypeScript syntax
+    // Step 6: Validate generated TypeScript syntax
     const validationError = validateTypeScriptSyntax(newItemsCode);
     if (validationError) {
       return NextResponse.json({
@@ -121,7 +132,7 @@ export async function POST(request: Request) {
       }, { status: 500 });
     }
 
-    // Step 6: Insert the new items into the array
+    // Step 7: Insert the new items into the array
     const arrayStart = currentContent.indexOf('const rawShowcaseItems: MediaItem[] = [');
     if (arrayStart === -1) {
       return NextResponse.json({
@@ -167,7 +178,7 @@ export async function POST(request: Request) {
 
     const newContent = beforeArray + separator + newItemsCode + afterArray;
 
-    // Step 7: Create a commit in GitHub
+    // Step 8: Create a commit in GitHub
     const updateFileUrl = `${GITHUB_API_URL}/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${filePath}`;
 
     const commitMessage = `Bulk import ${filteredItems.length} media items via Smart Import Wizard${duplicates.length > 0 ? ` (${duplicates.length} duplicates filtered)` : ''}`;
@@ -283,6 +294,69 @@ function filterDuplicates(newItems: any[], existingItems: ExistingItem[]) {
   }
 
   return { filteredItems: filtered, duplicates };
+}
+
+// Validate item structure before generating TypeScript
+function validateItemStructure(items: any[]): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const prefix = `Item ${i + 1} (${item.title || 'unknown'}):`;
+
+    // Required fields
+    if (!item.title || typeof item.title !== 'string') {
+      errors.push(`${prefix} Missing or invalid title`);
+    }
+    if (!item.type || typeof item.type !== 'string') {
+      errors.push(`${prefix} Missing or invalid type`);
+    }
+    if (!item.category || typeof item.category !== 'string') {
+      errors.push(`${prefix} Missing or invalid category`);
+    }
+    if (!item.status || typeof item.status !== 'string') {
+      errors.push(`${prefix} Missing or invalid status`);
+    }
+    if (!item.releaseYear || typeof item.releaseYear !== 'number') {
+      errors.push(`${prefix} Missing or invalid releaseYear`);
+    }
+
+    // Type validation
+    if (item.genres && !Array.isArray(item.genres)) {
+      errors.push(`${prefix} genres must be an array`);
+    }
+    if (item.tags && !Array.isArray(item.tags)) {
+      errors.push(`${prefix} tags must be an array`);
+    }
+    if (item.collections && !Array.isArray(item.collections)) {
+      errors.push(`${prefix} collections must be an array`);
+    }
+    if (item.personalRating && typeof item.personalRating !== 'number') {
+      errors.push(`${prefix} personalRating must be a number`);
+    }
+    if (item.runtime && typeof item.runtime !== 'number') {
+      errors.push(`${prefix} runtime must be a number`);
+    }
+    if (item.isFavorite && typeof item.isFavorite !== 'boolean') {
+      errors.push(`${prefix} isFavorite must be a boolean`);
+    }
+
+    // Valid enum values
+    const validTypes = ['movie', 'anime', 'series', 'game', 'music'];
+    if (item.type && !validTypes.includes(item.type)) {
+      errors.push(`${prefix} Invalid type: ${item.type}`);
+    }
+
+    const validStatuses = ['watching', 'playing', 'completed', 'planned', 'dropped'];
+    if (item.status && !validStatuses.includes(item.status)) {
+      errors.push(`${prefix} Invalid status: ${item.status}`);
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
 }
 
 // Basic TypeScript syntax validation

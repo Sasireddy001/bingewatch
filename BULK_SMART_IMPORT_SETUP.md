@@ -11,7 +11,14 @@ The Bulk Smart Import Wizard allows you to add 10-50 items to your hardcoded sho
 - **Commit Message:** Includes count of filtered duplicates
 - **Example:** "Bulk import 8 media items (2 duplicates filtered)"
 
-### ✅ 2. TypeScript Validation
+### ✅ 2. Item Structure Validation
+- **Pre-generation Check:** Validates item structure before generating TypeScript
+- **Required Fields:** id, title, category, status, releaseYear, type
+- **Type Checks:** Arrays for genres/tags/collections, numbers for ratings/runtime, boolean for isFavorite
+- **Enum Validation:** Validates type (movie/anime/series/game/music) and status (watching/playing/completed/planned/dropped)
+- **Behavior:** Aborts commit if validation fails, shows errors and fallback snippet
+
+### ✅ 3. TypeScript Syntax Validation
 - **Pre-commit Check:** Validates generated TypeScript syntax
 - **Checks:** Unmatched quotes, braces, brackets, trailing commas
 - **Fallback:** Shows error and provides manual snippet if validation fails
