@@ -80,21 +80,21 @@ export default function SeriesPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+      <div style={{ maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           style={{ marginBottom: '32px' }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
             <Tv style={{ width: '24px', height: '24px', color: '#a855f7' }} />
             <h1 
               style={{ 
                 fontWeight: 'bold',
                 color: '#fafafa',
                 fontSize: 'clamp(28px, 3.5vw, 36px)',
-                fontFamily: 'Manrope, sans-serif'
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               Series
@@ -116,7 +116,7 @@ export default function SeriesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          style={{ marginBottom: '16px' }}
+          style={{ marginBottom: '24px' }}
         >
           <SegmentedControl
             options={viewOptions}
@@ -139,7 +139,7 @@ export default function SeriesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}
           >
             {networks.map((network) => {
               const networkItem = networksMap[network][0];
@@ -214,7 +214,7 @@ export default function SeriesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}
           >
             {languages.map((language) => (
               <motion.div
@@ -272,7 +272,7 @@ export default function SeriesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             data-grid="filter"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}
           >
             {genres.map((genre) => (
               <motion.div
@@ -355,7 +355,7 @@ export default function SeriesPage() {
                       color: '#fafafa',
                       marginBottom: '16px',
                       fontSize: 'clamp(24px, 3vw, 30px)',
-                      fontFamily: 'Manrope, sans-serif'
+                      fontFamily: 'Inter, sans-serif'
                     }}
                   >
                     No series yet
@@ -378,7 +378,7 @@ export default function SeriesPage() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
                 data-grid="media"
-                style={{ display: 'grid', gap: '12px', justifyContent: 'start' }}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
               >
                 {displayedSeries.map((item, index) => (
                   <motion.div
