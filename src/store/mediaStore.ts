@@ -4495,13 +4495,13 @@ export const useMediaStore = create<MediaStore>()(
 {
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
-  version: 5,
+  version: 6,
   migrate: (persistedState: any, version: number) => {
     console.log('=== MEDIA STORE MIGRATION ===');
-    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 5 });
+    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 6 });
     
-    // Force complete reload for version 5 to ensure audioAssetId field exists
-    if (version <= 4) {
+    // Force complete reload for version 6 to ensure audioAssetId field exists
+    if (version <= 5) {
       console.log('[MediaStore] Force reloading from initial data to ensure audioAssetId field exists');
       // Return undefined to clear persisted state and reload from initial data
       return undefined;
