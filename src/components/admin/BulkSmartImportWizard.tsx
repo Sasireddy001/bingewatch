@@ -487,6 +487,8 @@ export function BulkSmartImportWizard() {
 
       const data = await response.json();
 
+      console.log('API Response:', data);
+
       if (data.success) {
         let message = `Successfully imported ${data.itemsAdded} items to showcase and pushed to GitHub! Vercel will deploy automatically.\n\nCommit: ${data.commitSha}\nDeployment: ${data.deploymentUrl}`;
         
@@ -499,6 +501,7 @@ export function BulkSmartImportWizard() {
         resetWizard();
       } else if (data.fallback) {
         // GitHub not configured, show fallback modal
+        console.log('Fallback mode triggered. Debug info:', data.debug);
         setFallbackSnippet(data.snippet);
         setShowFallbackModal(true);
       } else {

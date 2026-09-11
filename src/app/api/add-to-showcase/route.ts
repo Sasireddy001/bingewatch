@@ -26,10 +26,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid items array' }, { status: 400 });
     }
 
-    // Check if GitHub is configured
+    // Debug: Check if GitHub is configured
+    console.log('GITHUB_TOKEN exists:', !!GITHUB_TOKEN);
+    console.log('GITHUB_TOKEN length:', GITHUB_TOKEN?.length);
+    console.log('GITHUB_REPO_OWNER:', GITHUB_REPO_OWNER);
+    console.log('GITHUB_REPO_NAME:', GITHUB_REPO_NAME);
+    console.log('GITHUB_BRANCH:', GITHUB_BRANCH);
+
     if (!GITHUB_TOKEN) {
       return NextResponse.json({
         error: 'GitHub not configured',
+        debug: {
+          hasToken: !!GITHUB_TOKEN,
+          tokenLength: GITHUB_TOKEN?.length,
+          repoOwner: GITHUB_REPO_OWNER,
+          repoName: GITHUB_REPO_NAME,
+          branch: GITHUB_BRANCH
+        },
         fallback: true,
         snippet: generateTypeScriptSnippet(items)
       }, { status: 400 });
