@@ -1,7 +1,7 @@
 'use client';
 
 import { useAudioPlayerStore } from '@/store/audioPlayerStore';
-import { Play, Pause, SkipForward, SkipBack, Volume2, X, Loader2 } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, Volume2, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -26,8 +26,6 @@ export default function MiniPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [showVolume, setShowVolume] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [isBuffering, setIsBuffering] = useState(false);
-  const bufferingTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -87,51 +85,11 @@ export default function MiniPlayer() {
 
     console.log('[STEP 6] Audio loaded, currentSrc:', audioRef.current.currentSrc);
 
-    // Add event listeners for debugging and quality monitoring
-    const handleLoadStart = () => {
-      console.log('[AUDIO] loadstart');
-      console.log('[BUFFERING] isBuffering=true');
-      setIsBuffering(true);
-      
-      // Set timeout fallback: if canplaythrough doesn't fire in 5 seconds, play anyway
-      if (bufferingTimeoutRef.current) {
-        window.clearTimeout(bufferingTimeoutRef.current);
-      }
-      bufferingTimeoutRef.current = window.setTimeout(() => {
-        console.log('[BUFFERING] Timeout reached, forcing playback');
-        console.log('[BUFFERING] isBuffering=false');
-        setIsBuffering(false);
-        if (isPlaying && audioRef.current && audioRef.current.paused) {
-          audioRef.current.play().catch(err => {
-            console.error('[AUDIO] error:', err);
-            useAudioPlayerStore.getState().pause();
-          });
-        }
-      }, 5000);
-    };
+    // Add event listeners for debugging
+    const handleLoadStart = () => console.log('[AUDIO] loadstart');
     const handleLoadedMetadata = () => console.log('[AUDIO] loadedmetadata');
     const handleCanPlay = () => console.log('[AUDIO] canplay');
-    const handleCanPlayThrough = () => {
-      console.log('[AUDIO] canplaythrough');
-      console.log('[BUFFERING] canplaythrough received');
-      console.log('[BUFFERING] isBuffering=false');
-      
-      // Clear timeout since canplaythrough fired
-      if (bufferingTimeoutRef.current) {
-        window.clearTimeout(bufferingTimeoutRef.current);
-        bufferingTimeoutRef.current = null;
-      }
-      
-      setIsBuffering(false);
-      // Start playback only when fully buffered
-      if (isPlaying && audioRef.current && audioRef.current.paused) {
-        console.log('[BUFFERING] Starting playback');
-        audioRef.current.play().catch(err => {
-          console.error('[AUDIO] error:', err);
-          useAudioPlayerStore.getState().pause();
-        });
-      }
-    };
+    const handleCanPlayThrough = () => console.log('[AUDIO] canplaythrough');
     const handleProgress = () => {
       if (audioRef.current && audioRef.current.buffered && audioRef.current.buffered.length > 0) {
         const bufferedEnd = audioRef.current.buffered.end(0);
@@ -143,10 +101,7 @@ export default function MiniPlayer() {
         }
       }
     };
-    const handleWaiting = () => {
-      console.log('[AUDIO] waiting');
-      // Don't pause - let the audio continue playing while buffering
-    };
+    const handleWaiting = () => console.log('[AUDIO] waiting');
     const handlePlaying = () => console.log('[AUDIO] playing');
     const handleError = (e: Event) => {
       console.error('[AUDIO] error:', {
@@ -169,8 +124,12 @@ export default function MiniPlayer() {
     audioRef.current.addEventListener('playing', handlePlaying);
     audioRef.current.addEventListener('error', handleError);
 
-    // Don't play immediately - wait for canplaythrough
-    // Playback will start in handleCanPlayThrough when fully buffered
+    if (isPlaying) {
+      audioRef.current.play().catch(err => {
+        console.error('[AUDIO] play error:', err);
+        useAudioPlayerStore.getState().pause();
+      });
+    }
 
     // Cleanup
     return () => {
@@ -183,11 +142,6 @@ export default function MiniPlayer() {
         audioRef.current.removeEventListener('waiting', handleWaiting);
         audioRef.current.removeEventListener('playing', handlePlaying);
         audioRef.current.removeEventListener('error', handleError);
-      }
-      // Clear timeout on cleanup
-      if (bufferingTimeoutRef.current) {
-        window.clearTimeout(bufferingTimeoutRef.current);
-        bufferingTimeoutRef.current = null;
       }
     };
   }, [currentTrack?.id, currentTrack?.audioAssetId, isPlaying]);
@@ -226,10 +180,6 @@ export default function MiniPlayer() {
   return (
     <>
       <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
         .miniplayer-progress { display: none; }
         .miniplayer-volume { display: none; }
         .miniplayer-close { display: none; }
@@ -289,7 +239,7 @@ export default function MiniPlayer() {
                   {currentTrack.title}
                 </h4>
                 <p style={{ fontSize: 'clamp(10px, 2.5vw, 12px)', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {isBuffering ? 'Preparing Audio...' : currentTrack.category}
+                  {currentTrack.category}
                 </p>
               </div>
             </div>
@@ -319,11 +269,10 @@ export default function MiniPlayer() {
 
               <button
                 onClick={isPlaying ? pause : resume}
-                disabled={isBuffering}
                 style={{
                   padding: 'clamp(8px, 2.5vw, 12px)',
                   borderRadius: '50%',
-                  backgroundColor: isBuffering ? '#262626' : '#a855f7',
+                  backgroundColor: '#a855f7',
                   border: 'none',
                   color: '#ffffff',
                   cursor: 'pointer',
@@ -338,8 +287,6 @@ export default function MiniPlayer() {
               >
                 {isPlaying ? (
                   <Pause style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
-                ) : isBuffering ? (
-                  <Loader2 style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)', animation: 'spin 1s linear infinite' }} />
                 ) : (
                   <Play style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
                 )}
