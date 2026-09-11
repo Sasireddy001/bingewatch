@@ -31,52 +31,62 @@ export default function Navigation() {
   };
 
   return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', width: '100%', left: 0, right: 0 }}>
-      <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', height: '64px', width: '100%', position: 'relative' }}>
-          {/* Left: Brand - Fixed Position */}
-          <div style={{ position: 'absolute', left: 0, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.98)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', width: '100%', left: 0, right: 0 }}>
+      <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', height: '72px', width: '100%' }}>
+          {/* Left: Brand */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', transition: 'opacity 0.2s' }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.opacity = '0.9';
+                e.currentTarget.style.opacity = '0.85';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.opacity = '1';
               }}
             >
-              <Image
-                src="/sasihub-logo.png"
-                alt="SasiHub"
-                width={180}
-                height={40}
-                style={{
-                  height: 'clamp(28px, 3.5vw, 40px)',
-                  width: 'auto',
-                  objectFit: 'contain'
-                }}
-                priority
-              />
+              <div style={{ 
+                position: 'relative',
+                height: '36px',
+                width: '140px',
+                display: 'flex',
+                alignItems: 'center',
+                overflow: 'hidden'
+              }}>
+                <Image
+                  src="/sasihub-logo.png"
+                  alt="SasiHub"
+                  width={140}
+                  height={36}
+                  style={{
+                    height: '100%',
+                    width: 'auto',
+                    objectFit: 'contain',
+                    objectPosition: 'left center'
+                  }}
+                  priority
+                />
+              </div>
             </Link>
           </div>
 
           {/* Center: Navigation - Desktop */}
-          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', justifyContent: 'center', width: '100%', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
+          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 style={{ 
-                  fontSize: 'clamp(11px, 1.1vw, 14px)',
+                  fontSize: '13px',
                   fontWeight: '500',
                   color: isActive(item.href) ? '#fafafa' : '#a3a3a3',
                   fontFamily: 'Inter, sans-serif',
                   textDecoration: 'none',
                   transition: 'all 0.2s',
                   whiteSpace: 'nowrap',
-                  padding: '6px 10px',
+                  padding: '8px 14px',
                   borderRadius: '6px',
-                  backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.2)' : 'transparent',
-                  border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.3)' : '1px solid transparent',
+                  backgroundColor: isActive(item.href) ? 'rgba(229, 9, 20, 0.15)' : 'transparent',
+                  border: isActive(item.href) ? '1px solid rgba(229, 9, 20, 0.25)' : '1px solid transparent',
                   flexShrink: 0
                 }}
                 onMouseEnter={(e) => {
@@ -97,8 +107,11 @@ export default function Navigation() {
             ))}
           </div>
 
-          {/* Center: Navigation - Mobile (Horizontally Scrollable) */}
-          <div className="mobile-nav hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', overflowY: 'hidden', gap: '8px', paddingBottom: '4px', flex: 1, marginLeft: '24px', WebkitOverflowScrolling: 'touch' }}>
+          {/* Right: Empty balancing space */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }} />
+
+          {/* Mobile Navigation */}
+          <div className="mobile-nav hide-scrollbar" style={{ display: 'none', overflowX: 'auto', overflowY: 'hidden', gap: '8px', paddingBottom: '4px', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}

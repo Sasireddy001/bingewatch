@@ -353,6 +353,41 @@
   }
 }
 
+/* Mobile navigation - show horizontal scroll on small screens */
+@media (max-width: 768px) {
+  .mobile-nav {
+    display: flex !important;
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 10, 0.98);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 24px;
+    z-index: 49;
+  }
+}
+
+/* Logo responsive sizing */
+@media (max-width: 375px) {
+  nav img[alt="SasiHub"] {
+    height: 28px !important;
+  }
+}
+
+@media (min-width: 376px) and (max-width: 480px) {
+  nav img[alt="SasiHub"] {
+    height: 32px !important;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  nav img[alt="SasiHub"] {
+    height: 34px !important;
+  }
+}
+
 /* Hide scrollbar for horizontally scrollable elements */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
@@ -470,18 +505,5 @@
 
   .page-content {
     padding: 0 32px;
-  }
-}
-
-/* Logo responsive sizing */
-@media (max-width: 375px) {
-  nav img[alt="SasiHub"] {
-    height: 24px !important;
-  }
-}
-
-@media (min-width: 376px) and (max-width: 480px) {
-  nav img[alt="SasiHub"] {
-    height: 28px !important;
   }
 }

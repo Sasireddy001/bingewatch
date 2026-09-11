@@ -49,7 +49,7 @@ export default function Hero() {
   };
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: 'clamp(50vh, 70vh, 75vh)', minHeight: '400px' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: 'clamp(55vh, 70vh, 75vh)', minHeight: '450px' }}>
       <AnimatePresence mode="wait">
         {featuredItems.map((item, index) => (
           activeIndex === index && (
