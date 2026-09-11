@@ -142,7 +142,7 @@ export default function Navigation() {
           </div>
 
           {/* Right: Mobile Navigation - Horizontal scroll in same row */}
-          <div className="mobile-nav hide-scrollbar" style={{ display: 'none', alignItems: 'center', gap: '6px', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', justifyContent: 'flex-end' }}>
+          <div className="mobile-nav hide-scrollbar" style={{ display: 'none', alignItems: 'center', gap: '6px', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', justifyContent: 'flex-end', minWidth: 0, maxWidth: '100%' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Download, Upload, FileSpreadsheet, Database, Cloud, CloudDown, CloudUp } from 'lucide-react';
+import { Download, Upload, FileSpreadsheet, Database, CloudDownload, CloudUpload } from 'lucide-react';
 import { useState } from 'react';
 
 export function DataBackup() {
@@ -204,7 +204,7 @@ export function DataBackup() {
           e.currentTarget.style.backgroundColor = '#171717';
         }}
       >
-        <CloudDown style={{ width: '16px', height: '16px' }} />
+        <CloudDownload style={{ width: '16px', height: '16px' }} />
         {isSyncing ? 'Syncing...' : 'Sync from Cloud'}
       </button>
       <button
@@ -222,7 +222,7 @@ export function DataBackup() {
           e.currentTarget.style.backgroundColor = '#171717';
         }}
       >
-        <CloudUp style={{ width: '16px', height: '16px' }} />
+        <CloudUpload style={{ width: '16px', height: '16px' }} />
         {isSyncing ? 'Syncing...' : 'Sync to Cloud'}
       </button>
     </div>

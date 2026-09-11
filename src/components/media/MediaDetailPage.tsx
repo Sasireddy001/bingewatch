@@ -35,12 +35,12 @@ export default function MediaDetailPage({
   const getMediaIcon = () => {
     switch (mediaType) {
       case 'movie':
-        return <Film style={{ width: '80px', height: '80px', color: '#525252' }} />;
+        return <Film style={{ width: '48px', height: '48px', color: '#525252' }} />;
       case 'anime':
       case 'series':
-        return <Tv style={{ width: '80px', height: '80px', color: '#525252' }} />;
+        return <Tv style={{ width: '48px', height: '48px', color: '#525252' }} />;
       default:
-        return <Film style={{ width: '80px', height: '80px', color: '#525252' }} />;
+        return <Film style={{ width: '48px', height: '48px', color: '#525252' }} />;
     }
   };
 
@@ -105,23 +105,23 @@ export default function MediaDetailPage({
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
       {/* Cinematic Hero */}
-      <div style={{ position: 'relative', overflow: 'hidden', height: 'clamp(50vh, 70vh, 85vh)', minHeight: '400px' }}>
+      <div style={{ position: 'relative', overflow: 'hidden', height: 'clamp(50vh, 70vh, 85vh)', minHeight: '400px', zIndex: 0 }}>
         {item.banner ? (
           <img
             src={item.banner}
             alt={item.title}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0, zIndex: 0 }}
           />
         ) : (
-          <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%)' }} />
+          <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%)', position: 'absolute', inset: 0, zIndex: 0 }} />
         )}
         
         {/* Gradient Overlays */}
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.7) 40%, transparent 100%)' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.5) 50%, transparent 100%)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.7) 40%, transparent 100%)', zIndex: 1 }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.5) 50%, transparent 100%)', zIndex: 1 }} />
         
         {/* Hero Content */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 'clamp(16px, 2vw, 64px) clamp(24px, 3vw, 64px)' }}>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 'clamp(16px, 2vw, 64px) clamp(24px, 3vw, 64px)', zIndex: 2 }}>
           <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -130,7 +130,7 @@ export default function MediaDetailPage({
             >
               {/* Poster - Hidden on mobile, shown on desktop */}
               {isDesktop && (
-                <div style={{ flexShrink: 0 }}>
+                <div style={{ flexShrink: 0, position: 'relative', zIndex: 3 }}>
                   <div style={{ width: 'clamp(140px, 15vw, 224px)', aspectRatio: '2/3', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#171717', border: '1px solid #262626', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
                     {item.poster ? (
                       <img
@@ -139,7 +139,7 @@ export default function MediaDetailPage({
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     ) : (
-                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#171717' }}>
                         {getMediaIcon()}
                       </div>
                     )}
