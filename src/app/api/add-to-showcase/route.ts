@@ -130,7 +130,7 @@ export async function POST(request: Request) {
     watchHistory: [],
     providerMetadata: ${JSON.stringify(item.providerMetadata)},
     createdAt: new Date(),
-    updatedAt: new Date()
+    updatedAt: new Date(),
   }`;
     }).join(',\n');
 
@@ -185,9 +185,12 @@ export async function POST(request: Request) {
     const beforeArray = currentContent.substring(0, arrayEnd);
     const afterArray = currentContent.substring(arrayEnd);
 
-    // Add a comma before the new items if the array is not empty
-    const existingItemsContent = beforeArray.substring(beforeArray.lastIndexOf('[') + 1).trim();
-    const separator = existingItemsContent.length > 0 ? ',\n' : '\n';
+    // Check if the last item has a trailing comma
+    const lastCharBeforeBracket = beforeArray.trim().slice(-1);
+    const hasTrailingComma = lastCharBeforeBracket === ',';
+
+    // Add separator only if there's no trailing comma
+    const separator = existingItemsContent.length > 0 && !hasTrailingComma ? ',\n' : '\n';
 
     const newContent = beforeArray + separator + newItemsCode + afterArray;
 
@@ -444,7 +447,7 @@ function generateTypeScriptSnippet(items: any[]): string {
     watchHistory: [],
     providerMetadata: ${JSON.stringify(item.providerMetadata)},
     createdAt: new Date(),
-    updatedAt: new Date()
+    updatedAt: new Date(),
   }`;
   }).join(',\n');
 }
