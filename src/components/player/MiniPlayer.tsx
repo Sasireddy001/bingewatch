@@ -37,19 +37,6 @@ export default function MiniPlayer() {
 
   useEffect(() => {
     if (!audioRef.current) return;
-
-    if (isPlaying) {
-      audioRef.current.play().catch(err => {
-        console.error('Audio play error:', err);
-        useAudioPlayerStore.getState().pause();
-      });
-    } else {
-      audioRef.current.pause();
-    }
-  }, [isPlaying]);
-
-  useEffect(() => {
-    if (!audioRef.current) return;
     audioRef.current.currentTime = currentTime;
   }, [currentTime]);
 
