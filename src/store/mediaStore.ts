@@ -4495,64 +4495,18 @@ export const useMediaStore = create<MediaStore>()(
 {
   name: 'media-storage',
   storage: createJSONStorage(() => localStorage),
-  version: 4,
+  version: 5,
   migrate: (persistedState: any, version: number) => {
     console.log('=== MEDIA STORE MIGRATION ===');
-    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 4 });
-    console.log('[MediaStore] Persisted state keys:', persistedState ? Object.keys(persistedState) : 'NULL');
-    console.log('[MediaStore] Persisted items count:', persistedState?.items?.length || 0);
+    console.log('[MediaStore] Migration check:', { currentVersion: version, targetVersion: 5 });
     
-    // Check if music items have audioAssetId
-    if (persistedState?.items) {
-      const musicItems = persistedState.items.filter((i: any) => i.type === 'music');
-      const itemsWithoutAudioAssetId = musicItems.filter((i: any) => !('audioAssetId' in i));
-      console.log('[MediaStore] Music items:', musicItems.length);
-      console.log('[MediaStore] Music items without audioAssetId:', itemsWithoutAudioAssetId.length);
-      if (itemsWithoutAudioAssetId.length > 0) {
-        console.log('[MediaStore] Items missing audioAssetId:', itemsWithoutAudioAssetId.map((i: any) => i.id));
-      }
+    // Force complete reload for version 5 to ensure audioAssetId field exists
+    if (version <= 4) {
+      console.log('[MediaStore] Force reloading from initial data to ensure audioAssetId field exists');
+      // Return undefined to clear persisted state and reload from initial data
+      return undefined;
     }
     
-    // Migrate from version 1 to version 2: Normalize language codes
-    if (version === 1 && persistedState.items) {
-      console.log('[MediaStore] Migrating to version 2: Normalizing language codes');
-      persistedState.items = persistedState.items.map((item: any) => ({
-        ...item,
-        language: normalizeLanguage(item.language),
-      }));
-    }
-    // Migrate from version 2 to version 3: Add missing language fields
-    if (version <= 2 && persistedState.items) {
-      console.log('[MediaStore] Migrating to version 3: Adding missing language fields');
-      persistedState.items = persistedState.items.map((item: any) => ({
-        ...item,
-        language: item.language || 'English',
-      }));
-    }
-    // Migrate from version 3 to version 4: Add missing audioAssetId fields
-    if (version <= 3 && persistedState.items) {
-      console.log('[MediaStore] Migrating to version 4: Adding missing audioAssetId fields');
-      persistedState.items = persistedState.items.map((item: any) => ({
-        ...item,
-        audioAssetId: item.audioAssetId || undefined,
-      }));
-    }
-    
-    // Force migration for music items even if version is 4 but audioAssetId is missing
-    if (version === 4 && persistedState.items) {
-      const needsMigration = persistedState.items.some((item: any) => 
-        item.type === 'music' && !('audioAssetId' in item)
-      );
-      if (needsMigration) {
-        console.log('[MediaStore] Force migrating music items to add audioAssetId');
-        persistedState.items = persistedState.items.map((item: any) => ({
-          ...item,
-          audioAssetId: item.type === 'music' ? (item.audioAssetId || undefined) : item.audioAssetId,
-        }));
-      }
-    }
-    
-    console.log('[MediaStore] Migration complete');
     return persistedState;
   },
 }
