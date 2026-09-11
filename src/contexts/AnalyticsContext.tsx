@@ -105,6 +105,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
 
       // Track title views
       let newTitleViews = titleViews;
+      let topTitle: [string, number] | undefined;
       if (title) {
         newTitleViews = {
           ...titleViews,
@@ -112,7 +113,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         };
         
         // Update most viewed title
-        const topTitle = Object.entries(newTitleViews)
+        topTitle = Object.entries(newTitleViews)
           .sort((a, b) => b[1] - a[1])[0];
         if (topTitle) {
           setMostViewedTitle(topTitle[0]);
@@ -121,6 +122,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
 
       // Track collection views
       let newCollectionViews = collectionViews;
+      let topCollection: [string, number] | undefined;
       if (page.startsWith('/collections')) {
         const collectionName = page.split('/').pop() || 'Collections';
         newCollectionViews = {
@@ -129,7 +131,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         };
         
         // Update most viewed collection
-        const topCollection = Object.entries(newCollectionViews)
+        topCollection = Object.entries(newCollectionViews)
           .sort((a, b) => b[1] - a[1])[0];
         if (topCollection) {
           setMostViewedCollection(topCollection[0]);
