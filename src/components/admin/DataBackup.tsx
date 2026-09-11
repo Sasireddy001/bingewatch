@@ -1,12 +1,13 @@
 'use client';
 
 import { useMediaStore } from '@/store/mediaStore';
-import { Download, Upload, FileSpreadsheet, Database } from 'lucide-react';
+import { Download, Upload, FileSpreadsheet, Database, Cloud, CloudDown, CloudUp } from 'lucide-react';
 import { useState } from 'react';
 
 export function DataBackup() {
-  const { exportToCSV, importFromCSV, exportToJSON, importFromJSON } = useMediaStore();
+  const { exportToCSV, importFromCSV, exportToJSON, importFromJSON, syncFromCloud, syncToCloud } = useMediaStore();
   const [isImporting, setIsImporting] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const handleCSVExport = () => {
     const csv = exportToCSV();
@@ -68,6 +69,31 @@ export function DataBackup() {
       }
     };
     reader.readAsText(file);
+  };
+
+  const handleSyncFromCloud = async () => {
+    setIsSyncing(true);
+    try {
+      await syncFromCloud();
+      alert('Data synced from cloud successfully!');
+      window.location.reload();
+    } catch (error) {
+      alert('Failed to sync from cloud. Please check your Supabase configuration.');
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleSyncToCloud = async () => {
+    setIsSyncing(true);
+    try {
+      await syncToCloud();
+      alert('Data synced to cloud successfully!');
+    } catch (error) {
+      alert('Failed to sync to cloud. Please check your Supabase configuration.');
+    } finally {
+      setIsSyncing(false);
+    }
   };
 
   const buttonStyle = {
@@ -162,6 +188,43 @@ export function DataBackup() {
         onChange={handleJSONImport}
         style={{ display: 'none' }}
       />
+      <div style={{ width: '1px', height: '44px', backgroundColor: '#262626', margin: '0 8px' }} />
+      <button
+        onClick={handleSyncFromCloud}
+        disabled={isSyncing}
+        style={{
+          ...buttonStyle,
+          opacity: isSyncing ? 0.5 : 1,
+          cursor: isSyncing ? 'not-allowed' : 'pointer'
+        }}
+        onMouseEnter={(e) => {
+          if (!isSyncing) e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
+      >
+        <CloudDown style={{ width: '16px', height: '16px' }} />
+        {isSyncing ? 'Syncing...' : 'Sync from Cloud'}
+      </button>
+      <button
+        onClick={handleSyncToCloud}
+        disabled={isSyncing}
+        style={{
+          ...buttonStyle,
+          opacity: isSyncing ? 0.5 : 1,
+          cursor: isSyncing ? 'not-allowed' : 'pointer'
+        }}
+        onMouseEnter={(e) => {
+          if (!isSyncing) e.currentTarget.style.backgroundColor = '#262626';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#171717';
+        }}
+      >
+        <CloudUp style={{ width: '16px', height: '16px' }} />
+        {isSyncing ? 'Syncing...' : 'Sync to Cloud'}
+      </button>
     </div>
   );
 }

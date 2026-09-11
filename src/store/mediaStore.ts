@@ -7,6 +7,8 @@ import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections, ensureCollectionsExist } from '@/lib/collectionEngine';
 import { detectMasterpiece, shouldAddToMasterpieces } from '@/lib/masterpieceDetector';
 import { normalizeLanguage } from '@/lib/languageUtils';
+import { syncMediaItems as syncMediaItemsToSupabase, loadMediaItems as loadMediaItemsFromSupabase } from '@/lib/supabaseSync';
+import { syncCollections as syncCollectionsToSupabase, loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
 
 // Trigger Vercel redeploy - v2
 
@@ -59,6 +61,8 @@ interface MediaStore {
     masterpieceCount: number;
     rewatchCount: number;
   };
+  syncFromCloud: () => Promise<void>;
+  syncToCloud: () => Promise<void>;
 }
 
 const showcaseItems: MediaItem[] = [
@@ -4507,6 +4511,37 @@ export const useMediaStore = create<MediaStore>()(
       masterpieceCount,
       rewatchCount,
     };
+  },
+
+  // Sync data from Supabase cloud
+  syncFromCloud: async () => {
+    try {
+      const [cloudItems, cloudCollections] = await Promise.all([
+        loadMediaItemsFromSupabase(),
+        loadCollectionsFromSupabase(),
+      ]);
+
+      if (cloudItems.length > 0) {
+        set({ items: cloudItems, collections: cloudCollections });
+        console.log('[MediaStore] Synced from cloud:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
+      }
+    } catch (error) {
+      console.error('[MediaStore] Error syncing from cloud:', error);
+    }
+  },
+
+  // Sync data to Supabase cloud
+  syncToCloud: async () => {
+    try {
+      const { items, collections } = get();
+      await Promise.all([
+        syncMediaItemsToSupabase(items),
+        syncCollectionsToSupabase(collections),
+      ]);
+      console.log('[MediaStore] Synced to cloud:', items.length, 'items,', collections.length, 'collections');
+    } catch (error) {
+      console.error('[MediaStore] Error syncing to cloud:', error);
+    }
   },
 }),
 {
