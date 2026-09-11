@@ -27,7 +27,7 @@ export default function CollectionsPage() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: 'clamp(64px, 8vw, 96px) 16px' }}>
+      <div style={{ maxWidth: '1600px', margin: '0 auto', padding: 'clamp(64px, 8vw, 96px) 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -41,7 +41,7 @@ export default function CollectionsPage() {
                 fontWeight: 'bold',
                 color: '#fafafa',
                 fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
-                fontFamily: 'Manrope, sans-serif'
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               Collections
@@ -72,7 +72,7 @@ export default function CollectionsPage() {
                   color: '#fafafa',
                   marginBottom: '16px',
                   fontSize: 'clamp(1.25rem, 2.5vw, 1.875rem)',
-                  fontFamily: 'Manrope, sans-serif'
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 Create Your First Collection
@@ -107,7 +107,7 @@ export default function CollectionsPage() {
             </div>
           </motion.div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
             {allCollections.map((collection, index) => {
               const collectionItems = (collection as { items?: any[] }).items || filterByCollection(collection.id);
               const color = (collection as { color?: string }).color || '#a855f7';
@@ -138,7 +138,7 @@ export default function CollectionsPage() {
                             color: '#fafafa',
                             marginBottom: '4px',
                             fontSize: '18px',
-                            fontFamily: 'Manrope, sans-serif'
+                            fontFamily: 'Inter, sans-serif'
                           }}
                         >
                           {collection.name}
