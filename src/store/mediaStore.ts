@@ -3916,8 +3916,8 @@ const initialCollections: Collection[] = Array.from(uniqueCollections).map((name
 }));
 
 export const useMediaStore = create<MediaStore>()((set, get) => ({
-  items: [],
-  collections: [],
+  items: showcaseItems,
+  collections: initialCollections,
 
   addItem: async (item) => {
     // Duplicate Detection: Check if item already exists
@@ -4527,29 +4527,21 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       // If Supabase has data, use it (it's the authoritative source)
       if (cloudItems.length > 0) {
         set({ items: cloudItems, collections: cloudCollections });
-        console.log('[MediaStore] Synced from cloud:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
       } else {
-        // If Supabase is empty, use showcase data as seed and sync it to Supabase
+        // If Supabase is empty, use showcase data as seed and sync it to Supabase in background
         set({ items: showcaseItems, collections: initialCollections });
-        console.log('[MediaStore] Using showcase data as initial seed (Supabase is empty)');
         
-        // Sync showcase data to Supabase in background
-        try {
-          await Promise.all([
-            syncMediaItemsToSupabase(showcaseItems),
-            syncCollectionsToSupabase(initialCollections)
-          ]);
-          console.log('[MediaStore] Seeded Supabase with showcase data');
-        } catch (error) {
-          console.error('[MediaStore] Failed to seed Supabase with showcase data:', error);
-        }
+        // Sync showcase data to Supabase in background (silent)
+        Promise.all([
+          syncMediaItemsToSupabase(showcaseItems),
+          syncCollectionsToSupabase(initialCollections)
+        ]).catch(() => {
+          // Silent failure - Supabase not configured or tables don't exist
+        });
       }
     } catch (error) {
-      console.error('[MediaStore] Error syncing from cloud:', error);
-      // On error, use showcase data as fallback
+      // On error, use showcase data silently
       set({ items: showcaseItems, collections: initialCollections });
-      console.log('[MediaStore] Using showcase data as fallback due to error');
-      throw error; // Re-throw to allow caller to handle
     }
   },
 
@@ -4561,9 +4553,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
         syncMediaItemsToSupabase(items),
         syncCollectionsToSupabase(collections),
       ]);
-      console.log('[MediaStore] Synced to cloud:', items.length, 'items,', collections.length, 'collections');
     } catch (error) {
-      console.error('[MediaStore] Error syncing to cloud:', error);
+      // Silent failure
     }
   },
 }));

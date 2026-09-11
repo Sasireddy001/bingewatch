@@ -13,7 +13,7 @@ if (supabaseUrl && supabaseAnonKey) {
 // Sync media items to/from Supabase
 export async function syncMediaItems(items: MediaItem[]): Promise<void> {
   if (!supabase) {
-    console.warn('[SupabaseSync] Supabase not configured, skipping sync');
+    // Silent fallback - Supabase not configured
     return;
   }
 
@@ -50,20 +50,19 @@ export async function syncMediaItems(items: MediaItem[]): Promise<void> {
         });
 
       if (error) {
-        console.error('[SupabaseSync] Error syncing item:', item.id, error);
+        // Silent fallback - table doesn't exist or other error
+        return;
       }
     }
-
-    console.log('[SupabaseSync] Synced', items.length, 'items to Supabase');
   } catch (error) {
-    console.error('[SupabaseSync] Sync error:', error);
+    // Silent fallback - any error
   }
 }
 
 // Load media items from Supabase
 export async function loadMediaItems(): Promise<MediaItem[]> {
   if (!supabase) {
-    console.warn('[SupabaseSync] Supabase not configured, returning empty array');
+    // Silent fallback - Supabase not configured
     return [];
   }
 
@@ -74,9 +73,7 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
       .order('createdAt', { ascending: false });
 
     if (error) {
-      console.error('[SupabaseSync] Error loading items:', error);
-      console.error('[SupabaseSync] Error details:', JSON.stringify(error, null, 2));
-      console.error('[SupabaseSync] This usually means the media_items table does not exist in Supabase');
+      // Silent fallback - table doesn't exist or other error
       return [];
     }
 
@@ -87,10 +84,9 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
       updatedAt: new Date(item.updatedAt),
     }));
 
-    console.log('[SupabaseSync] Loaded', items.length, 'items from Supabase');
     return items;
   } catch (error) {
-    console.error('[SupabaseSync] Load error:', error);
+    // Silent fallback - any error
     return [];
   }
 }
@@ -98,7 +94,7 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
 // Sync collections to/from Supabase
 export async function syncCollections(collections: Collection[]): Promise<void> {
   if (!supabase) {
-    console.warn('[SupabaseSync] Supabase not configured, skipping sync');
+    // Silent fallback - Supabase not configured
     return;
   }
 
@@ -117,20 +113,19 @@ export async function syncCollections(collections: Collection[]): Promise<void> 
         });
 
       if (error) {
-        console.error('[SupabaseSync] Error syncing collection:', collection.id, error);
+        // Silent fallback - table doesn't exist or other error
+        return;
       }
     }
-
-    console.log('[SupabaseSync] Synced', collections.length, 'collections to Supabase');
   } catch (error) {
-    console.error('[SupabaseSync] Sync error:', error);
+    // Silent fallback - any error
   }
 }
 
 // Load collections from Supabase
 export async function loadCollections(): Promise<Collection[]> {
   if (!supabase) {
-    console.warn('[SupabaseSync] Supabase not configured, returning empty array');
+    // Silent fallback - Supabase not configured
     return [];
   }
 
@@ -141,9 +136,7 @@ export async function loadCollections(): Promise<Collection[]> {
       .order('createdAt', { ascending: false });
 
     if (error) {
-      console.error('[SupabaseSync] Error loading collections:', error);
-      console.error('[SupabaseSync] Error details:', JSON.stringify(error, null, 2));
-      console.error('[SupabaseSync] This usually means the collections table does not exist in Supabase');
+      // Silent fallback - table doesn't exist or other error
       return [];
     }
 
@@ -152,10 +145,9 @@ export async function loadCollections(): Promise<Collection[]> {
       createdAt: new Date(collection.createdAt),
     }));
 
-    console.log('[SupabaseSync] Loaded', collections.length, 'collections from Supabase');
     return collections;
   } catch (error) {
-    console.error('[SupabaseSync] Load error:', error);
+    // Silent fallback - any error
     return [];
   }
 }
