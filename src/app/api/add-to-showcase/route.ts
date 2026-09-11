@@ -377,8 +377,9 @@ function validateTypeScriptSyntax(code: string): string | null {
   // Check for common syntax errors
   const errors: string[] = [];
 
-  // Check for unmatched quotes
-  const singleQuotes = (code.match(/'/g) || []).length;
+  // Check for unmatched quotes (ignoring escaped quotes)
+  const unescapedQuotes = code.replace(/\\'/g, '');
+  const singleQuotes = (unescapedQuotes.match(/'/g) || []).length;
   if (singleQuotes % 2 !== 0) {
     errors.push('Unmatched single quotes');
   }
