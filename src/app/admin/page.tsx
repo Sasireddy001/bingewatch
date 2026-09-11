@@ -14,6 +14,7 @@ import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
 import AddMedia from '@/components/admin/AddMedia';
 import AdminProtection from '@/components/admin/AdminProtection';
 import MusicManager from '@/components/admin/MusicManager';
+import EditMedia from '@/components/admin/EditMedia';
 
 function AdminPageContent() {
   const { addItem, collections, items } = useMediaStore();
@@ -22,6 +23,7 @@ function AdminPageContent() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
   const [showAddMedia, setShowAddMedia] = useState(false);
+  const [showEditMedia, setShowEditMedia] = useState(false);
   const [showStatsModal, setShowStatsModal] = useState(false);
   const [showCollectionsModal, setShowCollectionsModal] = useState(false);
   const [formData, setFormData] = useState({
@@ -203,6 +205,36 @@ function AdminPageContent() {
           >
             <Plus style={{ width: '20px', height: '20px' }} />
             Add Media
+          </button>
+          <button
+            onClick={() => setShowEditMedia(true)}
+            style={{
+              padding: '12px 24px',
+              borderRadius: '9999px',
+              background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
+              color: '#ffffff',
+              fontWeight: '600',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              transition: 'opacity 0.2s',
+              height: '44px',
+              flexShrink: 0
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = '0.9';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = '1';
+            }}
+          >
+            <Star style={{ width: '20px', height: '20px' }} />
+            Edit Media
           </button>
         </motion.div>
 
@@ -763,6 +795,15 @@ function AdminPageContent() {
           <AddMedia
             onImport={handleImportMedia}
             onCancel={() => setShowAddMedia(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Edit Media Modal */}
+      <AnimatePresence>
+        {showEditMedia && (
+          <EditMedia
+            onCancel={() => setShowEditMedia(false)}
           />
         )}
       </AnimatePresence>
