@@ -104,7 +104,7 @@ export default function MiniPlayer() {
     };
     const handleWaiting = () => {
       console.log('[MiniPlayer] Audio waiting for data (buffering)');
-      useAudioPlayerStore.getState().pause();
+      // Don't pause - let the audio continue playing while buffering
     };
     const handlePlaying = () => {
       console.log('[MiniPlayer] Audio playing');
