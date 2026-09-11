@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { list } from '@vercel/blob';
+import { get } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,51 +32,19 @@ export async function GET(
       return NextResponse.json({ error: 'BLOB_READ_WRITE_TOKEN is missing' }, { status: 500 });
     }
 
-    // List blobs to find the matching one
-    const { blobs } = await list({ prefix: 'audio' });
-    const blob = blobs.find(b => b.pathname === blobPath);
+    // Use Vercel Blob's get function to fetch the blob
+    const blob = await get(blobPath);
     
-    if (!blob) {
-      console.error('[AudioProxy] Blob not found:', blobPath);
-      return NextResponse.json({ error: 'Blob not found' }, { status: 404 });
-    }
-    
-    console.log('[AudioProxy] Blob found:', {
-      pathname: blob.pathname,
+    console.log('[AudioProxy] Blob fetched:', {
       size: blob.size,
       uploadedAt: blob.uploadedAt,
     });
 
-    // Use the blob's downloadUrl which is already signed
-    const response = await fetch(blob.downloadUrl);
-    
-    console.log('[AudioProxy] Fetch response status:', response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('[AudioProxy] Fetch failed:', response.status, response.statusText, errorText);
-      return NextResponse.json({ 
-        error: 'Failed to fetch audio', 
-        status: response.status, 
-        details: errorText,
-        downloadUrl: blob.downloadUrl,
-        blobPath,
-      }, { status: response.status });
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get('Content-Type') || 'audio/mpeg';
-
-    console.log('[AudioProxy] Successfully fetched audio:', {
-      size: arrayBuffer.byteLength,
-      contentType
-    });
-
-    // Return the audio with proper headers
-    return new NextResponse(arrayBuffer, {
+    // Return the blob with proper headers
+    return new NextResponse(blob, {
       headers: {
-        'Content-Type': contentType,
-        'Content-Length': arrayBuffer.byteLength.toString(),
+        'Content-Type': blob.type || 'audio/mpeg',
+        'Content-Length': blob.size.toString(),
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes',
       },
