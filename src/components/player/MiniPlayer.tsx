@@ -1,7 +1,7 @@
 'use client';
 
 import { useAudioPlayerStore } from '@/store/audioPlayerStore';
-import { Play, Pause, SkipForward, SkipBack, Volume2, X } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, Volume2, X, Loader2 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -26,6 +26,7 @@ export default function MiniPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [showVolume, setShowVolume] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -86,14 +87,27 @@ export default function MiniPlayer() {
     console.log('[STEP 6] Audio loaded, currentSrc:', audioRef.current.currentSrc);
 
     // Add event listeners for debugging and quality monitoring
-    const handleLoadStart = () => console.log('[STEP 8] Audio load start');
+    const handleLoadStart = () => {
+      console.log('[STEP 8] Audio load start');
+      setIsBuffering(true);
+    };
     const handleLoadedMetadata = () => console.log('[STEP 8] Audio loaded metadata:', {
       duration: audioRef.current?.duration,
       readyState: audioRef.current?.readyState,
       networkState: audioRef.current?.networkState
     });
     const handleCanPlay = () => console.log('[STEP 8] Audio can play');
-    const handleCanPlayThrough = () => console.log('[STEP 8] Audio can play through (fully buffered)');
+    const handleCanPlayThrough = () => {
+      console.log('[STEP 8] Audio can play through (fully buffered)');
+      setIsBuffering(false);
+      // Start playback only when fully buffered
+      if (isPlaying && audioRef.current && audioRef.current.paused) {
+        audioRef.current.play().catch(err => {
+          console.error('[MiniPlayer] Audio play error:', err);
+          useAudioPlayerStore.getState().pause();
+        });
+      }
+    };
     const handleProgress = () => {
       if (audioRef.current && audioRef.current.buffered && audioRef.current.buffered.length > 0) {
         const bufferedEnd = audioRef.current.buffered.end(0);
@@ -131,12 +145,8 @@ export default function MiniPlayer() {
     audioRef.current.addEventListener('playing', handlePlaying);
     audioRef.current.addEventListener('error', handleError);
 
-    if (isPlaying) {
-      audioRef.current.play().catch(err => {
-        console.error('[MiniPlayer] Audio play error:', err);
-        useAudioPlayerStore.getState().pause();
-      });
-    }
+    // Don't play immediately - wait for canplaythrough
+    // Playback will start in handleCanPlayThrough when fully buffered
 
     // Cleanup
     return () => {
@@ -251,7 +261,7 @@ export default function MiniPlayer() {
                   {currentTrack.title}
                 </h4>
                 <p style={{ fontSize: 'clamp(10px, 2.5vw, 12px)', color: '#9ca3af', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {currentTrack.category}
+                  {isBuffering ? 'Preparing Audio...' : currentTrack.category}
                 </p>
               </div>
             </div>
@@ -281,10 +291,11 @@ export default function MiniPlayer() {
 
               <button
                 onClick={isPlaying ? pause : resume}
+                disabled={isBuffering}
                 style={{
                   padding: 'clamp(8px, 2.5vw, 12px)',
                   borderRadius: '50%',
-                  backgroundColor: '#a855f7',
+                  backgroundColor: isBuffering ? '#262626' : '#a855f7',
                   border: 'none',
                   color: '#ffffff',
                   cursor: 'pointer',
@@ -299,6 +310,8 @@ export default function MiniPlayer() {
               >
                 {isPlaying ? (
                   <Pause style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
+                ) : isBuffering ? (
+                  <Loader2 style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)', className: 'animate-spin' }} />
                 ) : (
                   <Play style={{ width: 'clamp(18px, 5.5vw, 24px)', height: 'clamp(18px, 5.5vw, 24px)' }} />
                 )}
