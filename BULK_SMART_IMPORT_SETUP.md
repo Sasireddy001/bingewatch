@@ -3,6 +3,34 @@
 ## Overview
 The Bulk Smart Import Wizard allows you to add 10-50 items to your hardcoded showcase catalog in a single operation. It uses the GitHub API to update `src/store/mediaStore.ts` and trigger automatic Vercel deployments.
 
+## Critical Features Implemented
+
+### ✅ 1. Duplicate Protection
+- **Detection:** Checks title + year + type before adding items
+- **Behavior:** Filters out duplicates and reports them to user
+- **Commit Message:** Includes count of filtered duplicates
+- **Example:** "Bulk import 8 media items (2 duplicates filtered)"
+
+### ✅ 2. TypeScript Validation
+- **Pre-commit Check:** Validates generated TypeScript syntax
+- **Checks:** Unmatched quotes, braces, brackets, trailing commas
+- **Fallback:** Shows error and provides manual snippet if validation fails
+
+### ✅ 3. Rate Limiting
+- **Exponential Backoff:** 1s to 5s delay between API calls
+- **Strategy:** Prevents TMDB/Jikan/RAWG throttling on large imports
+- **Safe for:** 10-50 item imports
+
+### ✅ 4. Security
+- **Server-side Only:** GITHUB_TOKEN never exposed to client
+- **Environment Variables:** Token stored in Vercel env vars
+- **No Network Exposure:** Token never sent in browser responses
+
+### ⚠️ 5. Rollback (Partial)
+- **Commit History:** Each import creates separate commit
+- **Manual Rollback:** Use GitHub UI or `git revert`
+- **Missing:** Automatic rollback on build failure (requires Vercel API integration)
+
 ## Required GitHub Permissions
 
 ### GitHub Personal Access Token
@@ -67,29 +95,37 @@ When you use Bulk Smart Import, the following file is modified:
 
 ### 2. Metadata is generated/fetched
 - System auto-detects item types (Movie, Anime, Series, Game, Music)
-- Fetches metadata from APIs (TMDB, Jikan, RAWG)
+- Fetches metadata from APIs (TMDB, Jikan, RAWG) with exponential backoff
 - Falls back to manual entries if APIs fail
 - Applies intelligence layer (auto-tags, auto-categorize, auto-collections)
 
-### 3. Updated showcaseItems array is generated
+### 3. Duplicate Detection
+- Parses existing items from `rawShowcaseItems`
+- Compares title + year + type
+- Filters out duplicates
+- Reports filtered items to user
+
+### 4. TypeScript Validation
+- Validates generated code syntax
+- Checks for unmatched quotes, braces, brackets
+- Prevents invalid commits
+
+### 5. Updated showcaseItems array is generated
 - TypeScript code is generated for each item
 - Includes all fields: title, description, genres, poster, banner, etc.
 - Language normalization applied (en → English, ja → Japanese)
 
-### 4. Backend updates mediaStore.ts in GitHub repository
+### 6. Backend updates mediaStore.ts in GitHub repository
 - API fetches current `mediaStore.ts` from GitHub
 - Inserts new items into `rawShowcaseItems` array
-- Creates commit with message: "Bulk import X media items"
+- Creates commit with message: "Bulk import X media items (Y duplicates filtered)"
 - Pushes to configured branch (default: master)
 
-### 5. Commit message
-Format: `Bulk import X media items via Smart Import Wizard`
-
-### 6. Push to main/master branch
+### 7. Push to main/master branch
 - GitHub API handles the push automatically
 - No manual git commands needed
 
-### 7. Vercel automatically deploys
+### 8. Vercel automatically deploys
 - Vercel detects the new commit
 - Triggers automatic deployment
 - New items are live on production
@@ -106,21 +142,34 @@ If GitHub API is not configured (missing `GITHUB_TOKEN`):
 
 ## Duplicate Prevention
 
-The system generates unique IDs using:
-- `showcase-${timestamp}-${index}`
-- This prevents ID collisions
-- Each import gets unique IDs
+**Detection Logic:**
+- Compares: title (case-insensitive) + year + type
+- Example: "Fight Club" (1999, movie) = duplicate
+- Example: "Fight Club" (1999, anime) = NOT duplicate
+
+**Behavior:**
+- Duplicates are filtered out before commit
+- User is notified of filtered items
+- Commit message includes duplicate count
 
 ## Rollback Safety
 
+**Current Implementation:**
 - Each import creates a separate commit
 - GitHub maintains full commit history
-- You can rollback to any previous commit
-- Use `git revert` or GitHub UI to rollback
+- Manual rollback via GitHub UI or `git revert`
+
+**Missing (Future Enhancement):**
+- Automatic rollback on build failure
+- Vercel deployment status monitoring
+- Auto-revert if deployment fails
 
 ## Deployment Status
 
 After successful import, you'll see:
+- Items added count
+- Duplicates filtered count
+- List of filtered duplicates
 - Commit SHA
 - Deployment URL to GitHub commit
 - Alert: "Vercel will deploy automatically"
@@ -143,14 +192,59 @@ Check Vercel dashboard for deployment status.
 - Check if you have write access to the branch
 - Verify token hasn't expired
 
+### Error: "All items are duplicates"
+- Review the duplicate list
+- Check if items already exist in catalog
+- Adjust year or type if needed
+
+### Error: "Generated TypeScript has syntax errors"
+- Review the error details
+- Use fallback mode to manually review code
+- Report bug if syntax validation is incorrect
+
 ### Vercel not deploying
 - Check Vercel GitHub integration is enabled
 - Verify branch is connected to Vercel
 - Check Vercel deployment logs
 
+### API Rate Limiting
+- System uses exponential backoff (1s to 5s)
+- For 50+ items, consider splitting into smaller batches
+- Check API key quotas if issues persist
+
 ## Security Notes
 
-- Never commit `GITHUB_TOKEN` to git
-- Use environment variables only
-- Rotate tokens periodically
-- Use least-privilege principle (though `repo` scope is required for this feature)
+- ✅ Never commit `GITHUB_TOKEN` to git
+- ✅ Use environment variables only
+- ✅ Rotate tokens periodically
+- ✅ Token is server-side only (never exposed to browser)
+- ⚠️ `repo` scope is required (broad but necessary for file updates)
+
+## Recommended Usage
+
+**Use GitHub Import for:**
+- Curated archive entries (Fight Club, Interstellar, Dark, etc.)
+- Items you consider permanent
+- 2-5 items per month (reasonable for this workflow)
+
+**Future Supabase (Optional):**
+- Watch history
+- Favorites
+- Ratings
+- Progress tracking
+- Reviews
+
+## Known Limitations
+
+1. **No Automatic Rollback:** If build fails, commit stays pushed. Manual rollback required.
+2. **No Vercel Status Monitoring:** Doesn't check if deployment succeeded.
+3. **Manual Retry:** API failures don't auto-retry (though exponential backoff helps).
+4. **Branch Protection:** If branch is protected with required checks, may fail.
+
+## Future Enhancements
+
+- Vercel API integration for deployment monitoring
+- Automatic rollback on build failure
+- Retry logic with exponential backoff for API failures
+- Preview commit before pushing
+- Branch protection support

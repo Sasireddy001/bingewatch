@@ -12,6 +12,12 @@ interface GitHubFileResponse {
   sha: string;
 }
 
+interface ExistingItem {
+  title: string;
+  releaseYear: number;
+  type: string;
+}
+
 export async function POST(request: Request) {
   try {
     const items = await request.json();
@@ -54,8 +60,26 @@ export async function POST(request: Request) {
     const currentContent = Buffer.from(fileData.content, 'base64').toString('utf-8');
     const currentSha = fileData.sha;
 
-    // Step 2: Generate the new items as TypeScript code
-    const newItemsCode = items.map((item: any, index: number) => {
+    // Step 2: Parse existing items for duplicate detection
+    const existingItems = parseExistingItems(currentContent);
+
+    // Step 3: Filter out duplicates
+    const { filteredItems, duplicates } = filterDuplicates(items, existingItems);
+
+    if (filteredItems.length === 0) {
+      return NextResponse.json({
+        error: 'All items are duplicates',
+        duplicates: duplicates,
+        message: 'No new items to import'
+      }, { status: 400 });
+    }
+
+    if (duplicates.length > 0) {
+      console.log(`Filtered out ${duplicates.length} duplicate items:`, duplicates);
+    }
+
+    // Step 4: Generate the new items as TypeScript code
+    const newItemsCode = filteredItems.map((item: any, index: number) => {
       const id = `showcase-${Date.now()}-${index}`;
       return `  {
     id: '${id}',
@@ -86,13 +110,24 @@ export async function POST(request: Request) {
   }`;
     }).join(',\n');
 
-    // Step 3: Insert the new items into the array
+    // Step 5: Validate generated TypeScript syntax
+    const validationError = validateTypeScriptSyntax(newItemsCode);
+    if (validationError) {
+      return NextResponse.json({
+        error: 'Generated TypeScript has syntax errors',
+        details: validationError,
+        fallback: true,
+        snippet: generateTypeScriptSnippet(filteredItems)
+      }, { status: 500 });
+    }
+
+    // Step 6: Insert the new items into the array
     const arrayStart = currentContent.indexOf('const rawShowcaseItems: MediaItem[] = [');
     if (arrayStart === -1) {
       return NextResponse.json({
         error: 'Could not find rawShowcaseItems array',
         fallback: true,
-        snippet: generateTypeScriptSnippet(items)
+        snippet: generateTypeScriptSnippet(filteredItems)
       }, { status: 500 });
     }
 
@@ -119,7 +154,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         error: 'Could not find end of rawShowcaseItems array',
         fallback: true,
-        snippet: generateTypeScriptSnippet(items)
+        snippet: generateTypeScriptSnippet(filteredItems)
       }, { status: 500 });
     }
 
@@ -127,15 +162,15 @@ export async function POST(request: Request) {
     const afterArray = currentContent.substring(arrayEnd);
 
     // Add a comma before the new items if the array is not empty
-    const existingItems = beforeArray.substring(beforeArray.lastIndexOf('[') + 1).trim();
-    const separator = existingItems.length > 0 ? ',\n' : '\n';
+    const existingItemsContent = beforeArray.substring(beforeArray.lastIndexOf('[') + 1).trim();
+    const separator = existingItemsContent.length > 0 ? ',\n' : '\n';
 
     const newContent = beforeArray + separator + newItemsCode + afterArray;
 
-    // Step 4: Create a commit in GitHub
+    // Step 7: Create a commit in GitHub
     const updateFileUrl = `${GITHUB_API_URL}/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${filePath}`;
 
-    const commitMessage = `Bulk import ${items.length} media items via Smart Import Wizard`;
+    const commitMessage = `Bulk import ${filteredItems.length} media items via Smart Import Wizard${duplicates.length > 0 ? ` (${duplicates.length} duplicates filtered)` : ''}`;
 
     const updateResponse = await fetch(updateFileUrl, {
       method: 'PUT',
@@ -158,7 +193,7 @@ export async function POST(request: Request) {
         error: 'Failed to update file in GitHub',
         details: errorData.message,
         fallback: true,
-        snippet: generateTypeScriptSnippet(items)
+        snippet: generateTypeScriptSnippet(filteredItems)
       }, { status: 500 });
     }
 
@@ -166,8 +201,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Added ${items.length} items to showcase and pushed to GitHub. Vercel will deploy automatically.`,
-      itemsAdded: items.length,
+      message: `Added ${filteredItems.length} items to showcase and pushed to GitHub. Vercel will deploy automatically.${duplicates.length > 0 ? ` ${duplicates.length} duplicates were filtered.` : ''}`,
+      itemsAdded: filteredItems.length,
+      duplicatesFiltered: duplicates.length,
+      duplicates: duplicates,
       commitSha: updateData.commit.sha,
       deploymentUrl: `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/commit/${updateData.commit.sha}`
     });
@@ -181,6 +218,104 @@ export async function POST(request: Request) {
       snippet: Array.isArray(items) ? generateTypeScriptSnippet(items) : ''
     }, { status: 500 });
   }
+}
+
+// Parse existing items from rawShowcaseItems array
+function parseExistingItems(content: string): ExistingItem[] {
+  const items: ExistingItem[] = [];
+  const arrayStart = content.indexOf('const rawShowcaseItems: MediaItem[] = [');
+  
+  if (arrayStart === -1) return items;
+
+  let bracketCount = 0;
+  let inArray = false;
+  let arrayEnd = -1;
+
+  for (let i = arrayStart; i < content.length; i++) {
+    const char = content[i];
+    if (char === '[') {
+      bracketCount++;
+      inArray = true;
+    } else if (char === ']') {
+      bracketCount--;
+      if (bracketCount === 0 && inArray) {
+        arrayEnd = i;
+        break;
+      }
+    }
+  }
+
+  if (arrayEnd === -1) return items;
+
+  const arrayContent = content.substring(arrayStart, arrayEnd + 1);
+
+  // Extract title, releaseYear, and type from each item
+  const itemRegex = /title:\s*'([^']+)'.*?releaseYear:\s*(\d+).*?type:\s*'([^']+)'/gs;
+  let match;
+  while ((match = itemRegex.exec(arrayContent)) !== null) {
+    items.push({
+      title: match[1],
+      releaseYear: parseInt(match[2]),
+      type: match[3]
+    });
+  }
+
+  return items;
+}
+
+// Filter out duplicates based on title + year + type
+function filterDuplicates(newItems: any[], existingItems: ExistingItem[]) {
+  const duplicates: any[] = [];
+  const filtered: any[] = [];
+
+  for (const newItem of newItems) {
+    const isDuplicate = existingItems.some(existing => 
+      existing.title.toLowerCase() === newItem.title.toLowerCase() &&
+      existing.releaseYear === newItem.releaseYear &&
+      existing.type === newItem.type
+    );
+
+    if (isDuplicate) {
+      duplicates.push(newItem);
+    } else {
+      filtered.push(newItem);
+    }
+  }
+
+  return { filteredItems: filtered, duplicates };
+}
+
+// Basic TypeScript syntax validation
+function validateTypeScriptSyntax(code: string): string | null {
+  // Check for common syntax errors
+  const errors: string[] = [];
+
+  // Check for unmatched quotes
+  const singleQuotes = (code.match(/'/g) || []).length;
+  if (singleQuotes % 2 !== 0) {
+    errors.push('Unmatched single quotes');
+  }
+
+  // Check for unmatched braces
+  const openBraces = (code.match(/{/g) || []).length;
+  const closeBraces = (code.match(/}/g) || []).length;
+  if (openBraces !== closeBraces) {
+    errors.push('Unmatched braces');
+  }
+
+  // Check for unmatched brackets
+  const openBrackets = (code.match(/\[/g) || []).length;
+  const closeBrackets = (code.match(/\]/g) || []).length;
+  if (openBrackets !== closeBrackets) {
+    errors.push('Unmatched brackets');
+  }
+
+  // Check for trailing commas
+  if (code.includes(',\n]')) {
+    errors.push('Trailing comma before closing bracket');
+  }
+
+  return errors.length > 0 ? errors.join(', ') : null;
 }
 
 function escapeTypeScriptString(str: string): string {

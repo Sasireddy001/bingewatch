@@ -427,8 +427,9 @@ export function BulkSmartImportWizard() {
         fetched.push(manualItem);
       }
 
-      // Small delay to avoid rate limiting
-      await new Promise(resolve => setTimeout(resolve, 200));
+      // Exponential backoff delay to avoid rate limiting
+      const delay = Math.min(1000 * Math.pow(2, i / 5), 5000); // 1s to 5s delay
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
 
     setFetchedItems(fetched);
@@ -488,7 +489,13 @@ export function BulkSmartImportWizard() {
       const data = await response.json();
 
       if (data.success) {
-        alert(`Successfully imported ${itemsToImport.length} items to showcase and pushed to GitHub! Vercel will deploy automatically.\n\nCommit: ${data.commitSha}\nDeployment: ${data.deploymentUrl}`);
+        let message = `Successfully imported ${data.itemsAdded} items to showcase and pushed to GitHub! Vercel will deploy automatically.\n\nCommit: ${data.commitSha}\nDeployment: ${data.deploymentUrl}`;
+        
+        if (data.duplicatesFiltered > 0) {
+          message += `\n\nNote: ${data.duplicatesFiltered} duplicate items were filtered out:\n${data.duplicates.map((d: any) => `• ${d.title} (${d.releaseYear})`).join('\n')}`;
+        }
+        
+        alert(message);
         setIsOpen(false);
         resetWizard();
       } else if (data.fallback) {
