@@ -45,42 +45,12 @@ export async function GET(
       pathname: blob.pathname,
       size: blob.size,
       uploadedAt: blob.uploadedAt,
+      downloadUrl: blob.downloadUrl,
     });
 
-    // Fetch using the downloadUrl (signed URL)
-    const response = await fetch(blob.downloadUrl);
-    
-    console.log('[AudioProxy] Fetch response status:', response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('[AudioProxy] Fetch failed:', response.status, response.statusText, errorText);
-      return NextResponse.json({ 
-        error: 'Failed to fetch audio', 
-        status: response.status, 
-        details: errorText,
-        downloadUrl: blob.downloadUrl,
-        blobPath,
-      }, { status: response.status });
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get('Content-Type') || 'audio/mpeg';
-
-    console.log('[AudioProxy] Successfully fetched audio:', {
-      size: arrayBuffer.byteLength,
-      contentType
-    });
-
-    // Return the audio with proper headers
-    return new NextResponse(arrayBuffer, {
-      headers: {
-        'Content-Type': contentType,
-        'Content-Length': arrayBuffer.byteLength.toString(),
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'Accept-Ranges': 'bytes',
-      },
-    });
+    // Redirect to the signed downloadUrl
+    console.log('[AudioProxy] Redirecting to downloadUrl');
+    return NextResponse.redirect(blob.downloadUrl);
   } catch (error: any) {
     console.error('[AudioProxy] Error:', error);
     return NextResponse.json({ 
