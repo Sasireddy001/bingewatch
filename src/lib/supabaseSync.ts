@@ -131,6 +131,28 @@ export async function syncCollections(collections: Collection[]): Promise<void> 
   }
 }
 
+// Delete a media item from Supabase
+export async function deleteMediaItem(id: string): Promise<void> {
+  if (!supabase) {
+    // Silent fallback - Supabase not configured
+    return;
+  }
+
+  try {
+    const { error } = await supabase
+      .from('media_items')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      // Silent fallback - table doesn't exist or other error
+      return;
+    }
+  } catch (error) {
+    // Silent fallback - any error
+  }
+}
+
 // Load collections from Supabase
 export async function loadCollections(): Promise<Collection[]> {
   console.time('supabase-fetch-collections');

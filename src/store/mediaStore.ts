@@ -6,10 +6,10 @@ import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections, ensureCollectionsExist } from '@/lib/collectionEngine';
 import { detectMasterpiece, shouldAddToMasterpieces } from '@/lib/masterpieceDetector';
 import { normalizeLanguage } from '@/lib/languageUtils';
-import { syncMediaItems as syncMediaItemsToSupabase, loadMediaItems as loadMediaItemsFromSupabase } from '@/lib/supabaseSync';
+import { syncMediaItems as syncMediaItemsToSupabase, loadMediaItems as loadMediaItemsFromSupabase, deleteMediaItem as deleteMediaItemFromSupabase } from '@/lib/supabaseSync';
 import { syncCollections as syncCollectionsToSupabase, loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
 
-// Trigger Vercel redeploy - v3
+// Trigger Vercel redeploy - v4
 
 interface MediaStore {
   items: MediaItem[];
@@ -3903,6 +3903,10 @@ const validatedShowcaseItems = rawShowcaseItems.map(item => {
 // Export for migration
 export const showcaseItemsForMigration = validatedShowcaseItems;
 
+// Helper to check if an item is a showcase item
+const showcaseItemIds = new Set(validatedShowcaseItems.map(item => item.id));
+export const isShowcaseItem = (id: string) => showcaseItemIds.has(id);
+
 // Extract unique collections from showcaseItems to initialize collections
 const uniqueCollections = new Set<string>();
 rawShowcaseItems.forEach(item => {
@@ -3989,7 +3993,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     }
 
     // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase([...get().items, newItem]);
+    // Only sync the new item, not all items (performance optimization)
+    await syncMediaItemsToSupabase([newItem]);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ items: [...state.items, newItem] }));
@@ -4063,63 +4068,85 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     set((state) => ({ items: [...state.items, ...newItems] }));
     
     // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase([...get().items]);
+    // Only sync the new items, not all items (performance optimization)
+    await syncMediaItemsToSupabase(newItems);
   },
   
   updateItem: async (id, updates) => {
-    const updatedItems = get().items.map((item) =>
-      item.id === id ? { ...item, ...updates, updatedAt: new Date() } : item
-    );
+    const updatedItem = get().items.find(item => item.id === id);
+    if (!updatedItem) return;
+    
+    const newItem = { ...updatedItem, ...updates, updatedAt: new Date() };
     
     // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase(updatedItems);
+    // Only sync the updated item, not all items (performance optimization)
+    await syncMediaItemsToSupabase([newItem]);
     
     // Only update local state after successful Supabase sync
-    set(() => ({ items: updatedItems }));
+    set((state) => ({ items: state.items.map(item => item.id === id ? newItem : item) }));
   },
   
   updateBulkItems: async (ids, updates) => {
-    const updatedItems = get().items.map((item) =>
-      ids.includes(item.id) ? { ...item, ...updates, updatedAt: new Date() } : item
-    );
+    const updatedItems = get().items
+      .filter(item => ids.includes(item.id))
+      .map(item => ({ ...item, ...updates, updatedAt: new Date() }));
     
     // Sync to Supabase first (server-first approach)
+    // Only sync the updated items, not all items (performance optimization)
     await syncMediaItemsToSupabase(updatedItems);
     
     // Only update local state after successful Supabase sync
-    set(() => ({ items: updatedItems }));
+    set((state) => ({ 
+      items: state.items.map(item => 
+        ids.includes(item.id) ? { ...item, ...updates, updatedAt: new Date() } : item
+      )
+    }));
   },
 
   deleteItem: async (id) => {
-    const updatedItems = get().items.filter((item) => item.id !== id);
+    // Don't allow deleting showcase items
+    if (showcaseItemIds.has(id)) {
+      console.warn('[MediaStore] Cannot delete showcase item:', id);
+      return;
+    }
     
-    // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase(updatedItems);
+    // Delete from Supabase first (server-first approach)
+    await deleteMediaItemFromSupabase(id);
     
-    // Only update local state after successful Supabase sync
-    set(() => ({ items: updatedItems }));
+    // Update local state after successful Supabase delete
+    set((state) => ({ items: state.items.filter(item => item.id !== id) }));
   },
   
   deleteBulkItems: async (ids) => {
-    const updatedItems = get().items.filter((item) => !ids.includes(item.id));
+    // Filter out showcase items (can't delete them)
+    const deletableIds = ids.filter(id => !showcaseItemIds.has(id));
     
-    // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase(updatedItems);
+    if (deletableIds.length === 0) {
+      console.warn('[MediaStore] No deletable items (all are showcase items)');
+      return;
+    }
     
-    // Only update local state after successful Supabase sync
-    set(() => ({ items: updatedItems }));
+    // Delete from Supabase first (server-first approach)
+    for (const id of deletableIds) {
+      await deleteMediaItemFromSupabase(id);
+    }
+    
+    // Update local state after successful Supabase deletes
+    set((state) => ({ items: state.items.filter(item => !deletableIds.includes(item.id)) }));
   },
   
   toggleFavorite: async (id) => {
-    const updatedItems = get().items.map((item) =>
-      item.id === id ? { ...item, isFavorite: !item.isFavorite, updatedAt: new Date() } : item
-    );
+    const item = get().items.find(item => item.id === id);
+    if (!item) return;
+    
+    const updatedItem = { ...item, isFavorite: !item.isFavorite, updatedAt: new Date() };
     
     // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase(updatedItems);
+    // Only sync the updated item, not all items (performance optimization)
+    await syncMediaItemsToSupabase([updatedItem]);
     
     // Only update local state after successful Supabase sync
-    set(() => ({ items: updatedItems }));
+    set((state) => ({ items: state.items.map(item => item.id === id ? updatedItem : item) }));
   },
   
   filterByType: (type) => {
@@ -4209,22 +4236,27 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     };
     
     // Sync to Supabase first (server-first approach)
-    await syncCollectionsToSupabase([...get().collections, newCollection]);
+    // Only sync the new collection, not all collections (performance optimization)
+    await syncCollectionsToSupabase([newCollection]);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ collections: [...state.collections, newCollection] }));
   },
   
   updateCollection: async (id, updates) => {
-    const updatedCollections = get().collections.map((col) =>
-      col.id === id ? { ...col, ...updates } : col
-    );
+    const collection = get().collections.find(col => col.id === id);
+    if (!collection) return;
+    
+    const updatedCollection = { ...collection, ...updates };
     
     // Sync to Supabase first (server-first approach)
-    await syncCollectionsToSupabase(updatedCollections);
+    // Only sync the updated collection, not all collections (performance optimization)
+    await syncCollectionsToSupabase([updatedCollection]);
     
     // Only update local state after successful Supabase sync
-    set(() => ({ collections: updatedCollections }));
+    set((state) => ({ 
+      collections: state.collections.map(col => col.id === id ? updatedCollection : col) 
+    }));
   },
   
   deleteCollection: async (id) => {
@@ -4245,24 +4277,24 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   },
   
   addWatchHistory: async (itemId, entry) => {
-    const updatedItems = get().items.map((item) =>
-      item.id === itemId
-        ? {
-            ...item,
-            watchHistory: [
-              ...item.watchHistory,
-              { ...entry, date: new Date() },
-            ],
-            updatedAt: new Date(),
-          }
-        : item
-    );
+    const item = get().items.find(item => item.id === itemId);
+    if (!item) return;
+    
+    const updatedItem = {
+      ...item,
+      watchHistory: [
+        ...item.watchHistory,
+        { ...entry, date: new Date() },
+      ],
+      updatedAt: new Date(),
+    };
     
     // Sync to Supabase first (server-first approach)
-    await syncMediaItemsToSupabase(updatedItems);
+    // Only sync the updated item, not all items (performance optimization)
+    await syncMediaItemsToSupabase([updatedItem]);
     
     // Only update local state after successful Supabase sync
-    set(() => ({ items: updatedItems }));
+    set((state) => ({ items: state.items.map(item => item.id === itemId ? updatedItem : item) }));
   },
   
   exportToCSV: () => {
@@ -4537,26 +4569,36 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
 
       console.log('[MediaStore] Supabase returned:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
 
-      // If Supabase has data, use it (it's the authoritative source)
-      if (cloudItems.length > 0) {
-        set({ items: cloudItems, collections: cloudCollections });
-        console.log('[MediaStore] Using Supabase data as source of truth');
-      } else {
-        // If Supabase is empty, use showcase data as initial seed
-        console.log('[MediaStore] Supabase is empty, seeding with showcase data...');
-        set({ items: validatedShowcaseItems, collections: initialCollections });
-        
-        // Sync showcase data to Supabase in background (silent)
-        console.log('[MediaStore] Starting background seed of Supabase...');
-        Promise.all([
-          syncMediaItemsToSupabase(validatedShowcaseItems),
-          syncCollectionsToSupabase(initialCollections)
-        ]).then(() => {
-          console.log('[MediaStore] Background seed completed');
-        }).catch(() => {
-          console.log('[MediaStore] Background seed failed (Supabase not configured or tables missing)');
-        });
-      }
+      // Hybrid approach: Merge showcase data with Supabase data
+      // Showcase data = curated masterpieces (baseline)
+      // Supabase data = user additions
+      // Supabase items take precedence over showcase items (by ID)
+      
+      const showcaseItemIds = new Set(validatedShowcaseItems.map(item => item.id));
+      const supabaseItemIds = new Set(cloudItems.map(item => item.id));
+      
+      // Items that are only in showcase (not in Supabase)
+      const showcaseOnlyItems = validatedShowcaseItems.filter(item => !supabaseItemIds.has(item.id));
+      
+      // Items that are in Supabase (user additions or updates)
+      const supabaseItems = cloudItems;
+      
+      // Merge: showcase-only + supabase items
+      const mergedItems = [...showcaseOnlyItems, ...supabaseItems];
+      
+      // Same logic for collections
+      const showcaseCollectionIds = new Set(initialCollections.map(c => c.id));
+      const supabaseCollectionIds = new Set(cloudCollections.map(c => c.id));
+      
+      const showcaseOnlyCollections = initialCollections.filter(c => !supabaseCollectionIds.has(c.id));
+      const supabaseCollections = cloudCollections;
+      
+      const mergedCollections = [...showcaseOnlyCollections, ...supabaseCollections];
+      
+      set({ items: mergedItems, collections: mergedCollections });
+      
+      console.log('[MediaStore] Merged catalog:', mergedItems.length, 'items (', showcaseOnlyItems.length, 'showcase +', supabaseItems.length, 'Supabase)');
+      console.log('[MediaStore] Merged collections:', mergedCollections.length, 'collections (', showcaseOnlyCollections.length, 'showcase +', supabaseCollections.length, 'Supabase)');
     } catch (error) {
       console.error('[MediaStore] Error syncing from cloud:', error);
       // On error, use showcase data as fallback
