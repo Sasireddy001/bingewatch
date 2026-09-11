@@ -45,8 +45,8 @@ export default function CollectionDetailPage() {
   const collectionItems = items.filter(item => item.collections && item.collections.includes(collection.name));
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '16px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
+      <div style={{ maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -78,7 +78,7 @@ export default function CollectionDetailPage() {
                   fontWeight: 'bold',
                   color: '#fafafa',
                   fontSize: '2.25rem',
-                  fontFamily: 'Manrope, sans-serif'
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 {collection.name}
@@ -114,7 +114,7 @@ export default function CollectionDetailPage() {
                   color: '#fafafa',
                   marginBottom: '16px',
                   fontSize: '1.875rem',
-                  fontFamily: 'Manrope, sans-serif'
+                  fontFamily: 'Inter, sans-serif'
                 }}
               >
                 No items in this collection yet
@@ -135,7 +135,7 @@ export default function CollectionDetailPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
           >
             {collectionItems.map((item: any, index: number) => (
               <motion.div
