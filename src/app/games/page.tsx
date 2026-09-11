@@ -6,6 +6,7 @@ import { Gamepad2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
+import { CatalogLoading } from '@/components/CatalogLoading';
 
 export default function GamesPage() {
   const { items, filterByType } = useMediaStore();
@@ -18,7 +19,7 @@ export default function GamesPage() {
   }, []);
 
   if (!isMounted) {
-    return null;
+    return <CatalogLoading />;
   }
 
   const games = filterByType('game');

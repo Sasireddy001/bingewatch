@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Hero from '@/components/home/Hero';
 import MediaCard from '@/components/ui/MediaCard';
 import { Award } from 'lucide-react';
+import { CatalogLoading } from '@/components/CatalogLoading';
 
 export default function HomePage() {
   const { items, filterByType } = useMediaStore();
@@ -18,7 +19,7 @@ export default function HomePage() {
   }, []);
 
   if (!isMounted) {
-    return null;
+    return <CatalogLoading />;
   }
 
   // Masterpieces: items in the Masterpieces collection

@@ -64,7 +64,7 @@ interface MediaStore {
   syncToCloud: () => Promise<void>;
 }
 
-const showcaseItems: MediaItem[] = [
+const rawShowcaseItems: MediaItem[] = [
   // PRIMARY SHOWCASE - Three Pillars Only
   {
     id: 'showcase-1',
@@ -99,7 +99,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
     banner: 'https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg',
     releaseYear: 2013,
-    status: 'Ended',
+    status: 'completed',
     personalRating: 9.8,
     personalReview: 'The greatest anime ever made. A story of freedom, sacrifice, and the human spirit.',
     whyItMattered: 'One of the most ambitious stories I have ever experienced.',
@@ -395,7 +395,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/q8dWfc4JwQuv3HayIZeO84jAXED.jpg',
     banner: 'https://image.tmdb.org/t/p/original/nS5ZSmrX92lu1GYAlXZye1mkDfd.jpg',
     releaseYear: 2006,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.2,
     personalReview: '',
     whyItMattered: '',
@@ -419,7 +419,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/acYXu4KaDj1NIkMgObnhe4C4a0T.jpg',
     banner: 'https://image.tmdb.org/t/p/original/q3pCsNvJ7CmdJUz2sJEEUY3pOPC.jpg',
     releaseYear: 2008,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.403,
     personalReview: '',
     whyItMattered: '',
@@ -443,7 +443,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/fiimZ9Xt5cPTPHNrbS4QautBXpU.jpg',
     banner: 'https://image.tmdb.org/t/p/original/tTYP1npvBU90NthceezScfXGiOl.jpg',
     releaseYear: 2020,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.28,
     personalReview: '',
     whyItMattered: '',
@@ -467,7 +467,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
     banner: 'https://image.tmdb.org/t/p/original/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg',
     releaseYear: 2011,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 9.0,
     personalReview: 'An epic journey through politics, power, and destiny. The first 6 seasons are television perfection.',
     whyItMattered: 'A world so rich that it felt real.',
@@ -491,7 +491,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/ifo31fMWLmyOVpdak9K0kY4jldQ.jpg',
     banner: 'https://image.tmdb.org/t/p/original/5s9XHTB9SLPdg3mNU6BlSLnZ9Qq.jpg',
     releaseYear: 2011,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.166,
     personalReview: '',
     whyItMattered: '',
@@ -515,7 +515,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/c2GKN4VHCj1dnjFMANRpGkCVBae.jpg',
     banner: 'https://image.tmdb.org/t/p/original/zbfXS4o6UykeXsD8djFTyV7Cj4N.jpg',
     releaseYear: 2010,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.031,
     personalReview: '',
     whyItMattered: '',
@@ -539,7 +539,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/tWtcyehBCO9fksIj30pdtVldntw.jpg',
     banner: 'https://image.tmdb.org/t/p/original/82pXGnJAboAmOgJPxuWdo4qru32.jpg',
     releaseYear: 2024,
-    status: 'Canceled',
+    status: 'dropped',
     personalRating: 6.68,
     personalReview: '',
     whyItMattered: '',
@@ -563,7 +563,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/ekZobS8isE6mA53RAiGDG93hBxL.jpg',
     banner: 'https://image.tmdb.org/t/p/original/ta5oblpMlEcIPIS2YGcq9XEkWK2.jpg',
     releaseYear: 2016,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.429,
     personalReview: '',
     whyItMattered: '',
@@ -587,7 +587,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/vUUqzWa2LnHIVqkaKVlVGkVcZIW.jpg',
     banner: 'https://image.tmdb.org/t/p/original/dzq83RHwQcnP6WGJ6YkenIqeaa5.jpg',
     releaseYear: 2013,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.527,
     personalReview: '',
     whyItMattered: '',
@@ -611,7 +611,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/vQiryp6LioFxQThywxbC6TuoDjy.jpg',
     banner: 'https://image.tmdb.org/t/p/original/or0E36KfzJYZwqXeiCfm1JgepKF.jpg',
     releaseYear: 2011,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.223,
     personalReview: '',
     whyItMattered: '',
@@ -635,7 +635,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg',
     banner: 'https://image.tmdb.org/t/p/original/iHSwvRVsRyxpX7FE7GbviaDvgGZ.jpg',
     releaseYear: 2022,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.332,
     personalReview: '',
     whyItMattered: '',
@@ -659,7 +659,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/xBIz53wYWsKfFpN0TaizVAjKJ0z.jpg',
     banner: 'https://image.tmdb.org/t/p/original/jCQV3rHNbgHKo3N4G6CARbVEjPV.jpg',
     releaseYear: 2022,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.066,
     personalReview: '',
     whyItMattered: '',
@@ -683,7 +683,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/qTZIgXrBKURBK1KrsT7fe3qwtl9.jpg',
     banner: 'https://image.tmdb.org/t/p/original/fRYwdeNjMqC30EhofPx5PlDpdun.jpg',
     releaseYear: 2018,
-    status: 'Canceled',
+    status: 'dropped',
     personalRating: 8.416,
     personalReview: '',
     whyItMattered: '',
@@ -707,7 +707,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/keJOhJXGiLL54EW6QocbyvQGquA.jpg',
     banner: 'https://image.tmdb.org/t/p/original/2OAoGOvysScieVhIazrWTXj2ESp.jpg',
     releaseYear: 2013,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.587,
     personalReview: '',
     whyItMattered: '',
@@ -731,7 +731,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/1rxLUFVrtTo82OxhbDXJDiJVkwL.jpg',
     banner: 'https://image.tmdb.org/t/p/original/3dV7pWAdwIPKR2lMIACMfObXdgK.jpg',
     releaseYear: 2018,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.031,
     personalReview: '',
     whyItMattered: '',
@@ -755,7 +755,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/xDUoAsU8lQHOOoRkFiBuarmACDN.jpg',
     banner: 'https://image.tmdb.org/t/p/original/m291MEBjhuRqb0nh9ojnm9gzScq.jpg',
     releaseYear: 2025,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.2,
     personalReview: '',
     whyItMattered: '',
@@ -779,7 +779,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/vlv1gn98GqMnKHLSh0dNciqGfBl.jpg',
     banner: 'https://image.tmdb.org/t/p/original/pPKiIJEEcV0E1hpVcWRXyp73ZpX.jpg',
     releaseYear: 2021,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.063,
     personalReview: '',
     whyItMattered: '',
@@ -803,7 +803,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/yZevl2vHQgmosfwUdVNzviIfaWS.jpg',
     banner: 'https://image.tmdb.org/t/p/original/gFkHcIh7iE5G0oVOgpmY8ONQjhl.jpg',
     releaseYear: 2014,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 7.749,
     personalReview: '',
     whyItMattered: '',
@@ -827,7 +827,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/ca5XiEFgyGsI38QT3wEKa1QVGX.jpg',
     banner: 'https://image.tmdb.org/t/p/original/bbAR4qKxjnjyKAt4YMrL725Mtfw.jpg',
     releaseYear: 2021,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 7.482,
     personalReview: '',
     whyItMattered: '',
@@ -851,7 +851,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/z2yahl2uefxDCl0nogcRBstwruJ.jpg',
     banner: 'https://image.tmdb.org/t/p/original/etj8E2o0Bud0HkONVQPjyCkIvpv.jpg',
     releaseYear: 2022,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.5,
     personalReview: '',
     whyItMattered: '',
@@ -875,7 +875,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg',
     banner: 'https://image.tmdb.org/t/p/original/gFZriCkpJYsApPZEF3jhxL4yLzG.jpg',
     releaseYear: 2017,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.231,
     personalReview: '',
     whyItMattered: '',
@@ -899,7 +899,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg',
     banner: 'https://image.tmdb.org/t/p/original/56v2KjBlU4XaOv9rVYEQypROD7P.jpg',
     releaseYear: 2016,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.553,
     personalReview: '',
     whyItMattered: '',
@@ -923,7 +923,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/in1R2dDc421JxsoRWaIIAqVI2KE.jpg',
     banner: 'https://image.tmdb.org/t/p/original/n6vVs6z8obNbExdD3QHTr4Utu1Z.jpg',
     releaseYear: 2019,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.435,
     personalReview: '',
     whyItMattered: '',
@@ -947,7 +947,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/5nXFiz8Rn8eezVjSTZBd7HmnF1G.jpg',
     banner: 'https://image.tmdb.org/t/p/original/cwosIp9M9B6TcLnv0bBg86s0WUx.jpg',
     releaseYear: 2013,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 7.982,
     personalReview: '',
     whyItMattered: '',
@@ -971,7 +971,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg',
     banner: 'https://image.tmdb.org/t/p/original/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg',
     releaseYear: 2008,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.951,
     personalReview: '',
     whyItMattered: '',
@@ -995,7 +995,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/zjg4jpK1Wp2kiRvtt5ND0kznako.jpg',
     banner: 'https://image.tmdb.org/t/p/original/rfxryDIv8huejujg4JueDJx8zCz.jpg',
     releaseYear: 2015,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.712,
     personalReview: '',
     whyItMattered: '',
@@ -1019,7 +1019,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/5ZFUEOULaVml7pQuXxhpR2SmVUw.jpg',
     banner: 'https://image.tmdb.org/t/p/original/2UG177tWHy7xRmMKWJHB7nAUmKd.jpg',
     releaseYear: 2009,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.711,
     personalReview: '',
     whyItMattered: '',
@@ -1043,7 +1043,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/1m4RlC9BTCbyY549TOdVQ5NRPcR.jpg',
     banner: 'https://image.tmdb.org/t/p/original/jnwRlthXIgJB75Mt9GEl93Dczki.jpg',
     releaseYear: 2014,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.256,
     personalReview: '',
     whyItMattered: '',
@@ -1067,7 +1067,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/geCRueV3ElhRTr0xtJuEWJt6dJ1.jpg',
     banner: 'https://image.tmdb.org/t/p/original/xMNH87maNLt9n2bMDYeI6db5VFm.jpg',
     releaseYear: 2024,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.684,
     personalReview: '',
     whyItMattered: '',
@@ -1091,7 +1091,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/6qQzMJG27XOJsyAEEIisoJB45j2.jpg',
     banner: 'https://image.tmdb.org/t/p/original/qpin8cASXEVtwhzNsprHYFiOAGk.jpg',
     releaseYear: 2020,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.6,
     personalReview: '',
     whyItMattered: '',
@@ -1115,7 +1115,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/kaMisKeOoTBPxPkbC3OW7Wgt6ON.jpg',
     banner: 'https://image.tmdb.org/t/p/original/oUsm3pq6rUga7lVGQFS3g84etVE.jpg',
     releaseYear: 2017,
-    status: 'Ended',
+    status: 'completed',
     personalRating: 8.494,
     personalReview: '',
     whyItMattered: '',
@@ -1139,7 +1139,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg',
     banner: 'https://image.tmdb.org/t/p/original/3GQKYh6Trm8pxd2AypovoYQf4Ay.jpg',
     releaseYear: 2019,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.639,
     personalReview: '',
     whyItMattered: '',
@@ -1163,7 +1163,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/yuHanbUUIv2UWRxxQFt9n8jtmOJ.jpg',
     banner: 'https://image.tmdb.org/t/p/original/d3yNn379emGP8xztqeOsB9oLNG2.jpg',
     releaseYear: 2017,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.422,
     personalReview: '',
     whyItMattered: '',
@@ -1187,7 +1187,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/2EewmxXe72ogD0EaWM8gqa0ccIw.jpg',
     banner: 'https://image.tmdb.org/t/p/original/o0NsbcIvsllg6CJX0FBFY8wWbsn.jpg',
     releaseYear: 2004,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.352,
     personalReview: '',
     whyItMattered: '',
@@ -1211,7 +1211,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/tCZFfYTIwrR7n94J6G14Y4hAFU6.jpg',
     banner: 'https://image.tmdb.org/t/p/original/z8IPicmEKXUO4I2UDdMEqw7RqOE.jpg',
     releaseYear: 2006,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.619,
     personalReview: '',
     whyItMattered: '',
@@ -1235,7 +1235,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/dB4EDhre2dsC2kxYDavyKWqLQwi.jpg',
     banner: 'https://image.tmdb.org/t/p/original/2rmK7mnchw9Xr3XdiTFSxTTLXqv.jpg',
     releaseYear: 1999,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.6,
     personalReview: '',
     whyItMattered: '',
@@ -1259,7 +1259,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/blWCPEqDGLBuLB9u89CxP9ORQP4.jpg',
     banner: 'https://image.tmdb.org/t/p/original/qD211Hb5XwFxrszzBBe5EUYJerh.jpg',
     releaseYear: 2023,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.112,
     personalReview: '',
     whyItMattered: '',
@@ -1283,7 +1283,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/xppeysfvDKVx775MFuH8Z9BlpMk.jpg',
     banner: 'https://image.tmdb.org/t/p/original/5F0HVEgkgP99fEWDjPyikGt9jQi.jpg',
     releaseYear: 2002,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.363,
     personalReview: '',
     whyItMattered: '',
@@ -1307,7 +1307,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/kV27j3Nz4d5z8u6mN3EJw9RiLg2.jpg',
     banner: 'https://image.tmdb.org/t/p/original/z0YhJvomqedHF85bplUJEotkN5l.jpg',
     releaseYear: 2007,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 8.7,
     personalReview: '',
     whyItMattered: '',
@@ -1331,7 +1331,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/e0B6i48kxdRkMcK4tR4YNfXGWOc.jpg',
     banner: 'https://image.tmdb.org/t/p/original/4jDRuUk02VGAVMBJXabI9r0Cj6j.jpg',
     releaseYear: 2017,
-    status: 'Returning Series',
+    status: 'watching',
     personalRating: 7.8,
     personalReview: '',
     whyItMattered: '',
@@ -1355,7 +1355,7 @@ const showcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/eobAuhCJA8oRp814V67WhezVXtQ.jpg',
     banner: 'https://image.tmdb.org/t/p/original/575sxZXNNulSlIz7DvtWH5r4lkC.jpg',
     releaseYear: 2011,
-    status: 'Ended',
+    status: 'completed',
     personalRating: 8.383,
     personalReview: '',
     whyItMattered: '',
@@ -3889,7 +3889,9 @@ const showcaseItems: MediaItem[] = [
     directorImage: 'https://image.tmdb.org/t/p/original/bNc908d59Ba8VDNr4eCcm4G1cR.jpg',
     runtime: 201,
   }
-].map(item => {
+];
+
+const validatedShowcaseItems = rawShowcaseItems.map(item => {
   const validation = validateMediaArtwork(item.poster, item.banner, item.title);
   return {
     ...item,
@@ -3898,9 +3900,12 @@ const showcaseItems: MediaItem[] = [
   };
 }) as MediaItem[];
 
+// Export for migration
+export const showcaseItemsForMigration = validatedShowcaseItems;
+
 // Extract unique collections from showcaseItems to initialize collections
 const uniqueCollections = new Set<string>();
-showcaseItems.forEach(item => {
+rawShowcaseItems.forEach(item => {
   if (item.collections) {
     item.collections.forEach(collection => uniqueCollections.add(collection));
   }
@@ -3915,9 +3920,12 @@ const initialCollections: Collection[] = Array.from(uniqueCollections).map((name
   createdAt: new Date(),
 }));
 
+// Export for migration
+export const initialCollectionsForMigration = initialCollections;
+
 export const useMediaStore = create<MediaStore>()((set, get) => ({
-  items: showcaseItems,
-  collections: initialCollections,
+  items: [],
+  collections: [],
 
   addItem: async (item) => {
     // Duplicate Detection: Check if item already exists
@@ -4528,20 +4536,20 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       if (cloudItems.length > 0) {
         set({ items: cloudItems, collections: cloudCollections });
       } else {
-        // If Supabase is empty, use showcase data as seed and sync it to Supabase in background
-        set({ items: showcaseItems, collections: initialCollections });
+        // If Supabase is empty, use showcase data as initial seed
+        set({ items: validatedShowcaseItems, collections: initialCollections });
         
         // Sync showcase data to Supabase in background (silent)
         Promise.all([
-          syncMediaItemsToSupabase(showcaseItems),
+          syncMediaItemsToSupabase(validatedShowcaseItems),
           syncCollectionsToSupabase(initialCollections)
         ]).catch(() => {
           // Silent failure - Supabase not configured or tables don't exist
         });
       }
     } catch (error) {
-      // On error, use showcase data silently
-      set({ items: showcaseItems, collections: initialCollections });
+      // On error, use showcase data as fallback
+      set({ items: validatedShowcaseItems, collections: initialCollections });
     }
   },
 

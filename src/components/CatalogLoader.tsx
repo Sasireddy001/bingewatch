@@ -23,9 +23,30 @@ export function CatalogLoader() {
     loadFromSupabase();
   }, [syncFromCloud]);
 
-  // Optional: Show loading state if needed
+  // Show loading state while fetching
   if (isLoading) {
-    return null; // Or return a loading component
+    return (
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center', 
+        minHeight: '50vh',
+        flexDirection: 'column',
+        gap: '16px'
+      }}>
+        <div style={{ 
+          width: '40px', 
+          height: '40px', 
+          border: '3px solid rgba(168, 85, 247, 0.2)', 
+          borderTopColor: '#a855f7', 
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite'
+        }} />
+        <p style={{ color: '#a3a3a3', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
+          Loading catalog...
+        </p>
+      </div>
+    );
   }
 
   return null;

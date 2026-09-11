@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { normalizeLanguage } from '@/lib/languageUtils';
+import { CatalogLoading } from '@/components/CatalogLoading';
 
 export default function AnimePage() {
   const { items, filterByType } = useMediaStore();
@@ -22,7 +23,7 @@ export default function AnimePage() {
   }, []);
 
   if (!isMounted) {
-    return null;
+    return <CatalogLoading />;
   }
 
   const anime = filterByType('anime');
