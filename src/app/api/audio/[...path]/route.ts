@@ -65,30 +65,14 @@ export async function GET(
     console.log('[AudioProxy] Response sent:', {
       totalDuration: totalDuration + 'ms',
       contentType: result.blob.contentType,
-      streamType: result.stream.constructor.name,
+      blobSize: result.blob.size,
     });
     
-    // Convert stream to ArrayBuffer for better audio element compatibility
-    // The stream from Vercel Blob's get() function may not be compatible with HTML5 audio
-    const chunks: Uint8Array[] = [];
-    const reader = result.stream.getReader();
-    let totalLength = 0;
+    // Use the blob directly instead of the stream
+    // The blob should be compatible with HTML5 audio element
+    const arrayBuffer = await result.blob.arrayBuffer();
     
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      totalLength += value.length;
-    }
-    
-    const arrayBuffer = new Uint8Array(totalLength);
-    let offset = 0;
-    for (const chunk of chunks) {
-      arrayBuffer.set(chunk, offset);
-      offset += chunk.length;
-    }
-    
-    console.log('[AudioProxy] Stream converted to ArrayBuffer:', {
+    console.log('[AudioProxy] Blob converted to ArrayBuffer:', {
       size: arrayBuffer.byteLength,
       duration: (Date.now() - startTime) + 'ms',
     });
