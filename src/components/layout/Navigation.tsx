@@ -33,9 +33,9 @@ export default function Navigation() {
   return (
     <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', width: '100%', left: 0, right: 0 }}>
       <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2vw, 32px)', height: '64px', width: '100%' }}>
-          {/* Left: Brand */}
-          <div style={{ flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', height: '64px', width: '100%', position: 'relative' }}>
+          {/* Left: Brand - Fixed Position */}
+          <div style={{ position: 'absolute', left: 0, flexShrink: 0 }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
               <div style={{ 
                 width: 'clamp(24px, 4vw, 36px)', 
@@ -75,7 +75,7 @@ export default function Navigation() {
           </div>
 
           {/* Center: Navigation - Desktop */}
-          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', marginLeft: 'auto', marginRight: 'auto', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
+          <div className="desktop-nav hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 0.6vw, 8px)', justifyContent: 'center', width: '100%', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
