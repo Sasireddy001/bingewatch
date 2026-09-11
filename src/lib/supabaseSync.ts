@@ -75,6 +75,8 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
 
     if (error) {
       console.error('[SupabaseSync] Error loading items:', error);
+      console.error('[SupabaseSync] Error details:', JSON.stringify(error, null, 2));
+      console.error('[SupabaseSync] This usually means the media_items table does not exist in Supabase');
       return [];
     }
 
@@ -140,6 +142,8 @@ export async function loadCollections(): Promise<Collection[]> {
 
     if (error) {
       console.error('[SupabaseSync] Error loading collections:', error);
+      console.error('[SupabaseSync] Error details:', JSON.stringify(error, null, 2));
+      console.error('[SupabaseSync] This usually means the collections table does not exist in Supabase');
       return [];
     }
 
