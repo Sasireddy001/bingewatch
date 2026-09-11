@@ -1,10 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Star, Heart, Calendar, Clock, Play, Film, Tv, TrendingUp, ArrowLeft, Award } from 'lucide-react';
+import { Star, Heart, Calendar, Clock, Film, Tv, TrendingUp, ArrowLeft, Award } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
-import Button from '@/components/ui/Button';
 import { MediaItem, MediaType } from '@/types/media';
 
 interface MediaDetailPageProps {
@@ -27,12 +26,12 @@ export default function MediaDetailPage({
   const getMediaIcon = () => {
     switch (mediaType) {
       case 'movie':
-        return <Film className="w-20 h-20 text-[var(--text-tertiary)]" />;
+        return <Film style={{ width: '80px', height: '80px', color: '#525252' }} />;
       case 'anime':
       case 'series':
-        return <Tv className="w-20 h-20 text-[var(--text-tertiary)]" />;
+        return <Tv style={{ width: '80px', height: '80px', color: '#525252' }} />;
       default:
-        return <Film className="w-20 h-20 text-[var(--text-tertiary)]" />;
+        return <Film style={{ width: '80px', height: '80px', color: '#525252' }} />;
     }
   };
 
@@ -95,42 +94,42 @@ export default function MediaDetailPage({
   const metadata = getMediaSpecificMetadata();
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12">
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
       {/* Cinematic Hero */}
-      <div className="relative overflow-hidden" style={{ height: 'clamp(50vh, 70vh, 85vh)', minHeight: '400px' }}>
+      <div style={{ position: 'relative', overflow: 'hidden', height: 'clamp(50vh, 70vh, 85vh)', minHeight: '400px' }}>
         {item.banner ? (
           <img
             src={item.banner}
             alt={item.title}
-            className="w-full h-full object-cover"
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[var(--color-primary-500)]/20 to-[var(--color-accent-500)]/20" />
+          <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%)' }} />
         )}
         
         {/* Gradient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-primary)] via-[var(--bg-primary)]/50 to-transparent" />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.7) 40%, transparent 100%)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0.5) 50%, transparent 100%)' }} />
         
         {/* Hero Content */}
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12 lg:p-16">
-          <div className="max-w-7xl mx-auto">
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 'clamp(16px, 2vw, 64px) clamp(24px, 3vw, 64px)' }}>
+          <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col md:flex-row gap-6 md:gap-8 items-end"
+              style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 32px)', alignItems: 'flex-start' }}
             >
-              {/* Poster */}
-              <div className="flex-shrink-0">
-                <div className="w-32 md:w-48 lg:w-56 aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-primary)] shadow-2xl">
+              {/* Poster - Hidden on mobile, shown on desktop */}
+              <div style={{ display: 'none', '@media (min-width: 768px)': { display: 'block' }, flexShrink: 0 }}>
+                <div style={{ width: 'clamp(140px, 15vw, 224px)', aspectRatio: '2/3', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#171717', border: '1px solid #262626', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
                   {item.poster ? (
                     <img
                       src={item.poster}
                       alt={item.title}
-                      className="w-full h-full object-cover"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
+                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {getMediaIcon()}
                     </div>
                   )}
@@ -138,75 +137,108 @@ export default function MediaDetailPage({
               </div>
 
               {/* Info */}
-              <div className="flex-1 pb-4">
+              <div style={{ flex: 1, paddingBottom: '16px' }}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="space-y-4"
+                  style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
                 >
                   {/* Type Badge */}
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <span className="px-3 py-1 rounded-full bg-[var(--color-primary-500)]/20 text-[var(--color-primary-400)] text-xs font-semibold uppercase tracking-wider">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <span style={{ 
+                      padding: '6px 12px', 
+                      borderRadius: '9999px', 
+                      backgroundColor: 'rgba(229, 9, 20, 0.2)', 
+                      color: '#f87171', 
+                      fontSize: 'clamp(10px, 1.1vw, 12px)', 
+                      fontWeight: '700', 
+                      textTransform: 'uppercase', 
+                      letterSpacing: '0.1em',
+                      fontFamily: 'Inter, sans-serif'
+                    }}>
                       {getMediaLabel()}
                     </span>
                     {item.releaseYear && (
-                      <span className="text-[var(--text-tertiary)] text-sm">{item.releaseYear}</span>
+                      <span style={{ color: '#a3a3a3', fontSize: 'clamp(12px, 1.4vw, 14px)', fontFamily: 'Inter, sans-serif' }}>{item.releaseYear}</span>
                     )}
                   </div>
 
                   {/* Title */}
-                  <h1 className="font-bold text-[var(--text-primary)]" style={{ 
+                  <h1 style={{ 
+                    fontWeight: '800',
+                    color: '#fafafa',
+                    fontFamily: 'Inter, sans-serif',
+                    lineHeight: 1.1,
                     fontSize: 'clamp(24px, 4vw, 48px)',
-                    fontFamily: 'var(--font-display)',
-                    lineHeight: '1.1'
+                    letterSpacing: '-0.02em'
                   }}>
                     {item.title}
                   </h1>
 
                   {/* Metadata Row */}
-                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', fontSize: 'clamp(12px, 1.4vw, 14px)' }}>
                     {item.personalRating && (
-                      <div className="flex items-center gap-1.5">
-                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                        <span className="text-[var(--text-primary)] font-semibold">{item.personalRating}/10</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Star style={{ width: '16px', height: '16px', color: '#fbbf24', fill: '#fbbf24' }} />
+                        <span style={{ color: '#fafafa', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>{item.personalRating}/10</span>
                       </div>
                     )}
                     {item.runtime && (
-                      <div className="flex items-center gap-1.5 text-[var(--text-tertiary)]">
-                        <Clock className="w-4 h-4" />
-                        <span>{item.runtime} min</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a3a3a3' }}>
+                        <Clock style={{ width: '16px', height: '16px' }} />
+                        <span style={{ fontFamily: 'Inter, sans-serif' }}>{item.runtime} min</span>
                       </div>
                     )}
                     {item.genres && item.genres.length > 0 && (
-                      <div className="flex items-center gap-1.5 text-[var(--text-tertiary)]">
-                        <span>{item.genres.slice(0, 3).join(' • ')}</span>
+                      <div style={{ color: '#a3a3a3', fontFamily: 'Inter, sans-serif' }}>
+                        {item.genres.slice(0, 3).join(' • ')}
                       </div>
                     )}
                   </div>
 
-                  {/* Description */}
+                  {/* Description - Hidden on mobile, shown on desktop */}
                   {item.description && (
-                    <p className="text-[var(--text-secondary)] line-clamp-3 md:line-clamp-4" style={{ 
+                    <p style={{ 
+                      color: '#d4d4d4',
+                      lineHeight: 1.6,
                       fontSize: 'clamp(14px, 1.5vw, 16px)',
-                      lineHeight: '1.6',
-                      maxWidth: 'clamp(100%, 550px, 750px)'
+                      fontFamily: 'Inter, sans-serif',
+                      maxWidth: 'clamp(100%, 500px, 700px)',
+                      display: 'none',
+                      '@media (min-width: 768px)': { display: 'block' }
                     }}>
                       {item.description}
                     </p>
                   )}
 
                   {/* Action Buttons */}
-                  <div className="flex flex-wrap gap-3">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                     <button
                       onClick={onToggleFavorite}
-                      className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
-                        isFavorite
-                          ? 'bg-[var(--color-accent-500)] text-[var(--text-primary)]'
-                          : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
-                      }`}
+                      style={{
+                        padding: '12px 24px',
+                        borderRadius: '8px',
+                        background: isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)',
+                        border: isFavorite ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(255, 255, 255, 0.2)',
+                        color: '#ffffff',
+                        fontWeight: '600',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = isFavorite ? 'rgba(236, 72, 153, 1)' : 'rgba(255, 255, 255, 0.15)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)';
+                      }}
                     >
-                      <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+                      <Heart style={{ width: '20px', height: '20px', fill: isFavorite ? 'currentColor' : 'none' }} />
                       {isFavorite ? 'Favorited' : 'Favorite'}
                     </button>
                   </div>
@@ -218,21 +250,21 @@ export default function MediaDetailPage({
       </div>
 
       {/* Content Information Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div style={{ maxWidth: '1600px', margin: '0 auto', padding: 'clamp(32px, 4vw, 64px) 16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '32px', '@media (min-width: 1024px)': { gridTemplateColumns: '2fr 1fr' } }}>
           {/* Left Column - Overview */}
-          <div className="lg:col-span-2 space-y-8">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Overview */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6"
+              style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '24px' }}
             >
-              <h3 className="font-bold text-[var(--text-primary)] mb-4 text-xl" style={{ fontFamily: 'var(--font-heading)' }}>
+              <h3 style={{ fontWeight: 'bold', color: '#fafafa', marginBottom: '16px', fontSize: 'clamp(18px, 2vw, 24px)', fontFamily: 'Inter, sans-serif' }}>
                 Overview
               </h3>
-              <p className="text-[var(--text-secondary)] leading-relaxed" style={{ lineHeight: '1.8' }}>
+              <p style={{ color: '#a3a3a3', lineHeight: 1.8, fontSize: 'clamp(14px, 1.5vw, 16px)', fontFamily: 'Inter, sans-serif' }}>
                 {item.description}
               </p>
             </motion.div>
@@ -243,16 +275,24 @@ export default function MediaDetailPage({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6"
+                style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '24px' }}
               >
-                <h3 className="font-bold text-[var(--text-primary)] mb-4 text-xl" style={{ fontFamily: 'var(--font-heading)' }}>
+                <h3 style={{ fontWeight: 'bold', color: '#fafafa', marginBottom: '16px', fontSize: 'clamp(18px, 2vw, 24px)', fontFamily: 'Inter, sans-serif' }}>
                   Genres
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {item.genres.map((genre) => (
                     <span
                       key={genre}
-                      className="px-4 py-2 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-sm hover:bg-[var(--bg-elevated)]/80 transition-colors"
+                      style={{
+                        padding: '8px 16px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#262626',
+                        color: '#d4d4d4',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                        fontWeight: '500'
+                      }}
                     >
                       {genre}
                     </span>
@@ -267,13 +307,13 @@ export default function MediaDetailPage({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6"
+                style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '24px' }}
               >
-                <h3 className="font-bold text-[var(--text-primary)] mb-4 text-xl flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
-                  <Star className="w-5 h-5 text-[var(--color-primary-500)]" />
+                <h3 style={{ fontWeight: 'bold', color: '#fafafa', marginBottom: '16px', fontSize: 'clamp(18px, 2vw, 24px)', display: 'flex', alignItems: 'center', gap: '12px', fontFamily: 'Inter, sans-serif' }}>
+                  <Star style={{ width: '20px', height: '20px', color: '#a855f7' }} />
                   Why It Mattered
                 </h3>
-                <p className="text-[var(--text-secondary)] leading-relaxed" style={{ lineHeight: '1.8' }}>
+                <p style={{ color: '#a3a3a3', lineHeight: 1.8, fontSize: 'clamp(14px, 1.5vw, 16px)', fontFamily: 'Inter, sans-serif' }}>
                   {item.whyItMattered}
                 </p>
               </motion.div>
@@ -285,16 +325,24 @@ export default function MediaDetailPage({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6"
+                style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '24px' }}
               >
-                <h3 className="font-bold text-[var(--text-primary)] mb-4 text-xl" style={{ fontFamily: 'var(--font-heading)' }}>
+                <h3 style={{ fontWeight: 'bold', color: '#fafafa', marginBottom: '16px', fontSize: 'clamp(18px, 2vw, 24px)', fontFamily: 'Inter, sans-serif' }}>
                   Collections
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {Array.isArray(item.collections) ? item.collections.map((collection) => (
                     <span
                       key={collection}
-                      className="px-4 py-2 rounded-full bg-[var(--color-accent-500)]/20 text-[var(--color-accent-400)] text-sm"
+                      style={{
+                        padding: '8px 16px',
+                        borderRadius: '9999px',
+                        backgroundColor: 'rgba(236, 72, 153, 0.2)',
+                        color: '#f472b6',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                        fontWeight: '500'
+                      }}
                     >
                       {collection}
                     </span>
@@ -305,41 +353,37 @@ export default function MediaDetailPage({
           </div>
 
           {/* Right Column - Details */}
-          <div className="space-y-6">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Details Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 }}
-              className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-2xl p-6"
+              style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '24px' }}
             >
-              <div className="mb-6 pb-6 border-b border-[var(--border-primary)]">
-                <h1 className="font-black text-[var(--text-primary)] mb-3" style={{ 
-                  fontSize: 'clamp(20px, 3vw, 32px)',
-                  fontFamily: 'var(--font-display)',
-                  lineHeight: '1.2'
-                }}>
+              <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid #262626' }}>
+                <h1 style={{ fontWeight: '800', color: '#fafafa', marginBottom: '12px', fontSize: 'clamp(20px, 3vw, 32px)', fontFamily: 'Inter, sans-serif', lineHeight: 1.2 }}>
                   {item.title}
                 </h1>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <span className="px-4 py-1.5 rounded-full bg-[var(--color-primary-500)]/20 text-[var(--color-primary-400)] text-sm font-semibold uppercase tracking-wider">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                  <span style={{ padding: '6px 12px', borderRadius: '9999px', backgroundColor: 'rgba(229, 9, 20, 0.2)', color: '#f87171', fontSize: '14px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'Inter, sans-serif' }}>
                     {getMediaLabel()}
                   </span>
                   {item.releaseYear && (
-                    <span className="text-[var(--text-tertiary)] text-sm font-medium">{item.releaseYear}</span>
+                    <span style={{ color: '#a3a3a3', fontSize: '14px', fontWeight: '500', fontFamily: 'Inter, sans-serif' }}>{item.releaseYear}</span>
                   )}
                 </div>
               </div>
               
-              <h3 className="font-bold text-[var(--text-primary)] mb-6 text-lg flex items-center gap-3" style={{ fontFamily: 'var(--font-display)' }}>
-                <TrendingUp className="w-5 h-5 text-[var(--color-primary-500)]" />
+              <h3 style={{ fontWeight: 'bold', color: '#fafafa', marginBottom: '24px', fontSize: 'clamp(16px, 2vw, 18px)', display: 'flex', alignItems: 'center', gap: '12px', fontFamily: 'Inter, sans-serif' }}>
+                <TrendingUp style={{ width: '20px', height: '20px', color: '#a855f7' }} />
                 Details
               </h3>
-              <div className="space-y-3">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {metadata.map((meta) => (
-                  <div key={meta.label} className="flex justify-between items-center py-2 border-b border-[var(--border-primary)]/50 last:border-0">
-                    <span className="text-[var(--text-tertiary)] font-medium text-sm">{meta.label}</span>
-                    <span className="text-[var(--text-primary)] font-semibold text-sm text-right">{meta.value}</span>
+                  <div key={meta.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #262626' }}>
+                    <span style={{ color: '#737373', fontWeight: '500', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>{meta.label}</span>
+                    <span style={{ color: '#fafafa', fontWeight: '600', fontSize: '14px', textAlign: 'right', fontFamily: 'Inter, sans-serif' }}>{meta.value}</span>
                   </div>
                 ))}
               </div>
@@ -348,9 +392,15 @@ export default function MediaDetailPage({
             {/* Back Button */}
             <Link
               href={backLink}
-              className="inline-flex items-center gap-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#737373', textDecoration: 'none', fontSize: '14px', fontWeight: '500', fontFamily: 'Inter, sans-serif', transition: 'color 0.2s' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#fafafa';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = '#737373';
+              }}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft style={{ width: '16px', height: '16px' }} />
               Back to {backLabel}
             </Link>
           </div>

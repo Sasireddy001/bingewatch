@@ -1,62 +1,36 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, Play, Award } from 'lucide-react';
+import { Star, Play, Award, Heart } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import Button from '@/components/ui/Button';
 import Link from 'next/link';
 
 export default function Hero() {
-  const { items } = useMediaStore();
+  const { items, toggleFavorite } = useMediaStore();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Lana Del Rey - hardcoded featured item
-  const lanaDelRey = {
-    id: 'lana-del-rey-featured',
-    title: 'Lana Del Rey',
-    description: 'The goddess of sadness. Her music transcends time and space, touching the deepest parts of the soul.',
-    type: 'music' as const,
-    genres: ['Alternative', 'Indie', 'Pop'],
-    poster: '/lana-del-rey.jpg',
-    banner: '/lana-del-rey.jpg',
-    releaseYear: 2005,
-    personalRating: 10,
-    createdAt: new Date(),
-    isFavorite: true,
-    watchHistory: [],
-    collections: [],
-    category: 'Indie',
-    tags: ['favorite', 'goddess'],
-    platform: '',
-    runtime: 0,
-    whyItMattered: 'The goddess of sadness. Her music transcends time and space, touching the deepest parts of the soul.'
-  };
-
-  // Use actual items from store, limit to top rated, plus Lana Del Rey
+  // Use actual items from store, filter for high-rated items
   const featuredItems = items
     .filter(item => item.personalRating && item.personalRating >= 9)
-    .filter(item => ['Attack on Titan', 'Fight Club', 'Game of Thrones'].includes(item.title))
     .sort((a, b) => (b.personalRating || 0) - (a.personalRating || 0))
-    .slice(0, 3);
-
-  // Always include Lana Del Rey first
-  const allFeaturedItems = [lanaDelRey, ...featuredItems];
+    .slice(0, 4);
 
   useEffect(() => {
-    if (allFeaturedItems.length > 1) {
+    if (featuredItems.length > 1) {
       const interval = setInterval(() => {
-        setActiveIndex((prev) => (prev + 1) % allFeaturedItems.length);
+        setActiveIndex((prev) => (prev + 1) % featuredItems.length);
       }, 12000);
       return () => clearInterval(interval);
     }
-  }, [allFeaturedItems.length]);
+  }, [featuredItems.length]);
 
-  if (allFeaturedItems.length === 0) {
+  if (featuredItems.length === 0) {
     return null;
   }
 
-  const currentItem = allFeaturedItems[activeIndex];
+  const currentItem = featuredItems[activeIndex];
 
   // Convert type to plural for routing
   const getTypePath = (type: string) => {
@@ -70,10 +44,14 @@ export default function Hero() {
     return typeMap[type] || type;
   };
 
+  const handleFavorite = () => {
+    toggleFavorite(currentItem.id);
+  };
+
   return (
     <section style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#0a0a0a', height: 'clamp(50vh, 70vh, 75vh)', minHeight: '400px' }}>
       <AnimatePresence mode="wait">
-        {allFeaturedItems.map((item, index) => (
+        {featuredItems.map((item, index) => (
           activeIndex === index && (
             <motion.div
               key={`${item.id}-${index}`}
@@ -158,7 +136,7 @@ export default function Hero() {
                     <span style={{ fontSize: 'clamp(12px, 1.4vw, 18px)', fontWeight: '700', color: '#ffffff', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>{item.personalRating}/10</span>
                     <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '13px', margin: '0 6px' }}>•</span>
                     <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(10px, 1.2vw, 14px)', textShadow: '0 1px 4px rgba(0, 0, 0, 0.5)' }}>
-                      {item.genres ? item.genres.join(' • ') : 'Alternative • Indie • Pop'}
+                      {item.genres && item.genres.length > 0 ? item.genres.slice(0, 3).join(' • ') : 'Drama'}
                     </span>
                   </motion.div>
 
@@ -185,25 +163,39 @@ export default function Hero() {
                     transition={{ delay: 0.6 }}
                     style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
                   >
-                    {item.id === 'lana-del-rey-featured' ? (
-                      <Link href="/music" style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
-                          <Play style={{ width: '16px', height: '16px' }} />
-                          Explore Music
-                        </Button>
-                      </Link>
-                    ) : (
-                      <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
-                        <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
-                          <Play style={{ width: '16px', height: '16px' }} />
-                          Explore
-                        </Button>
-                      </Link>
-                    )}
-                    <Button size="md" variant="secondary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
-                      <Award style={{ width: '16px', height: '16px' }} />
-                      Save
-                    </Button>
+                    <Link href={`/${getTypePath(item.type)}/${item.id}`} style={{ textDecoration: 'none' }}>
+                      <Button size="md" variant="primary" style={{ gap: '8px', fontSize: '13px', padding: '8px 20px' }}>
+                        <Play style={{ width: '16px', height: '16px' }} />
+                        Explore
+                      </Button>
+                    </Link>
+                    <button
+                      onClick={handleFavorite}
+                      style={{
+                        padding: '8px 20px',
+                        borderRadius: '8px',
+                        background: item.isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)',
+                        border: item.isFavorite ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(255, 255, 255, 0.2)',
+                        color: '#ffffff',
+                        fontWeight: '600',
+                        fontSize: '13px',
+                        fontFamily: 'Inter, sans-serif',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = item.isFavorite ? 'rgba(236, 72, 153, 1)' : 'rgba(255, 255, 255, 0.15)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = item.isFavorite ? 'rgba(236, 72, 153, 0.9)' : 'rgba(255, 255, 255, 0.1)';
+                      }}
+                    >
+                      <Heart style={{ width: '16px', height: '16px', fill: item.isFavorite ? 'currentColor' : 'none' }} />
+                      {item.isFavorite ? 'Favorited' : 'Favorite'}
+                    </button>
                   </motion.div>
                 </div>
               </div>
