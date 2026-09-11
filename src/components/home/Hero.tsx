@@ -11,9 +11,9 @@ export default function Hero() {
   const { items, toggleFavorite } = useMediaStore();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Use actual items from store, filter for high-rated items
+  // Use actual items from store, filter for high-rated items (exclude music)
   const featuredItems = items
-    .filter(item => item.personalRating && item.personalRating >= 9)
+    .filter(item => item.type !== 'music' && item.personalRating && item.personalRating >= 9)
     .sort((a, b) => (b.personalRating || 0) - (a.personalRating || 0))
     .slice(0, 4);
 
