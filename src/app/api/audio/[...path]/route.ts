@@ -34,7 +34,7 @@ export async function GET(
 
     // Use Vercel Blob's get function to fetch the blob
     // This handles authentication properly in the server context
-    const result = await get(blobPath);
+    const result = await get(blobPath, { access: 'private' });
     
     console.log('[AudioProxy] Blob fetched:', {
       statusCode: result.statusCode,
@@ -45,34 +45,10 @@ export async function GET(
       return NextResponse.json({ error: 'Failed to fetch blob' }, { status: 404 });
     }
 
-    // Convert the stream to ArrayBuffer
-    const chunks: Uint8Array[] = [];
-    const reader = result.stream.getReader();
-    let totalLength = 0;
-    
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      totalLength += value.length;
-    }
-    
-    const arrayBuffer = new Uint8Array(totalLength);
-    let offset = 0;
-    for (const chunk of chunks) {
-      arrayBuffer.set(chunk, offset);
-      offset += chunk.length;
-    }
-    
-    console.log('[AudioProxy] Successfully converted to ArrayBuffer:', {
-      size: arrayBuffer.byteLength,
-    });
-
-    // Return the audio with proper headers
-    return new NextResponse(arrayBuffer, {
+    // Return the stream directly as shown in Vercel documentation
+    return new NextResponse(result.stream, {
       headers: {
-        'Content-Type': 'audio/mpeg',
-        'Content-Length': arrayBuffer.byteLength.toString(),
+        'Content-Type': result.blob.contentType || 'audio/mpeg',
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes',
       },
