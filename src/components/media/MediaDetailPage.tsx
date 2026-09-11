@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Star, Heart, Calendar, Clock, Film, Tv, TrendingUp, ArrowLeft, Award } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { MediaItem, MediaType } from '@/types/media';
 
@@ -23,6 +23,15 @@ export default function MediaDetailPage({
   backLink,
   backLabel,
 }: MediaDetailPageProps) {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const checkDesktop = () => setIsDesktop(window.innerWidth >= 768);
+    checkDesktop();
+    window.addEventListener('resize', checkDesktop);
+    return () => window.removeEventListener('resize', checkDesktop);
+  }, []);
+
   const getMediaIcon = () => {
     switch (mediaType) {
       case 'movie':
@@ -120,21 +129,23 @@ export default function MediaDetailPage({
               style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 32px)', alignItems: 'flex-start' }}
             >
               {/* Poster - Hidden on mobile, shown on desktop */}
-              <div style={{ display: 'none', '@media (min-width: 768px)': { display: 'block' }, flexShrink: 0 }}>
-                <div style={{ width: 'clamp(140px, 15vw, 224px)', aspectRatio: '2/3', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#171717', border: '1px solid #262626', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
-                  {item.poster ? (
-                    <img
-                      src={item.poster}
-                      alt={item.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  ) : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {getMediaIcon()}
-                    </div>
-                  )}
+              {isDesktop && (
+                <div style={{ flexShrink: 0 }}>
+                  <div style={{ width: 'clamp(140px, 15vw, 224px)', aspectRatio: '2/3', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#171717', border: '1px solid #262626', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)' }}>
+                    {item.poster ? (
+                      <img
+                        src={item.poster}
+                        alt={item.title}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {getMediaIcon()}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Info */}
               <div style={{ flex: 1, paddingBottom: '16px' }}>
@@ -198,15 +209,13 @@ export default function MediaDetailPage({
                   </div>
 
                   {/* Description - Hidden on mobile, shown on desktop */}
-                  {item.description && (
+                  {isDesktop && item.description && (
                     <p style={{ 
                       color: '#d4d4d4',
                       lineHeight: 1.6,
                       fontSize: 'clamp(14px, 1.5vw, 16px)',
                       fontFamily: 'Inter, sans-serif',
-                      maxWidth: 'clamp(100%, 500px, 700px)',
-                      display: 'none',
-                      '@media (min-width: 768px)': { display: 'block' }
+                      maxWidth: 'clamp(100%, 500px, 700px)'
                     }}>
                       {item.description}
                     </p>
@@ -251,7 +260,7 @@ export default function MediaDetailPage({
 
       {/* Content Information Section */}
       <div style={{ maxWidth: '1600px', margin: '0 auto', padding: 'clamp(32px, 4vw, 64px) 16px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '32px', '@media (min-width: 1024px)': { gridTemplateColumns: '2fr 1fr' } }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '32px' }}>
           {/* Left Column - Overview */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Overview */}
