@@ -45,7 +45,23 @@ export async function GET(
     }
 
     // Convert the stream to ArrayBuffer
-    const arrayBuffer = await result.arrayBuffer();
+    const chunks: Uint8Array[] = [];
+    const reader = result.stream.getReader();
+    let totalLength = 0;
+    
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      totalLength += value.length;
+    }
+    
+    const arrayBuffer = new Uint8Array(totalLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      arrayBuffer.set(chunk, offset);
+      offset += chunk.length;
+    }
     
     console.log('[AudioProxy] Successfully converted to ArrayBuffer:', {
       size: arrayBuffer.byteLength,
