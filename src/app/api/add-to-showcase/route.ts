@@ -261,7 +261,7 @@ function parseExistingItems(content: string): ExistingItem[] {
   const arrayContent = content.substring(arrayStart, arrayEnd + 1);
 
   // Extract title, releaseYear, and type from each item
-  const itemRegex = /title:\s*'([^']+)'.*?releaseYear:\s*(\d+).*?type:\s*'([^']+)'/gs;
+  const itemRegex = /title:\s*'([^']+)'.*?releaseYear:\s*(\d+).*?type:\s*'([^']+)'/g;
   let match;
   while ((match = itemRegex.exec(arrayContent)) !== null) {
     items.push({

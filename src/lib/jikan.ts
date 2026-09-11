@@ -23,6 +23,7 @@ export interface JikanAnime {
   score: number;
   studios: Array<{ mal_id: number; name: string; type: string; url: string }>;
   origin?: string;
+  status?: string;
 }
 
 export async function searchJikan(query: string) {

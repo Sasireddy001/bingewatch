@@ -264,7 +264,6 @@ export function BulkSmartImportWizard() {
                   mal_id: details.mal_id,
                   score: details.score,
                   episodes: details.episodes,
-                  status: details.status,
                   studios: details.studios?.map((s: any) => s.name),
                   genres: details.genres?.map((g: any) => g.name),
                 },
