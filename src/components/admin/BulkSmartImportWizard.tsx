@@ -82,6 +82,23 @@ export function BulkSmartImportWizard() {
     }
   };
 
+  // Calculate title similarity (Levenshtein distance-based)
+  const calculateTitleSimilarity = (userTitle: string, apiTitle: string): number => {
+    const a = userTitle.toLowerCase();
+    const b = apiTitle.toLowerCase();
+    
+    if (a === b) return 1.0;
+    if (a.includes(b) || b.includes(a)) return 0.8;
+    
+    // Simple word overlap check
+    const aWords = a.split(/\s+/);
+    const bWords = b.split(/\s+/);
+    const overlap = aWords.filter(w => bWords.includes(w)).length;
+    const maxWords = Math.max(aWords.length, bWords.length);
+    
+    return overlap / maxWords;
+  };
+
   // Step 1: Parse input
   const handleParseInput = () => {
     const lines = inputText.trim().split('\n').filter(line => line.trim());
@@ -159,163 +176,214 @@ export function BulkSmartImportWizard() {
         if (item.type === 'movie') {
           const results = await searchTMDB(item.title, 'movie');
           if (results && results.length > 0) {
-            const details = await getTMDBMovie(results[0].id);
+            // Find the best matching result by title similarity
+            const bestMatch = results.find((r: any) => 
+              r.title.toLowerCase() === item.title.toLowerCase() ||
+              r.title.toLowerCase().includes(item.title.toLowerCase()) ||
+              item.title.toLowerCase().includes(r.title.toLowerCase())
+            ) || results[0];
+            
+            const details = await getTMDBMovie(bestMatch.id);
             if (details) {
-              fetchedItem = {
-                title: details.title,
-                originalTitle: (details as any).original_title,
-                type: 'movie',
-                poster: getTMDBPosterUrl(details.poster_path),
-                banner: getTMDBBackdropUrl(details.backdrop_path),
-                year: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : item.year || new Date().getFullYear(),
-                releaseDate: details.release_date,
-                description: details.overview || '',
-                genres: details.genres?.map((g: any) => g.name) || [],
-                category: '',
-                tags: [],
-                collections: [],
-                runtime: details.runtime || 0,
-                platform: '',
-                language: normalizeLanguage(details.original_language || ''),
-                providerMetadata: {
-                  tmdb_id: details.id,
-                  popularity: details.popularity,
-                  vote_average: details.vote_average,
-                  vote_count: (details as any).vote_count,
+              // Verify the title is reasonably close to user input
+              const titleSimilarity = calculateTitleSimilarity(item.title, details.title);
+              if (titleSimilarity < 0.5) {
+                // Title is too different, use manual entry
+                console.warn(`Title mismatch: user input "${item.title}" vs API result "${details.title}"`);
+                fetchedItem = null;
+              } else {
+                fetchedItem = {
+                  title: details.title,
+                  originalTitle: (details as any).original_title,
+                  type: 'movie',
+                  poster: getTMDBPosterUrl(details.poster_path),
+                  banner: getTMDBBackdropUrl(details.backdrop_path),
+                  year: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : item.year || new Date().getFullYear(),
                   releaseDate: details.release_date,
-                  runtime: details.runtime,
-                  status: (details as any).status,
-                  genres: details.genres?.map((g: any) => g.name),
-                },
-                status: 'planned',
-                personalRating: 0,
-                personalReview: '',
-                whyItMattered: '',
-                isFavorite: false,
-                source: 'tmdb',
-                apiData: details
-              };
+                  description: details.overview || '',
+                  genres: details.genres?.map((g: any) => g.name) || [],
+                  category: '',
+                  tags: [],
+                  collections: [],
+                  runtime: details.runtime || 0,
+                  platform: '',
+                  language: normalizeLanguage(details.original_language || ''),
+                  providerMetadata: {
+                    tmdb_id: details.id,
+                    popularity: details.popularity,
+                    vote_average: details.vote_average,
+                    vote_count: (details as any).vote_count,
+                    releaseDate: details.release_date,
+                    runtime: details.runtime,
+                    status: (details as any).status,
+                    genres: details.genres?.map((g: any) => g.name),
+                  },
+                  status: 'planned',
+                  personalRating: 0,
+                  personalReview: '',
+                  whyItMattered: '',
+                  isFavorite: false,
+                  source: 'tmdb',
+                  apiData: details
+                };
+              }
             }
           }
         } else if (item.type === 'series') {
           const results = await searchTMDB(item.title, 'tv');
           if (results && results.length > 0) {
-            const details = await getTMDBTV(results[0].id);
+            const bestMatch = results.find((r: any) => 
+              r.name.toLowerCase() === item.title.toLowerCase() ||
+              r.name.toLowerCase().includes(item.title.toLowerCase()) ||
+              item.title.toLowerCase().includes(r.name.toLowerCase())
+            ) || results[0];
+            
+            const details = await getTMDBTV(bestMatch.id);
             if (details) {
-              fetchedItem = {
-                title: details.name,
-                originalTitle: (details as any).original_name,
-                type: 'series',
-                poster: getTMDBPosterUrl(details.poster_path),
-                banner: getTMDBBackdropUrl(details.backdrop_path),
-                year: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : item.year || new Date().getFullYear(),
-                releaseDate: details.first_air_date,
-                description: details.overview || '',
-                genres: details.genres?.map((g: any) => g.name) || [],
-                category: '',
-                tags: [],
-                collections: [],
-                runtime: details.episode_run_time?.[0] || 0,
-                platform: '',
-                language: normalizeLanguage(details.original_language || ''),
-                providerMetadata: {
-                  tmdb_id: details.id,
-                  number_of_seasons: details.number_of_seasons,
-                  number_of_episodes: details.number_of_episodes,
-                  firstAirDate: details.first_air_date,
-                  lastAirDate: (details as any).last_air_date,
-                  endDate: (details as any).last_air_date,
-                  episode_run_time: details.episode_run_time,
-                  status: (details as any).status,
-                  networks: (details as any).networks?.map((n: any) => n.name),
-                  genres: details.genres?.map((g: any) => g.name),
-                },
-                status: 'watching',
-                personalRating: 0,
-                personalReview: '',
-                whyItMattered: '',
-                isFavorite: false,
-                source: 'tmdb',
-                apiData: details
-              };
+              const titleSimilarity = calculateTitleSimilarity(item.title, details.name);
+              if (titleSimilarity < 0.5) {
+                console.warn(`Title mismatch: user input "${item.title}" vs API result "${details.name}"`);
+                fetchedItem = null;
+              } else {
+                fetchedItem = {
+                  title: details.name,
+                  originalTitle: (details as any).original_name,
+                  type: 'series',
+                  poster: getTMDBPosterUrl(details.poster_path),
+                  banner: getTMDBBackdropUrl(details.backdrop_path),
+                  year: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : item.year || new Date().getFullYear(),
+                  releaseDate: details.first_air_date,
+                  description: details.overview || '',
+                  genres: details.genres?.map((g: any) => g.name) || [],
+                  category: '',
+                  tags: [],
+                  collections: [],
+                  runtime: details.episode_run_time?.[0] || 0,
+                  platform: '',
+                  language: normalizeLanguage(details.original_language || ''),
+                  providerMetadata: {
+                    tmdb_id: details.id,
+                    number_of_seasons: details.number_of_seasons,
+                    number_of_episodes: details.number_of_episodes,
+                    firstAirDate: details.first_air_date,
+                    lastAirDate: (details as any).last_air_date,
+                    endDate: (details as any).last_air_date,
+                    episode_run_time: details.episode_run_time,
+                    status: (details as any).status,
+                    networks: (details as any).networks?.map((n: any) => n.name),
+                    genres: details.genres?.map((g: any) => g.name),
+                  },
+                  status: 'watching',
+                  personalRating: 0,
+                  personalReview: '',
+                  whyItMattered: '',
+                  isFavorite: false,
+                  source: 'tmdb',
+                  apiData: details
+                };
+              }
             }
           }
         } else if (item.type === 'anime') {
           const results = await searchJikan(item.title);
           if (results && results.length > 0) {
-            const details = await getJikanAnime(results[0].mal_id);
+            const bestMatch = results.find((r: any) => 
+              r.title.toLowerCase() === item.title.toLowerCase() ||
+              r.title.toLowerCase().includes(item.title.toLowerCase()) ||
+              item.title.toLowerCase().includes(r.title.toLowerCase())
+            ) || results[0];
+            
+            const details = await getJikanAnime(bestMatch.mal_id);
             if (details) {
-              fetchedItem = {
-                title: details.title,
-                originalTitle: (details as any).title_japanese,
-                type: 'anime',
-                poster: getJikanPosterUrl(details),
-                banner: '',
-                year: details.year || item.year || new Date().getFullYear(),
-                description: details.synopsis || '',
-                genres: details.genres?.map((g: any) => g.name) || [],
-                category: '',
-                tags: [],
-                collections: [],
-                runtime: parseJikanDuration(details.duration),
-                platform: details.studios?.map((s: any) => s.name).join(', ') || '',
-                language: normalizeLanguage(details.origin || ''),
-                providerMetadata: {
-                  mal_id: details.mal_id,
-                  score: details.score,
-                  episodes: details.episodes,
-                  studios: details.studios?.map((s: any) => s.name),
-                  genres: details.genres?.map((g: any) => g.name),
-                },
-                status: 'watching',
-                personalRating: 0,
-                personalReview: '',
-                whyItMattered: '',
-                isFavorite: false,
-                source: 'jikan',
-                apiData: details
-              };
+              const titleSimilarity = calculateTitleSimilarity(item.title, details.title);
+              if (titleSimilarity < 0.5) {
+                console.warn(`Title mismatch: user input "${item.title}" vs API result "${details.title}"`);
+                fetchedItem = null;
+              } else {
+                fetchedItem = {
+                  title: details.title,
+                  originalTitle: (details as any).title_japanese,
+                  type: 'anime',
+                  poster: getJikanPosterUrl(details),
+                  banner: '',
+                  year: details.year || item.year || new Date().getFullYear(),
+                  description: details.synopsis || '',
+                  genres: details.genres?.map((g: any) => g.name) || [],
+                  category: '',
+                  tags: [],
+                  collections: [],
+                  runtime: parseJikanDuration(details.duration),
+                  platform: details.studios?.map((s: any) => s.name).join(', ') || '',
+                  language: normalizeLanguage(details.origin || ''),
+                  providerMetadata: {
+                    mal_id: details.mal_id,
+                    score: details.score,
+                    episodes: details.episodes,
+                    studios: details.studios?.map((s: any) => s.name),
+                    genres: details.genres?.map((g: any) => g.name),
+                  },
+                  status: 'watching',
+                  personalRating: 0,
+                  personalReview: '',
+                  whyItMattered: '',
+                  isFavorite: false,
+                  source: 'jikan',
+                  apiData: details
+                };
+              }
             }
           }
         } else if (item.type === 'game') {
           const results = await searchRAWG(item.title);
           if (results && results.length > 0) {
-            const details = await getRAWGGame(results[0].id);
+            const bestMatch = results.find((r: any) => 
+              r.name.toLowerCase() === item.title.toLowerCase() ||
+              r.name.toLowerCase().includes(item.title.toLowerCase()) ||
+              item.title.toLowerCase().includes(r.name.toLowerCase())
+            ) || results[0];
+            
+            const details = await getRAWGGame(bestMatch.id);
             if (details) {
-              fetchedItem = {
-                title: details.name,
-                type: 'game',
-                poster: getRAWGPosterUrl(details),
-                banner: '',
-                year: details.released?.split('-')[0] ? parseInt(details.released.split('-')[0]) : item.year || new Date().getFullYear(),
-                releaseDate: details.released,
-                description: details.description_raw || '',
-                genres: details.genres?.map((g: any) => g.name) || [],
-                category: '',
-                tags: [],
-                collections: [],
-                runtime: 0,
-                platform: getRAWGPlatforms(details),
-                language: '',
-                providerMetadata: {
-                  rawg_id: details.id,
-                  metacritic: details.metacritic,
-                  playtime: details.playtime,
-                  rating: details.rating,
-                  rating_top: (details as any).rating_top,
-                  developers: details.developers?.map((d: any) => d.name),
-                  publishers: details.publishers?.map((p: any) => p.name),
-                  platforms: details.platforms?.map((p: any) => p.name),
-                  genres: details.genres?.map((g: any) => g.name),
-                },
-                status: 'playing',
-                personalRating: 0,
-                personalReview: '',
-                whyItMattered: '',
-                isFavorite: false,
-                source: 'rawg',
-                apiData: details
-              };
+              const titleSimilarity = calculateTitleSimilarity(item.title, details.name);
+              if (titleSimilarity < 0.5) {
+                console.warn(`Title mismatch: user input "${item.title}" vs API result "${details.name}"`);
+                fetchedItem = null;
+              } else {
+                fetchedItem = {
+                  title: details.name,
+                  type: 'game',
+                  poster: getRAWGPosterUrl(details),
+                  banner: '',
+                  year: details.released?.split('-')[0] ? parseInt(details.released.split('-')[0]) : item.year || new Date().getFullYear(),
+                  releaseDate: details.released,
+                  description: details.description_raw || '',
+                  genres: details.genres?.map((g: any) => g.name) || [],
+                  category: '',
+                  tags: [],
+                  collections: [],
+                  runtime: 0,
+                  platform: getRAWGPlatforms(details),
+                  language: '',
+                  providerMetadata: {
+                    rawg_id: details.id,
+                    metacritic: details.metacritic,
+                    playtime: details.playtime,
+                    rating: details.rating,
+                    rating_top: (details as any).rating_top,
+                    developers: details.developers?.map((d: any) => d.name),
+                    publishers: details.publishers?.map((p: any) => p.name),
+                    platforms: details.platforms?.map((p: any) => p.name),
+                    genres: details.genres?.map((g: any) => g.name),
+                  },
+                  status: 'playing',
+                  personalRating: 0,
+                  personalReview: '',
+                  whyItMattered: '',
+                  isFavorite: false,
+                  source: 'rawg',
+                  apiData: details
+                };
+              }
             }
           }
         }

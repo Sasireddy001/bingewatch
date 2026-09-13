@@ -130,7 +130,7 @@ export async function POST(request: Request) {
     watchHistory: [],
     providerMetadata: ${JSON.stringify(item.providerMetadata)},
     createdAt: new Date(),
-    updatedAt: new Date(),
+    updatedAt: new Date()
   }`;
     }).join(',\n');
 
@@ -146,28 +146,37 @@ export async function POST(request: Request) {
     }
 
     // Step 7: Insert the new items into the array
-    const arrayStart = currentContent.indexOf('const rawShowcaseItems: MediaItem[] = [');
+    const arrayDeclaration = 'const rawShowcaseItems: MediaItem[] = [';
+    const arrayStart = currentContent.indexOf(arrayDeclaration);
     if (arrayStart === -1) {
       return NextResponse.json({
-        error: 'Could not find rawShowcaseItems array',
+        error: 'Could not find rawShowcaseItems array declaration',
         fallback: true,
         snippet: generateTypeScriptSnippet(filteredItems)
       }, { status: 500 });
     }
 
-    // Find the closing bracket of the array
+    // Find the opening bracket position (after the declaration)
+    const openingBracketPos = arrayStart + arrayDeclaration.length - 1; // Position of '['
+    if (currentContent[openingBracketPos] !== '[') {
+      return NextResponse.json({
+        error: 'Could not find opening bracket in array declaration',
+        fallback: true,
+        snippet: generateTypeScriptSnippet(filteredItems)
+      }, { status: 500 });
+    }
+
+    // Find the matching closing bracket, accounting for nested arrays
     let bracketCount = 0;
-    let inArray = false;
     let arrayEnd = -1;
 
-    for (let i = arrayStart; i < currentContent.length; i++) {
+    for (let i = openingBracketPos; i < currentContent.length; i++) {
       const char = currentContent[i];
       if (char === '[') {
         bracketCount++;
-        inArray = true;
       } else if (char === ']') {
         bracketCount--;
-        if (bracketCount === 0 && inArray) {
+        if (bracketCount === 0) {
           arrayEnd = i;
           break;
         }
@@ -176,7 +185,7 @@ export async function POST(request: Request) {
 
     if (arrayEnd === -1) {
       return NextResponse.json({
-        error: 'Could not find end of rawShowcaseItems array',
+        error: 'Could not find matching closing bracket for rawShowcaseItems array',
         fallback: true,
         snippet: generateTypeScriptSnippet(filteredItems)
       }, { status: 500 });
@@ -190,9 +199,21 @@ export async function POST(request: Request) {
     const hasTrailingComma = lastCharBeforeBracket === ',';
 
     // Add separator only if there's no trailing comma
+    const existingItemsContent = beforeArray.substring(beforeArray.lastIndexOf('[') + 1).trim();
     const separator = existingItemsContent.length > 0 && !hasTrailingComma ? ',\n' : '\n';
 
     const newContent = beforeArray + separator + newItemsCode + afterArray;
+
+    // Step 7.5: Validate the complete file content
+    const fullFileValidation = validateCompleteFile(newContent);
+    if (!fullFileValidation.valid) {
+      return NextResponse.json({
+        error: 'Generated file has structural errors',
+        details: fullFileValidation.errors,
+        fallback: true,
+        snippet: generateTypeScriptSnippet(filteredItems)
+      }, { status: 500 });
+    }
 
     // Step 8: Create a commit in GitHub
     const updateFileUrl = `${GITHUB_API_URL}/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${filePath}`;
@@ -377,7 +398,6 @@ function validateItemStructure(items: any[]): { valid: boolean; errors: string[]
 
 // Basic TypeScript syntax validation
 function validateTypeScriptSyntax(code: string): string | null {
-  // Check for common syntax errors
   const errors: string[] = [];
 
   // Check for unmatched quotes (ignoring escaped quotes)
@@ -401,12 +421,66 @@ function validateTypeScriptSyntax(code: string): string | null {
     errors.push('Unmatched brackets');
   }
 
-  // Check for trailing commas
-  if (code.includes(',\n]')) {
-    errors.push('Trailing comma before closing bracket');
+  // Check for unmatched parentheses
+  const openParens = (code.match(/\(/g) || []).length;
+  const closeParens = (code.match(/\)/g) || []).length;
+  if (openParens !== closeParens) {
+    errors.push('Unmatched parentheses');
+  }
+
+  // Check for malformed array declaration
+  if (code.includes('MediaItem[') && !code.includes('MediaItem[]')) {
+    errors.push('Malformed MediaItem[] declaration');
+  }
+
+  // Check for double commas
+  if (code.includes(',,')) {
+    errors.push('Double commas detected');
+  }
+
+  // Check for missing commas between objects
+  if (code.match(/}\s*{/)) {
+    errors.push('Missing comma between objects');
   }
 
   return errors.length > 0 ? errors.join(', ') : null;
+}
+
+// Validate complete file structure
+function validateCompleteFile(content: string): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+
+  // Check that rawShowcaseItems declaration is intact
+  if (!content.includes('const rawShowcaseItems: MediaItem[] = [')) {
+    errors.push('rawShowcaseItems declaration is malformed');
+  }
+
+  // Check that the array is properly closed
+  const arrayStart = content.indexOf('const rawShowcaseItems: MediaItem[] = [');
+  if (arrayStart !== -1) {
+    let bracketCount = 0;
+    let foundOpening = false;
+    for (let i = arrayStart; i < content.length; i++) {
+      if (content[i] === '[') {
+        bracketCount++;
+        foundOpening = true;
+      } else if (content[i] === ']') {
+        bracketCount--;
+        if (bracketCount === 0 && foundOpening) {
+          // Found matching closing bracket
+          break;
+        }
+      }
+    }
+    if (bracketCount !== 0) {
+      errors.push('rawShowcaseItems array has unbalanced brackets');
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
 }
 
 function escapeTypeScriptString(str: string): string {
