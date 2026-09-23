@@ -2,7 +2,22 @@
 -- These policies restrict direct client-side writes to media_items
 -- All catalog mutations should go through server-side API routes
 
--- Revoke open policy and implement restricted policies
+-- Create admin_sessions table for session management
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  expires_at TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+-- Enable RLS on admin_sessions
+ALTER TABLE admin_sessions ENABLE ROW LEVEL SECURITY;
+
+-- Allow read/write access to admin_sessions (for session management)
+CREATE POLICY "Allow all access to admin_sessions" ON admin_sessions
+  FOR ALL USING (true) WITH CHECK (true);
+
+-- Revoke open policy and implement restricted policies for media_items
 DROP POLICY IF EXISTS "Allow all access to media_items" ON media_items;
 
 -- Allow read access to all authenticated users
@@ -30,4 +45,4 @@ CREATE POLICY "Restrict DELETE to server-side" ON media_items
 -- For production, implement proper server-side authentication using:
 -- - Service role key in server-side API routes
 -- - JWT validation
--- - Or proper session management
+-- - Or proper session management (implemented via admin_sessions table)

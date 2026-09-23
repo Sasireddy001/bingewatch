@@ -1,23 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { MediaItem } from '@/types/media';
+import { validateSession } from '@/lib/session';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const BULK_IMPORT_ADMIN_TOKEN = process.env.BULK_IMPORT_ADMIN_TOKEN;
 
 export async function POST(request: Request) {
   try {
-    // Server-side authentication check
-    if (!BULK_IMPORT_ADMIN_TOKEN) {
-      console.error('[AddItem] BULK_IMPORT_ADMIN_TOKEN not configured');
-      return NextResponse.json({ 
-        error: 'Server configuration error',
-        details: 'BULK_IMPORT_ADMIN_TOKEN not set'
-      }, { status: 500 });
-    }
-
+    // Server-side authentication check using session validation
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       console.error('[AddItem] Missing or invalid authorization header');
@@ -25,8 +17,10 @@ export async function POST(request: Request) {
     }
 
     const token = authHeader.substring(7);
-    if (token !== BULK_IMPORT_ADMIN_TOKEN) {
-      console.error('[AddItem] Unauthorized access attempt - invalid token');
+    const sessionValidation = await validateSession(token);
+    
+    if (!sessionValidation.valid) {
+      console.error('[AddItem] Unauthorized access attempt - invalid or expired session');
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 

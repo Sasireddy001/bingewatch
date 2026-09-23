@@ -1,5 +1,18 @@
-// Simple in-memory session store for admin authentication
-// In production, this should be replaced with a proper session store (Redis, database, etc.)
+// Supabase-based session store for admin authentication
+// Production-safe for Vercel serverless architecture
+
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+// Use service role key for session management (bypasses RLS)
+const supabase = supabaseServiceKey 
+  ? createClient(supabaseUrl, supabaseServiceKey)
+  : createClient(supabaseUrl, supabaseAnonKey);
+
+const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
 interface Session {
   token: string;
@@ -8,55 +21,91 @@ interface Session {
   expiresAt: number;
 }
 
-const sessions = new Map<string, Session>();
-const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
-
-export function createSession(email: string): string {
+export async function createSession(email: string): Promise<string> {
   // Generate a cryptographically random session token
   const token = Array.from(crypto.getRandomValues(new Uint8Array(32)))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
   
   const now = Date.now();
-  const session: Session = {
-    token,
-    email,
-    createdAt: now,
-    expiresAt: now + SESSION_DURATION
-  };
-  
-  sessions.set(token, session);
-  
-  // Clean up expired sessions periodically
-  cleanupExpiredSessions();
-  
+  const expiresAt = now + SESSION_DURATION;
+
+  try {
+    // Store session in Supabase
+    const { error } = await supabase
+      .from('admin_sessions')
+      .insert({
+        token,
+        email,
+        created_at: new Date(now).toISOString(),
+        expires_at: new Date(expiresAt).toISOString(),
+      });
+
+    if (error) {
+      console.error('[Session] Error creating session:', error);
+      // Fallback: return token anyway (will fail validation)
+    }
+  } catch (error) {
+    console.error('[Session] Exception creating session:', error);
+  }
+
   return token;
 }
 
-export function validateSession(token: string): { valid: boolean; email?: string } {
-  const session = sessions.get(token);
-  
-  if (!session) {
-    return { valid: false };
-  }
-  
-  if (Date.now() > session.expiresAt) {
-    sessions.delete(token);
-    return { valid: false };
-  }
-  
-  return { valid: true, email: session.email };
-}
+export async function validateSession(token: string): Promise<{ valid: boolean; email?: string }> {
+  try {
+    const { data, error } = await supabase
+      .from('admin_sessions')
+      .select('email, expires_at')
+      .eq('token', token)
+      .single();
 
-export function deleteSession(token: string): void {
-  sessions.delete(token);
-}
-
-function cleanupExpiredSessions(): void {
-  const now = Date.now();
-  for (const [token, session] of sessions.entries()) {
-    if (now > session.expiresAt) {
-      sessions.delete(token);
+    if (error || !data) {
+      return { valid: false };
     }
+
+    // Check if session is expired
+    const expiresAt = new Date(data.expires_at).getTime();
+    if (Date.now() > expiresAt) {
+      // Clean up expired session
+      await deleteSession(token);
+      return { valid: false };
+    }
+
+    return { valid: true, email: data.email };
+  } catch (error) {
+    console.error('[Session] Exception validating session:', error);
+    return { valid: false };
+  }
+}
+
+export async function deleteSession(token: string): Promise<void> {
+  try {
+    const { error } = await supabase
+      .from('admin_sessions')
+      .delete()
+      .eq('token', token);
+
+    if (error) {
+      console.error('[Session] Error deleting session:', error);
+    }
+  } catch (error) {
+    console.error('[Session] Exception deleting session:', error);
+  }
+}
+
+// Clean up expired sessions (call periodically)
+export async function cleanupExpiredSessions(): Promise<void> {
+  try {
+    const { error } = await supabase
+      .from('admin_sessions')
+      .delete()
+      .lt('expires_at', new Date().toISOString());
+
+    if (error) {
+      console.error('[Session] Error cleaning up expired sessions:', error);
+    }
+  } catch (error) {
+    console.error('[Session] Exception cleaning up expired sessions:', error);
   }
 }

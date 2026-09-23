@@ -25,8 +25,8 @@ export async function POST(request: Request) {
       }, { status: 500 });
     }
 
-    // Create a session token
-    const sessionToken = createSession(email);
+    // Create a session token (async)
+    const sessionToken = await createSession(email);
 
     return NextResponse.json({ 
       success: true,

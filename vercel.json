@@ -11,7 +11,6 @@
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrdmlkbHB5aWNrb2Z6a3V5bmliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzI4NjUsImV4cCI6MjEwNDU0ODg2NX0.Dcx99-hlbeFNVHl3rWizMw26FcAITZoGsnaBpQkvI1o",
     "ADMIN_EMAIL": "sasidharmopuru@gmail.com",
     "ADMIN_PASSWORD": "your_secure_admin_password_here",
-    "BULK_IMPORT_ADMIN_TOKEN": "your_cryptographically_random_secret_here",
     "SUPABASE_SERVICE_ROLE_KEY": "your_supabase_service_role_key_here"
   }
 }

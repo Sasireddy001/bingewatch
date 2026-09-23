@@ -66,7 +66,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const sessionToken = localStorage.getItem('adminSessionToken');
+    if (sessionToken) {
+      try {
+        await fetch('/api/admin/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sessionToken}`,
+          },
+        });
+      } catch (error) {
+        console.error('[AuthContext] Logout error:', error);
+      }
+    }
     localStorage.removeItem('adminSessionToken');
     setSessionToken(null);
     setIsAdmin(false);
