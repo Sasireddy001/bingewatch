@@ -10,6 +10,7 @@ export default function AdminProtection({ children }: { children: React.ReactNod
   const router = useRouter();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -21,11 +22,11 @@ export default function AdminProtection({ children }: { children: React.ReactNod
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const success = await login(email);
+    const success = await login(email, password);
     if (success) {
       setShowLoginModal(false);
     } else {
-      setError('Invalid email. Please use your admin email.');
+      setError('Invalid email or password. Please try again.');
     }
   };
 
@@ -64,6 +65,29 @@ export default function AdminProtection({ children }: { children: React.ReactNod
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your admin email"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  backgroundColor: '#262626',
+                  border: '1px solid #404040',
+                  color: '#fafafa',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  outline: 'none'
+                }}
+              />
+            </div>
+            
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your admin password"
                 style={{
                   width: '100%',
                   padding: '12px',

@@ -10,56 +10,7 @@ if (supabaseUrl && supabaseAnonKey) {
   supabase = createClient(supabaseUrl, supabaseAnonKey);
 }
 
-// Sync media items to/from Supabase
-export async function syncMediaItems(items: MediaItem[]): Promise<void> {
-  if (!supabase) {
-    // Silent fallback - Supabase not configured
-    return;
-  }
-
-  try {
-    // Upsert all items
-    for (const item of items) {
-      const { error } = await supabase
-        .from('media_items')
-        .upsert({
-          id: item.id,
-          title: item.title,
-          description: item.description,
-          type: item.type,
-          category: item.category,
-          genres: item.genres,
-          poster: item.poster,
-          banner: item.banner,
-          releaseYear: item.releaseYear,
-          status: item.status,
-          personalRating: item.personalRating,
-          personalReview: item.personalReview,
-          whyItMattered: item.whyItMattered,
-          isFavorite: item.isFavorite,
-          language: item.language,
-          runtime: item.runtime,
-          tags: item.tags,
-          collections: item.collections,
-          watchHistory: item.watchHistory,
-          providerMetadata: item.providerMetadata,
-          createdAt: item.createdAt,
-          updatedAt: item.updatedAt,
-        }, {
-          onConflict: 'id'
-        });
-
-      if (error) {
-        // Silent fallback - table doesn't exist or other error
-        return;
-      }
-    }
-  } catch (error) {
-    // Silent fallback - any error
-  }
-}
-
-// Load media items from Supabase
+// Load media items from Supabase (read-only)
 export async function loadMediaItems(): Promise<MediaItem[]> {
   console.time('supabase-fetch-items');
   
@@ -100,60 +51,7 @@ export async function loadMediaItems(): Promise<MediaItem[]> {
   }
 }
 
-// Sync collections to/from Supabase
-export async function syncCollections(collections: Collection[]): Promise<void> {
-  if (!supabase) {
-    // Silent fallback - Supabase not configured
-    return;
-  }
-
-  try {
-    for (const collection of collections) {
-      const { error } = await supabase
-        .from('collections')
-        .upsert({
-          id: collection.id,
-          name: collection.name,
-          description: collection.description,
-          color: collection.color,
-          createdAt: collection.createdAt,
-        }, {
-          onConflict: 'id'
-        });
-
-      if (error) {
-        // Silent fallback - table doesn't exist or other error
-        return;
-      }
-    }
-  } catch (error) {
-    // Silent fallback - any error
-  }
-}
-
-// Delete a media item from Supabase
-export async function deleteMediaItem(id: string): Promise<void> {
-  if (!supabase) {
-    // Silent fallback - Supabase not configured
-    return;
-  }
-
-  try {
-    const { error } = await supabase
-      .from('media_items')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      // Silent fallback - table doesn't exist or other error
-      return;
-    }
-  } catch (error) {
-    // Silent fallback - any error
-  }
-}
-
-// Load collections from Supabase
+// Load collections from Supabase (read-only)
 export async function loadCollections(): Promise<Collection[]> {
   console.time('supabase-fetch-collections');
   
@@ -190,4 +88,21 @@ export async function loadCollections(): Promise<Collection[]> {
     // Silent fallback - any error
     return [];
   }
+}
+
+// Legacy write functions - kept for compatibility but no longer used
+// All writes now go through server-side APIs with authentication
+export async function syncMediaItems(items: MediaItem[]): Promise<void> {
+  console.warn('[SupabaseSync] syncMediaItems is deprecated. Use server-side API instead.');
+  // No-op - writes now go through /api/admin/add-item
+}
+
+export async function syncCollections(collections: Collection[]): Promise<void> {
+  console.warn('[SupabaseSync] syncCollections is deprecated. Use server-side API instead.');
+  // No-op - writes should go through server-side API
+}
+
+export async function deleteMediaItem(id: string): Promise<void> {
+  console.warn('[SupabaseSync] deleteMediaItem is deprecated. Use server-side API instead.');
+  // No-op - deletes now go through /api/admin/delete-item
 }

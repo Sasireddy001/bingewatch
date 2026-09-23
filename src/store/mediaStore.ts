@@ -9,6 +9,70 @@ import { normalizeLanguage } from '@/lib/languageUtils';
 import { syncMediaItems as syncMediaItemsToSupabase, loadMediaItems as loadMediaItemsFromSupabase, deleteMediaItem as deleteMediaItemFromSupabase } from '@/lib/supabaseSync';
 import { syncCollections as syncCollectionsToSupabase, loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
 
+// Helper function to sync item to server-side API
+async function syncItemToServer(item: MediaItem): Promise<void> {
+  try {
+    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+    if (!sessionToken) {
+      console.warn('[MediaStore] No session token, skipping server sync');
+      return;
+    }
+
+    const response = await fetch('/api/admin/add-item', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify(item),
+    });
+
+    if (!response.ok) {
+      console.error('[MediaStore] Server sync failed:', response.status);
+      return;
+    }
+
+    const data = await response.json();
+    if (!data.success) {
+      console.error('[MediaStore] Server sync failed:', data.error);
+    }
+  } catch (error) {
+    console.error('[MediaStore] Server sync error:', error);
+  }
+}
+
+// Helper function to delete item from server-side API
+async function deleteItemFromServer(id: string): Promise<void> {
+  try {
+    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+    if (!sessionToken) {
+      console.warn('[MediaStore] No session token, skipping server delete');
+      return;
+    }
+
+    const response = await fetch('/api/admin/delete-item', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify({ id }),
+    });
+
+    if (!response.ok) {
+      console.error('[MediaStore] Server delete failed:', response.status);
+      return;
+    }
+
+    const data = await response.json();
+    if (!data.success) {
+      console.error('[MediaStore] Server delete failed:', data.error);
+    }
+  } catch (error) {
+    console.error('[MediaStore] Server delete error:', error);
+  }
+}
+
 // Trigger Vercel redeploy - v4
 
 interface MediaStore {
@@ -3997,9 +4061,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       });
     }
 
-    // Sync to Supabase first (server-first approach)
-    // Only sync the new item, not all items (performance optimization)
-    await syncMediaItemsToSupabase([newItem]);
+    // Sync to Supabase via server-side API (authenticated)
+    await syncItemToServer(newItem);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ items: [...state.items, newItem] }));
@@ -4072,9 +4135,10 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     // Update local state immediately for responsiveness
     set((state) => ({ items: [...state.items, ...newItems] }));
     
-    // Sync to Supabase first (server-first approach)
-    // Only sync the new items, not all items (performance optimization)
-    await syncMediaItemsToSupabase(newItems);
+    // Sync to server-side API (authenticated)
+    for (const item of newItems) {
+      await syncItemToServer(item);
+    }
   },
   
   updateItem: async (id, updates) => {
@@ -4083,11 +4147,10 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     const newItem = { ...updatedItem, ...updates, updatedAt: new Date() };
     
-    // Sync to Supabase first (server-first approach)
-    // Only sync the updated item, not all items (performance optimization)
-    await syncMediaItemsToSupabase([newItem]);
+    // Sync to server-side API (authenticated)
+    await syncItemToServer(newItem);
     
-    // Only update local state after successful Supabase sync
+    // Only update local state after successful server sync
     set((state) => ({ items: state.items.map(item => item.id === id ? newItem : item) }));
   },
   
@@ -4096,11 +4159,12 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       .filter(item => ids.includes(item.id))
       .map(item => ({ ...item, ...updates, updatedAt: new Date() }));
     
-    // Sync to Supabase first (server-first approach)
-    // Only sync the updated items, not all items (performance optimization)
-    await syncMediaItemsToSupabase(updatedItems);
+    // Sync to server-side API (authenticated)
+    for (const item of updatedItems) {
+      await syncItemToServer(item);
+    }
     
-    // Only update local state after successful Supabase sync
+    // Only update local state after successful server sync
     set((state) => ({ 
       items: state.items.map(item => 
         ids.includes(item.id) ? { ...item, ...updates, updatedAt: new Date() } : item
@@ -4115,10 +4179,10 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       return;
     }
     
-    // Delete from Supabase first (server-first approach)
-    await deleteMediaItemFromSupabase(id);
+    // Delete from server-side API (authenticated)
+    await deleteItemFromServer(id);
     
-    // Update local state after successful Supabase delete
+    // Update local state after successful server delete
     set((state) => ({ items: state.items.filter(item => item.id !== id) }));
   },
   
@@ -4131,12 +4195,12 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       return;
     }
     
-    // Delete from Supabase first (server-first approach)
+    // Delete from server-side API (authenticated)
     for (const id of deletableIds) {
-      await deleteMediaItemFromSupabase(id);
+      await deleteItemFromServer(id);
     }
     
-    // Update local state after successful Supabase deletes
+    // Update local state after successful server deletes
     set((state) => ({ items: state.items.filter(item => !deletableIds.includes(item.id)) }));
   },
   
