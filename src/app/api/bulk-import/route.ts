@@ -4,7 +4,8 @@ import { MediaItem } from '@/types/media';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'sasidharmopuru@gmail.com';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const BULK_IMPORT_ADMIN_TOKEN = process.env.BULK_IMPORT_ADMIN_TOKEN;
 
 interface ImportItem {
   title: string;
@@ -42,15 +43,24 @@ interface ImportResult {
 
 export async function POST(request: Request) {
   try {
-    // Server-side authentication check
+    // Server-side authentication check using cryptographically random secret
+    if (!BULK_IMPORT_ADMIN_TOKEN) {
+      console.error('[BulkImport] BULK_IMPORT_ADMIN_TOKEN not configured');
+      return NextResponse.json({ 
+        error: 'Server configuration error',
+        details: 'BULK_IMPORT_ADMIN_TOKEN not set'
+      }, { status: 500 });
+    }
+
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      console.error('[BulkImport] Missing or invalid authorization header');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-    if (token !== ADMIN_EMAIL) {
-      console.error('[BulkImport] Unauthorized access attempt with token:', token);
+    if (token !== BULK_IMPORT_ADMIN_TOKEN) {
+      console.error('[BulkImport] Unauthorized access attempt - invalid token');
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -68,7 +78,10 @@ export async function POST(request: Request) {
       }, { status: 500 });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    // Use service role key for server-side writes (bypasses RLS)
+    const supabase = supabaseServiceKey 
+      ? createClient(supabaseUrl, supabaseServiceKey)
+      : createClient(supabaseUrl, supabaseAnonKey);
 
     // Step 1: Load existing items from Supabase for duplicate detection
     const { data: existingSupabaseItems, error: loadError } = await supabase

@@ -7,6 +7,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string) => Promise<boolean>;
   logout: () => void;
+  sessionToken: string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -17,6 +18,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -26,29 +28,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isMounted) return;
     
     // Check if user is already logged in
-    const storedEmail = localStorage.getItem('adminEmail');
-    if (storedEmail === ADMIN_EMAIL) {
+    const storedToken = localStorage.getItem('adminSessionToken');
+    if (storedToken) {
+      setSessionToken(storedToken);
       setIsAdmin(true);
     }
     setIsLoading(false);
   }, [isMounted]);
 
   const login = async (email: string): Promise<boolean> => {
-    if (email === ADMIN_EMAIL) {
-      localStorage.setItem('adminEmail', email);
-      setIsAdmin(true);
-      return true;
+    if (email !== ADMIN_EMAIL) {
+      return false;
     }
-    return false;
+
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.token) {
+        localStorage.setItem('adminSessionToken', data.token);
+        setSessionToken(data.token);
+        setIsAdmin(true);
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('[AuthContext] Login error:', error);
+      return false;
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem('adminEmail');
+    localStorage.removeItem('adminSessionToken');
+    setSessionToken(null);
     setIsAdmin(false);
   };
 
   return (
-    <AuthContext.Provider value={{ isAdmin, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ isAdmin, isLoading, login, logout, sessionToken }}>
       {children}
     </AuthContext.Provider>
   );

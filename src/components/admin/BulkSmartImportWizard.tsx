@@ -48,8 +48,7 @@ interface FetchedItem {
 
 export function BulkSmartImportWizard() {
   const { addBulkItems } = useMediaStore();
-  const { isAdmin } = useAuth();
-  const ADMIN_EMAIL = 'sasidharmopuru@gmail.com';
+  const { isAdmin, sessionToken } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [inputMode, setInputMode] = useState<'text' | 'csv'>('text');
@@ -545,12 +544,17 @@ export function BulkSmartImportWizard() {
         watchHistory: []
       }));
 
-      // Import to Supabase via bulk-import API with admin authentication
+      // Import to Supabase via bulk-import API with session token authentication
+      if (!sessionToken) {
+        alert('You must be logged in to import items');
+        return;
+      }
+
       const response = await fetch('/api/bulk-import', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${ADMIN_EMAIL}`,
+          'Authorization': `Bearer ${sessionToken}`,
         },
         body: JSON.stringify(itemsToImport),
       });
