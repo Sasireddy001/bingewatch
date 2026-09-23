@@ -1,96 +1,136 @@
-# Bulk Smart Import Wizard - GitHub API Setup
+# Bulk Smart Import Wizard - Supabase Setup
 
 ## Overview
-The Bulk Smart Import Wizard allows you to add 10-50 items to your hardcoded showcase catalog in a single operation. It uses the GitHub API to update `src/store/mediaStore.ts` and trigger automatic Vercel deployments.
+The Bulk Smart Import Wizard allows you to add 10-50 items to your dynamic catalog in a single operation. It uses Supabase for persistence, which automatically syncs across all devices.
+
+## Architecture
+
+### Catalog Layers
+1. **Curated Catalog** (`rawShowcaseItems` in `mediaStore.ts`)
+   - ~160 permanent curated items
+   - Deployed with the application via Vercel
+   - Never modified by Bulk Smart Import
+
+2. **Dynamic Catalog** (Supabase `media_items` table)
+   - User-added items via Admin Panel
+   - Bulk Smart Import writes here
+   - Synced across all devices via `syncFromCloud()`
+
+### Data Flow
+```
+Bulk Smart Import
+    ↓
+/api/bulk-import (POST)
+    ↓
+Supabase media_items table
+    ↓
+syncFromCloud() (automatic on page load)
+    ↓
+Zustand store (merged with showcase items)
+    ↓
+UI (all devices)
+```
 
 ## Critical Features Implemented
 
 ### ✅ 1. Duplicate Protection
-- **Detection:** Checks title + year + type before adding items
+- **Detection:** Checks title + year + type against BOTH showcase items AND Supabase items
 - **Behavior:** Filters out duplicates and reports them to user
-- **Commit Message:** Includes count of filtered duplicates
-- **Example:** "Bulk import 8 media items (2 duplicates filtered)"
+- **Example:** "Skipped 2 duplicate items: Fight Club (1999), Attack on Titan (2013)"
 
 ### ✅ 2. Item Structure Validation
-- **Pre-generation Check:** Validates item structure before generating TypeScript
-- **Required Fields:** id, title, category, status, releaseYear, type
+- **Pre-insertion Check:** Validates item structure before Supabase insert
+- **Required Fields:** title, type, releaseYear, status, poster, banner
 - **Type Checks:** Arrays for genres/tags/collections, numbers for ratings/runtime, boolean for isFavorite
 - **Enum Validation:** Validates type (movie/anime/series/game/music) and status (watching/playing/completed/planned/dropped)
-- **Behavior:** Aborts commit if validation fails, shows errors and fallback snippet
+- **Behavior:** Reports validation errors per item, continues with valid items
 
-### ✅ 3. TypeScript Syntax Validation
-- **Pre-commit Check:** Validates generated TypeScript syntax
-- **Checks:** Unmatched quotes, braces, brackets, trailing commas
-- **Fallback:** Shows error and provides manual snippet if validation fails
+### ✅ 3. Partial Failure Safety
+- **Per-item Tracking:** Reports exact counts for added, skipped, and failed items
+- **Error Reporting:** Lists specific errors for each failed item
+- **No False Success:** Never claims success for items that weren't persisted
+- **Example:** "Successfully imported 47 items. Skipped 2 duplicates. Failed 1 item."
 
-### ✅ 3. Rate Limiting
-- **Exponential Backoff:** 1s to 5s delay between API calls
+### ✅ 4. Rate Limiting
+- **Exponential Backoff:** 1s to 5s delay between metadata API calls
 - **Strategy:** Prevents TMDB/Jikan/RAWG throttling on large imports
 - **Safe for:** 10-50 item imports
 
-### ✅ 4. Security
-- **Server-side Only:** GITHUB_TOKEN never exposed to client
-- **Environment Variables:** Token stored in Vercel env vars
-- **No Network Exposure:** Token never sent in browser responses
+### ✅ 5. Cross-Device Sync
+- **Automatic:** Items appear on all devices after next `syncFromCloud()`
+- **No Deployment:** No GitHub commit or Vercel deployment required
+- **Instant:** Supabase syncs data in real-time
 
-### ⚠️ 5. Rollback (Partial)
-- **Commit History:** Each import creates separate commit
-- **Manual Rollback:** Use GitHub UI or `git revert`
-- **Missing:** Automatic rollback on build failure (requires Vercel API integration)
+### ✅ 6. Security
+- **Admin Protection:** Requires admin email authentication
+- **Supabase RLS:** Row Level Security enabled with open policies
+- **No Secret Exposure:** Supabase anon key is public-safe, service key not used
+- **Server-side Validation:** All validation happens on the server
 
-## Required GitHub Permissions
+## Required Supabase Configuration
 
-### GitHub Personal Access Token
-You need a GitHub Personal Access Token (PAT) with the following permissions:
+### Environment Variables
+Add these to your Vercel environment variables:
 
-- **repo** (Full control of private repositories)
-  - `repo:status` - Access commit status
-  - `repo_deployment` - Access deployment status
-  - `public_repo` - Access public repositories (if your repo is public)
-  - `repo:invite` - Accept repository invitations
-  - `security_events` - Read and write security events
+| Variable | Type | Value |
+|----------|------|-------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Config | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Config | Your Supabase anon/public key |
 
-### How to Create a GitHub PAT
+### Database Schema
+The following tables must exist in Supabase:
 
-1. Go to GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
-2. Click "Generate new token (classic)"
-3. Name it: "SasiHub Bulk Import"
-4. Select expiration: No expiration (or your preferred duration)
-5. Check the **repo** scope (this includes all necessary permissions)
-6. Click "Generate token"
-7. **Copy the token immediately** (you won't see it again)
-
-## Required Environment Variables
-
-Add these to your Vercel project environment variables:
-
-### For Vercel (Production)
-1. Go to your Vercel project dashboard
-2. Settings → Environment Variables
-3. Add the following variables:
-
-| Variable | Value | Description |
-|----------|-------|-------------|
-| `GITHUB_TOKEN` | Your GitHub PAT | GitHub authentication token |
-| `GITHUB_REPO_OWNER` | `Sasireddy001` | GitHub username/organization |
-| `GITHUB_REPO_NAME` | `bingewatch` | Repository name |
-| `GITHUB_BRANCH` | `master` | Branch to commit to (default: master) |
-
-### For Local Development
-Add these to your `.env.local` file:
-
-```env
-GITHUB_TOKEN=your_github_pat_here
-GITHUB_REPO_OWNER=Sasireddy001
-GITHUB_REPO_NAME=bingewatch
-GITHUB_BRANCH=master
+#### `media_items` table
+```sql
+CREATE TABLE media_items (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  type TEXT NOT NULL,
+  category TEXT,
+  genres TEXT[],
+  poster TEXT,
+  banner TEXT,
+  releaseYear INTEGER,
+  status TEXT,
+  personalRating REAL,
+  personalReview TEXT,
+  whyItMattered TEXT,
+  isFavorite BOOLEAN DEFAULT false,
+  language TEXT,
+  runtime INTEGER,
+  tags TEXT[],
+  collections TEXT[],
+  watchHistory JSONB,
+  providerMetadata JSONB,
+  createdAt TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updatedAt TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
 ```
 
-## Files Modified
+#### `collections` table
+```sql
+CREATE TABLE collections (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  color TEXT,
+  createdAt TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+```
 
-When you use Bulk Smart Import, the following file is modified:
+### Row Level Security
+RLS is enabled with open policies for development:
 
-- **`src/store/mediaStore.ts`** - New items are added to the `rawShowcaseItems` array
+```sql
+ALTER TABLE media_items ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow all access to media_items" ON media_items
+  FOR ALL USING (true) WITH CHECK (true);
+
+ALTER TABLE collections ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow all access to collections" ON collections
+  FOR ALL USING (true) WITH CHECK (true);
+```
 
 ## End-to-End Flow
 
@@ -107,112 +147,89 @@ When you use Bulk Smart Import, the following file is modified:
 - Applies intelligence layer (auto-tags, auto-categorize, auto-collections)
 
 ### 3. Duplicate Detection
-- Parses existing items from `rawShowcaseItems`
-- Compares title + year + type
+- Loads existing items from Supabase
+- Loads showcase items from `rawShowcaseItems`
+- Compares title + year + type against BOTH sources
 - Filters out duplicates
 - Reports filtered items to user
 
-### 4. TypeScript Validation
-- Validates generated code syntax
-- Checks for unmatched quotes, braces, brackets
-- Prevents invalid commits
+### 4. Item Validation
+- Validates each item structure
+- Checks required fields
+- Validates enum values
+- Reports validation errors per item
 
-### 5. Updated showcaseItems array is generated
-- TypeScript code is generated for each item
-- Includes all fields: title, description, genres, poster, banner, etc.
-- Language normalization applied (en → English, ja → Japanese)
+### 5. Backend inserts into Supabase
+- API validates and inserts items into `media_items` table
+- Per-item error tracking
+- Reports exact success/failure counts
+- No false success reporting
 
-### 6. Backend updates mediaStore.ts in GitHub repository
-- API fetches current `mediaStore.ts` from GitHub
-- Inserts new items into `rawShowcaseItems` array
-- Creates commit with message: "Bulk import X media items (Y duplicates filtered)"
-- Pushes to configured branch (default: master)
-
-### 7. Push to main/master branch
-- GitHub API handles the push automatically
-- No manual git commands needed
-
-### 8. Vercel automatically deploys
-- Vercel detects the new commit
-- Triggers automatic deployment
-- New items are live on production
-
-## Fallback Mode
-
-If GitHub API is not configured (missing `GITHUB_TOKEN`):
-
-1. System generates TypeScript snippet
-2. Shows modal with the code
-3. Admin can copy the snippet
-4. Manually paste into `src/store/mediaStore.ts`
-5. Commit and push manually
+### 6. Automatic sync to all devices
+- `syncFromCloud()` runs automatically on page load
+- Merges showcase items + Supabase items
+- Supabase items take precedence by ID
+- All devices receive updated catalog
 
 ## Duplicate Prevention
 
 **Detection Logic:**
 - Compares: title (case-insensitive) + year + type
+- Checks against BOTH showcase items AND Supabase items
 - Example: "Fight Club" (1999, movie) = duplicate
 - Example: "Fight Club" (1999, anime) = NOT duplicate
 
 **Behavior:**
-- Duplicates are filtered out before commit
+- Duplicates are filtered out before insert
 - User is notified of filtered items
-- Commit message includes duplicate count
+- No duplicate records created in Supabase
 
-## Rollback Safety
+## Error Handling
 
-**Current Implementation:**
-- Each import creates a separate commit
-- GitHub maintains full commit history
-- Manual rollback via GitHub UI or `git revert`
+**Partial Failure:**
+- Per-item error tracking
+- Continues with valid items even if some fail
+- Reports specific errors for each failed item
+- Never claims success for failed items
 
-**Missing (Future Enhancement):**
-- Automatic rollback on build failure
-- Vercel deployment status monitoring
-- Auto-revert if deployment fails
-
-## Deployment Status
-
-After successful import, you'll see:
-- Items added count
-- Duplicates filtered count
-- List of filtered duplicates
-- Commit SHA
-- Deployment URL to GitHub commit
-- Alert: "Vercel will deploy automatically"
-
-Check Vercel dashboard for deployment status.
+**Error Types Handled:**
+- Supabase unavailable
+- Authentication failure
+- Permission/RLS failure
+- Malformed item
+- Duplicate
+- Network failure
+- Provider metadata failure
+- Invalid enum
+- Missing required fields
+- Database constraint violation
+- Timeout
 
 ## Troubleshooting
 
-### Error: "GitHub not configured"
-- Add `GITHUB_TOKEN` to environment variables
+### Error: "Supabase not configured"
+- Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to environment variables
 - Restart the development server
 
-### Error: "Failed to fetch file from GitHub"
-- Check `GITHUB_REPO_OWNER` and `GITHUB_REPO_NAME`
-- Verify repository exists and is accessible
-- Check token has `repo` permissions
-
-### Error: "Failed to update file in GitHub"
-- Branch might be protected
-- Check if you have write access to the branch
-- Verify token hasn't expired
+### Error: "Failed to load existing items from Supabase"
+- Check Supabase URL and anon key
+- Verify `media_items` table exists
+- Check RLS policies
 
 ### Error: "All items are duplicates"
 - Review the duplicate list
-- Check if items already exist in catalog
+- Check if items already exist in catalog (showcase or Supabase)
 - Adjust year or type if needed
 
-### Error: "Generated TypeScript has syntax errors"
+### Error: "Item structure validation failed"
 - Review the error details
-- Use fallback mode to manually review code
-- Report bug if syntax validation is incorrect
+- Check required fields are present
+- Verify enum values are correct
 
-### Vercel not deploying
-- Check Vercel GitHub integration is enabled
-- Verify branch is connected to Vercel
-- Check Vercel deployment logs
+### Items not appearing on other devices
+- Wait for `syncFromCloud()` to run (automatic on page load)
+- Check Supabase table to confirm items were inserted
+- Refresh the page on other devices
 
 ### API Rate Limiting
 - System uses exponential backoff (1s to 5s)
@@ -221,37 +238,28 @@ Check Vercel dashboard for deployment status.
 
 ## Security Notes
 
-- ✅ Never commit `GITHUB_TOKEN` to git
-- ✅ Use environment variables only
-- ✅ Rotate tokens periodically
-- ✅ Token is server-side only (never exposed to browser)
-- ⚠️ `repo` scope is required (broad but necessary for file updates)
+- ✅ Admin protection via email authentication
+- ✅ Supabase anon key is public-safe
+- ✅ No service role keys exposed to browser
+- ✅ Server-side validation on all inserts
+- ✅ RLS policies enabled on Supabase tables
 
 ## Recommended Usage
 
-**Use GitHub Import for:**
+**Use Bulk Smart Import for:**
+- User additions to dynamic catalog
+- Items you want to sync across devices
+- 10-50 items per batch
+- Temporary or experimental additions
+
+**Use Manual Showcase Editing for:**
 - Curated archive entries (Fight Club, Interstellar, Dark, etc.)
 - Items you consider permanent
 - 2-5 items per month (reasonable for this workflow)
 
-**Future Supabase (Optional):**
-- Watch history
-- Favorites
-- Ratings
-- Progress tracking
-- Reviews
-
 ## Known Limitations
 
-1. **No Automatic Rollback:** If build fails, commit stays pushed. Manual rollback required.
-2. **No Vercel Status Monitoring:** Doesn't check if deployment succeeded.
-3. **Manual Retry:** API failures don't auto-retry (though exponential backoff helps).
-4. **Branch Protection:** If branch is protected with required checks, may fail.
-
-## Future Enhancements
-
-- Vercel API integration for deployment monitoring
-- Automatic rollback on build failure
-- Retry logic with exponential backoff for API failures
-- Preview commit before pushing
-- Branch protection support
+1. **No Atomic Bulk Insert:** Items are inserted one-by-one, not in a single transaction
+2. **Per-item Error Tracking:** Some items may succeed while others fail
+3. **Manual Sync Required:** Other devices need to refresh or navigate to trigger sync
+4. **RLS Policies:** Current policies are open for development; may need tightening for production

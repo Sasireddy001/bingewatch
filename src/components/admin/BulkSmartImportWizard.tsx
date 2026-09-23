@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Loader2, X, Check, Film, Tv, Gamepad2, Sparkles, Music, Upload, FileText, Trash2, Edit2, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useMediaStore } from '@/store/mediaStore';
+import { useAuth } from '@/contexts/AuthContext';
 import { MediaType, MediaStatus } from '@/types/media';
 import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
 import { searchJikan, getJikanAnime, getJikanPosterUrl, parseJikanDuration } from '@/lib/jikan';
@@ -47,6 +48,8 @@ interface FetchedItem {
 
 export function BulkSmartImportWizard() {
   const { addBulkItems } = useMediaStore();
+  const { isAdmin } = useAuth();
+  const ADMIN_EMAIL = 'sasidharmopuru@gmail.com';
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [inputMode, setInputMode] = useState<'text' | 'csv'>('text');
@@ -57,8 +60,6 @@ export function BulkSmartImportWizard() {
   const [fetchProgress, setFetchProgress] = useState(0);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isImporting, setIsImporting] = useState(false);
-  const [fallbackSnippet, setFallbackSnippet] = useState<string | null>(null);
-  const [showFallbackModal, setShowFallbackModal] = useState(false);
 
   // Auto-trigger fetch when entering step 3
   useEffect(() => {
@@ -544,11 +545,12 @@ export function BulkSmartImportWizard() {
         watchHistory: []
       }));
 
-      // Add to showcase file via GitHub API
-      const response = await fetch('/api/add-to-showcase', {
+      // Import to Supabase via bulk-import API with admin authentication
+      const response = await fetch('/api/bulk-import', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${ADMIN_EMAIL}`,
         },
         body: JSON.stringify(itemsToImport),
       });
@@ -558,22 +560,23 @@ export function BulkSmartImportWizard() {
       console.log('API Response:', data);
 
       if (data.success) {
-        let message = `Successfully imported ${data.itemsAdded} items to showcase and pushed to GitHub! Vercel will deploy automatically.\n\nCommit: ${data.commitSha}\nDeployment: ${data.deploymentUrl}`;
+        let message = `Successfully imported ${data.itemsAdded} items to Supabase!\n\n`;
         
-        if (data.duplicatesFiltered > 0) {
-          message += `\n\nNote: ${data.duplicatesFiltered} duplicate items were filtered out:\n${data.duplicates.map((d: any) => `• ${d.title} (${d.releaseYear})`).join('\n')}`;
+        if (data.itemsSkipped > 0) {
+          message += `Skipped ${data.itemsSkipped} duplicate items:\n${data.duplicates.map((d: any) => `• ${d.title} (${d.releaseYear})`).join('\n')}\n\n`;
         }
+        
+        if (data.itemsFailed > 0) {
+          message += `Failed to import ${data.itemsFailed} items:\n${data.errors.map((e: any) => `• ${e.title}: ${e.error}`).join('\n')}\n\n`;
+        }
+        
+        message += 'The items will appear on all devices after the next sync.';
         
         alert(message);
         setIsOpen(false);
         resetWizard();
-      } else if (data.fallback) {
-        // GitHub not configured, show fallback modal
-        console.log('Fallback mode triggered. Debug info:', data.debug);
-        setFallbackSnippet(data.snippet);
-        setShowFallbackModal(true);
       } else {
-        alert(`Failed to import: ${data.error}`);
+        alert(`Failed to import: ${data.error || data.message}`);
       }
     } catch (error) {
       console.error('Import failed:', error);
@@ -1151,93 +1154,6 @@ export function BulkSmartImportWizard() {
                 </div>
               )}
 
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Fallback Modal */}
-      {showFallbackModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)' }}>
-          <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px', padding: '24px', maxWidth: '48rem', width: '100%', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
-                Manual Import Required
-              </h2>
-              <button
-                onClick={() => setShowFallbackModal(false)}
-                style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer' }}
-              >
-                <X style={{ width: '24px', height: '24px' }} />
-              </button>
-            </div>
-
-            <p style={{ fontSize: '14px', color: '#d1d5db', fontFamily: 'Inter, sans-serif', marginBottom: '16px' }}>
-              GitHub API is not configured. Please add the following code to <code style={{ backgroundColor: '#262626', padding: '2px 6px', borderRadius: '4px' }}>src/store/mediaStore.ts</code> in the <code style={{ backgroundColor: '#262626', padding: '2px 6px', borderRadius: '4px' }}>rawShowcaseItems</code> array:
-            </p>
-
-            <textarea
-              readOnly
-              value={fallbackSnippet || ''}
-              style={{
-                width: '100%',
-                minHeight: '300px',
-                padding: '16px',
-                borderRadius: '8px',
-                backgroundColor: '#262626',
-                border: '1px solid #404040',
-                color: '#fafafa',
-                fontSize: '12px',
-                fontFamily: 'monospace',
-                resize: 'vertical',
-                marginBottom: '16px'
-              }}
-            />
-
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-              <button
-                onClick={() => {
-                  if (fallbackSnippet) {
-                    navigator.clipboard.writeText(fallbackSnippet);
-                    alert('Copied to clipboard!');
-                  }
-                }}
-                style={{
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  backgroundColor: '#262626',
-                  color: '#d1d5db',
-                  fontSize: '14px',
-                  fontWeight: '500',
-                  fontFamily: 'Inter, sans-serif',
-                  border: '1px solid #404040',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                Copy to Clipboard
-              </button>
-              <button
-                onClick={() => {
-                  setShowFallbackModal(false);
-                  setIsOpen(false);
-                  resetWizard();
-                }}
-                style={{
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
-                  color: '#ffffff',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  fontFamily: 'Inter, sans-serif',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                Done
-              </button>
             </div>
           </div>
         </div>
