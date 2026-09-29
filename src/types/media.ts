@@ -158,6 +158,21 @@ export interface MediaItem {
   isMasterpiece?: boolean;
   isFeatured?: boolean;
   
+  // Curated metadata (NEW - Archive Builder)
+  masterpieceScore?: number;
+  rewatchValue?: number;
+  endingQuality?: number;
+  soundtrackQuality?: number;
+  emotionalImpact?: number;
+  visualQuality?: number;
+  storytellingQuality?: number;
+  archiveReason?: string;
+  favoriteCharacter?: string;
+  favoriteScene?: string;
+  memorableQuotes?: string[];
+  archiveStatus?: 'Masterpiece' | 'Excellent' | 'Good' | 'Average';
+  archivePriority?: 1 | 2 | 3 | 4 | 5;
+  
   // Audio asset reference (for music tracks - DEPRECATED for catalog use)
   audioAssetId?: string;
   

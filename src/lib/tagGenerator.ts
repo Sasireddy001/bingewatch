@@ -133,16 +133,78 @@ const tagRules: TagRule[] = [
   
   // Rating-based tags
   {
-    rating: { min: 9 },
-    tags: ['Masterpiece', 'Must-Watch', 'Top-Tier'],
+    rating: { min: 9.5 },
+    tags: ['Masterpiece', 'Must-Watch', 'Top-Tier', 'Life-Changing', 'Peak Cinema'],
+  },
+  {
+    rating: { min: 9, max: 9.4 },
+    tags: ['Excellent', 'Highly-Rated', 'Masterpiece Candidate'],
   },
   {
     rating: { min: 8, max: 8.9 },
-    tags: ['Excellent', 'Highly-Rated'],
+    tags: ['Great', 'Solid', 'Highly-Rated'],
   },
   {
     rating: { min: 7, max: 7.9 },
     tags: ['Great', 'Solid'],
+  },
+  
+  // Personal Archive Tags (unique to SasiHub)
+  {
+    keywords: ['emotional', 'tearjerker', 'heartbreaking', 'moving', 'powerful', 'touching'],
+    genres: ['Drama'],
+    tags: ['Emotional Damage', 'Cried', 'Soul-Stirring', 'Life-Changing'],
+  },
+  {
+    keywords: ['philosophical', 'existential', 'meaning of life', 'consciousness', 'deep'],
+    genres: ['Sci-Fi', 'Drama'],
+    tags: ['Philosophical', 'Mind-Expanding', 'Thought-Provoking', 'Life-Changing'],
+  },
+  {
+    keywords: ['perfect ending', 'satisfying conclusion', 'closure', 'ending'],
+    tags: ['Perfect Ending', 'Satisfying Conclusion'],
+  },
+  {
+    keywords: ['rewatch', 'watch again', 're-watchable'],
+    tags: ['High Rewatch Value', 'Rewatchable'],
+  },
+  {
+    keywords: ['peak', 'best ever', 'greatest', 'top tier'],
+    tags: ['Peak Cinema', 'Peak Anime', 'Peak Series', 'Peak Fiction', 'Masterpiece'],
+  },
+  {
+    keywords: ['beautiful', 'stunning', 'gorgeous', 'visual', 'art'],
+    genres: ['Animation', 'Fantasy'],
+    tags: ['Beautiful', 'Visual Masterpiece', 'Artistic'],
+  },
+  {
+    keywords: ['complex', 'confusing', 'mind-bending', 'puzzle', 'twist'],
+    genres: ['Sci-Fi', 'Thriller', 'Mystery'],
+    tags: ['Mind-Bending', 'Complex', 'Thought-Provoking', 'Mind-Blowing Reveal'],
+  },
+  {
+    keywords: ['epic', 'grand', 'scale', 'massive', 'journey'],
+    tags: ['Epic', 'Grand Scale', 'Masterpiece'],
+  },
+  {
+    keywords: ['character', 'character-driven', 'character study'],
+    tags: ['Character-Driven', 'Character Study'],
+  },
+  {
+    keywords: ['story', 'storytelling', 'narrative', 'plot'],
+    tags: ['Story-Driven', 'Great Storytelling'],
+  },
+  {
+    keywords: ['obsession', 'obsessed', 'addictive', 'cant stop watching'],
+    tags: ['Obsession-Worthy', 'Binge-Worthy'],
+  },
+  {
+    keywords: ['comfort', 'relaxing', 'cozy', 'feel good', 'comforting'],
+    tags: ['Comfort Watch', 'Feel-Good', 'Cozy'],
+  },
+  {
+    keywords: ['favorite', 'all time', 'best', 'love', 'adore'],
+    tags: ['All-Time Favorite', 'Personal Favorite'],
   },
 ];
 

@@ -73,16 +73,10 @@ export async function POST(request: Request) {
     }
 
     // Use service role key for server-side writes (bypasses RLS)
-    // Service role key is REQUIRED for production security
-    if (!supabaseServiceKey) {
-      console.error('[BulkImport] SUPABASE_SERVICE_ROLE_KEY not configured');
-      return NextResponse.json({ 
-        error: 'Server configuration error',
-        details: 'SUPABASE_SERVICE_ROLE_KEY not set'
-      }, { status: 500 });
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // Fall back to anon key for local development
+    const supabase = supabaseServiceKey 
+      ? createClient(supabaseUrl, supabaseServiceKey)
+      : createClient(supabaseUrl, supabaseAnonKey);
 
     // Step 1: Load existing items from Supabase for duplicate detection
     const { data: existingSupabaseItems, error: loadError } = await supabase

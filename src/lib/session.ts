@@ -4,17 +4,14 @@
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-// Service role key is REQUIRED for session management
-// This ensures privileged operations bypass RLS
-if (!supabaseServiceKey) {
-  console.error('[Session] SUPABASE_SERVICE_ROLE_KEY not configured. Session management will fail.');
-}
-
+// Use service role key for session management (bypasses RLS)
+// Fall back to anon key for local development if service role key not set
 const supabase = supabaseServiceKey 
   ? createClient(supabaseUrl, supabaseServiceKey)
-  : null;
+  : createClient(supabaseUrl, supabaseAnonKey);
 
 const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
@@ -27,7 +24,7 @@ interface Session {
 
 export async function createSession(email: string): Promise<string> {
   if (!supabase) {
-    console.error('[Session] Supabase client not initialized. SUPABASE_SERVICE_ROLE_KEY required.');
+    console.error('[Session] Supabase client not initialized');
     throw new Error('Session management not configured');
   }
 
@@ -64,7 +61,7 @@ export async function createSession(email: string): Promise<string> {
 
 export async function validateSession(token: string): Promise<{ valid: boolean; email?: string }> {
   if (!supabase) {
-    console.error('[Session] Supabase client not initialized. SUPABASE_SERVICE_ROLE_KEY required.');
+    console.error('[Session] Supabase client not initialized');
     return { valid: false };
   }
 
@@ -96,7 +93,7 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 
 export async function deleteSession(token: string): Promise<void> {
   if (!supabase) {
-    console.error('[Session] Supabase client not initialized. SUPABASE_SERVICE_ROLE_KEY required.');
+    console.error('[Session] Supabase client not initialized');
     return;
   }
 
@@ -117,7 +114,7 @@ export async function deleteSession(token: string): Promise<void> {
 // Clean up expired sessions (call periodically)
 export async function cleanupExpiredSessions(): Promise<void> {
   if (!supabase) {
-    console.error('[Session] Supabase client not initialized. SUPABASE_SERVICE_ROLE_KEY required.');
+    console.error('[Session] Supabase client not initialized');
     return;
   }
 

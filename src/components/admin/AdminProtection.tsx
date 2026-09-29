@@ -3,7 +3,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { X, Loader2 } from 'lucide-react';
+import { X, Loader2, Eye, EyeOff } from 'lucide-react';
 
 export default function AdminProtection({ children }: { children: React.ReactNode }) {
   const { isAdmin, isLoading, login } = useAuth();
@@ -11,6 +11,7 @@ export default function AdminProtection({ children }: { children: React.ReactNod
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -83,23 +84,45 @@ export default function AdminProtection({ children }: { children: React.ReactNod
               <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>
                 Password
               </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your admin password"
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  borderRadius: '8px',
-                  backgroundColor: '#262626',
-                  border: '1px solid #404040',
-                  color: '#fafafa',
-                  fontSize: '14px',
-                  fontFamily: 'Inter, sans-serif',
-                  outline: 'none'
-                }}
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your admin password"
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    paddingRight: '40px',
+                    borderRadius: '8px',
+                    backgroundColor: '#262626',
+                    border: '1px solid #404040',
+                    color: '#fafafa',
+                    fontSize: '14px',
+                    fontFamily: 'Inter, sans-serif',
+                    outline: 'none'
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    position: 'absolute',
+                    right: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#a3a3a3',
+                    padding: '0',
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}
+                >
+                  {showPassword ? <EyeOff style={{ width: '20px', height: '20px' }} /> : <Eye style={{ width: '20px', height: '20px' }} />}
+                </button>
+              </div>
             </div>
             
             {error && (

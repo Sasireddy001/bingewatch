@@ -12,6 +12,7 @@ import { generateAutoTags } from '@/lib/tagGenerator';
 import { suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections } from '@/lib/collectionEngine';
 import { normalizeLanguage } from '@/lib/languageUtils';
+import { calculateArchiveScore, createDefaultCuratedMetadata, generateArchiveEntry, CuratedMetadata } from '@/lib/archiveScoring';
 
 interface ParsedItem {
   title: string;
@@ -44,6 +45,17 @@ interface FetchedItem {
   isFavorite: boolean;
   source: 'tmdb' | 'jikan' | 'rawg' | 'manual';
   apiData?: any;
+  // Archive scoring
+  archiveScore?: number;
+  archiveScoreBreakdown?: {
+    externalRating: number;
+    genreQuality: number;
+    tagMatches: number;
+    personalRules: number;
+  };
+  archiveRecommendation?: string;
+  // Curated metadata
+  curatedMetadata?: CuratedMetadata;
 }
 
 export function BulkSmartImportWizard() {
@@ -405,6 +417,23 @@ export function BulkSmartImportWizard() {
           fetchedItem.category = category;
           fetchedItem.collections = autoCollections;
 
+          // Calculate archive score
+          const externalRating = fetchedItem.providerMetadata?.vote_average || 
+                               fetchedItem.providerMetadata?.score || 
+                               fetchedItem.providerMetadata?.metacritic || 0;
+          const archiveScoreResult = calculateArchiveScore(
+            fetchedItem.title,
+            fetchedItem.description,
+            fetchedItem.genres,
+            autoTags,
+            externalRating
+          );
+
+          fetchedItem.archiveScore = archiveScoreResult.total;
+          fetchedItem.archiveScoreBreakdown = archiveScoreResult.breakdown;
+          fetchedItem.archiveRecommendation = archiveScoreResult.recommendation;
+          fetchedItem.curatedMetadata = createDefaultCuratedMetadata();
+
           fetched.push(fetchedItem);
         } else {
           // Create manual entry if API fails or returns no results
@@ -446,6 +475,20 @@ export function BulkSmartImportWizard() {
           manualItem.tags = autoTags;
           manualItem.category = category;
           manualItem.collections = autoCollections;
+
+          // Calculate archive score for manual entries (lower score due to lack of metadata)
+          const archiveScoreResult = calculateArchiveScore(
+            manualItem.title,
+            manualItem.description,
+            manualItem.genres,
+            autoTags,
+            0 // No external rating for manual entries
+          );
+
+          manualItem.archiveScore = archiveScoreResult.total;
+          manualItem.archiveScoreBreakdown = archiveScoreResult.breakdown;
+          manualItem.archiveRecommendation = archiveScoreResult.recommendation;
+          manualItem.curatedMetadata = createDefaultCuratedMetadata();
 
           fetched.push(manualItem);
         }
@@ -491,6 +534,20 @@ export function BulkSmartImportWizard() {
         manualItem.category = category;
         manualItem.collections = autoCollections;
 
+        // Calculate archive score for manual entries
+        const archiveScoreResult = calculateArchiveScore(
+          manualItem.title,
+          manualItem.description,
+          manualItem.genres,
+          autoTags,
+          0
+        );
+
+        manualItem.archiveScore = archiveScoreResult.total;
+        manualItem.archiveScoreBreakdown = archiveScoreResult.breakdown;
+        manualItem.archiveRecommendation = archiveScoreResult.recommendation;
+        manualItem.curatedMetadata = createDefaultCuratedMetadata();
+
         fetched.push(manualItem);
       }
 
@@ -515,76 +572,53 @@ export function BulkSmartImportWizard() {
     setFetchedItems(updated);
   };
 
-  // Step 5: Import all
+  const handleEditCuratedMetadata = (index: number, field: keyof CuratedMetadata, value: any) => {
+    const updated = [...fetchedItems];
+    if (updated[index].curatedMetadata) {
+      updated[index].curatedMetadata = { ...updated[index].curatedMetadata, [field]: value };
+    }
+    setFetchedItems(updated);
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 95) return '#10b981'; // Green
+    if (score >= 90) return '#3b82f6'; // Blue
+    if (score >= 80) return '#f59e0b'; // Orange
+    return '#ef4444'; // Red
+  };
+
+  const getRecommendationColor = (recommendation: string) => {
+    if (recommendation === 'Masterpiece Candidate') return '#10b981';
+    if (recommendation === 'Strong Addition') return '#3b82f6';
+    if (recommendation === 'Good Archive Entry') return '#f59e0b';
+    return '#ef4444';
+  };
+
+  // Step 5: Generate archive entries
   const handleImport = async () => {
     setIsImporting(true);
     try {
-      const itemsToImport = fetchedItems.map(item => ({
-        title: item.title,
-        originalTitle: item.originalTitle,
-        description: item.description,
-        type: item.type,
-        category: item.category,
-        genres: item.genres,
-        poster: item.poster,
-        banner: item.banner,
-        releaseYear: item.year,
-        releaseDate: item.releaseDate,
-        status: item.status,
-        personalRating: item.personalRating,
-        personalReview: item.personalReview,
-        whyItMattered: item.whyItMattered,
-        isFavorite: item.isFavorite,
-        runtime: item.runtime,
-        platform: item.platform,
-        language: item.language,
-        tags: item.tags,
-        collections: item.collections,
-        providerMetadata: item.providerMetadata,
-        watchHistory: []
-      }));
-
-      // Import to Supabase via bulk-import API with session token authentication
-      if (!sessionToken) {
-        alert('You must be logged in to import items');
-        return;
-      }
-
-      const response = await fetch('/api/bulk-import', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${sessionToken}`,
-        },
-        body: JSON.stringify(itemsToImport),
+      // Generate TypeScript code for archive entries
+      const archiveEntries = fetchedItems.map(item => {
+        const curatedMetadata = item.curatedMetadata || createDefaultCuratedMetadata();
+        return generateArchiveEntry(item, curatedMetadata);
       });
 
-      const data = await response.json();
+      const tsCode = `// Add these entries to src/data/rawShowcaseItems.ts
+// Generated by Archive Builder on ${new Date().toISOString()}
 
-      console.log('API Response:', data);
+${archiveEntries.map(entry => `  ${entry},`).join('\n\n')}`;
 
-      if (data.success) {
-        let message = `Successfully imported ${data.itemsAdded} items to Supabase!\n\n`;
-        
-        if (data.itemsSkipped > 0) {
-          message += `Skipped ${data.itemsSkipped} duplicate items:\n${data.duplicates.map((d: any) => `• ${d.title} (${d.releaseYear})`).join('\n')}\n\n`;
-        }
-        
-        if (data.itemsFailed > 0) {
-          message += `Failed to import ${data.itemsFailed} items:\n${data.errors.map((e: any) => `• ${e.title}: ${e.error}`).join('\n')}\n\n`;
-        }
-        
-        message += 'The items will appear on all devices after the next sync.';
-        
-        alert(message);
-        setIsOpen(false);
-        resetWizard();
-      } else {
-        alert(`Failed to import: ${data.error || data.message}`);
-      }
+      // Copy to clipboard
+      await navigator.clipboard.writeText(tsCode);
+
+      alert(`Generated ${fetchedItems.length} archive entries!\n\nThe TypeScript code has been copied to your clipboard.\n\nPaste it into src/data/rawShowcaseItems.ts to add these items to your curated archive.`);
+      
+      setIsOpen(false);
+      resetWizard();
     } catch (error) {
-      console.error('Import failed:', error);
-      alert('Failed to import items. Please try again.');
+      console.error('Generation failed:', error);
+      alert('Failed to generate archive entries. Please try again.');
     } finally {
       setIsImporting(false);
     }
@@ -629,7 +663,7 @@ export function BulkSmartImportWizard() {
         }}
       >
         <Upload style={{ width: '16px', height: '16px' }} />
-        Bulk Smart Import
+        Archive Builder
       </button>
 
       {isOpen && (
@@ -639,7 +673,7 @@ export function BulkSmartImportWizard() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px', flexShrink: '0' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
                 <Sparkles style={{ width: '24px', height: '24px', color: '#0ea5e9', flexShrink: '0' }} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Bulk Smart Import Wizard</span>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Archive Builder Wizard</span>
               </h2>
               <button
                 onClick={() => {
@@ -966,7 +1000,7 @@ export function BulkSmartImportWizard() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', backgroundColor: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '8px' }}>
                     <Check style={{ width: '20px', height: '20px', color: '#10b981' }} />
                     <p style={{ fontSize: '14px', color: '#d1d5db', fontFamily: 'Inter, sans-serif', margin: 0 }}>
-                      Review {fetchedItems.length} items before importing. Edit, remove, or correct as needed.
+                      Review {fetchedItems.length} items with archive scores. Edit curated metadata, remove items, or correct as needed.
                     </p>
                   </div>
 
@@ -1001,11 +1035,47 @@ export function BulkSmartImportWizard() {
                               }}
                             />
                           </div>
+                          
+                          {/* Archive Score Display */}
+                          {item.archiveScore !== undefined && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <div style={{ 
+                                padding: '4px 8px', 
+                                borderRadius: '4px', 
+                                backgroundColor: `${getScoreColor(item.archiveScore)}20`,
+                                border: `1px solid ${getScoreColor(item.archiveScore)}40`,
+                                color: getScoreColor(item.archiveScore),
+                                fontSize: '12px',
+                                fontWeight: '600',
+                                fontFamily: 'Inter, sans-serif'
+                              }}>
+                                Archive Score: {item.archiveScore}/100
+                              </div>
+                              <div style={{ 
+                                padding: '4px 8px', 
+                                borderRadius: '4px', 
+                                backgroundColor: `${getRecommendationColor(item.archiveRecommendation || '')}20`,
+                                border: `1px solid ${getRecommendationColor(item.archiveRecommendation || '')}40`,
+                                color: getRecommendationColor(item.archiveRecommendation || ''),
+                                fontSize: '12px',
+                                fontWeight: '600',
+                                fontFamily: 'Inter, sans-serif'
+                              }}>
+                                {item.archiveRecommendation}
+                              </div>
+                            </div>
+                          )}
+
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif' }}>{item.year}</span>
                             {item.genres.slice(0, 3).map((genre, i) => (
                               <span key={i} style={{ fontSize: '12px', padding: '2px 8px', backgroundColor: '#171717', borderRadius: '4px', color: '#d1d5db', fontFamily: 'Inter, sans-serif' }}>
                                 {genre}
+                              </span>
+                            ))}
+                            {item.tags.slice(0, 3).map((tag, i) => (
+                              <span key={i} style={{ fontSize: '12px', padding: '2px 8px', backgroundColor: '#0ea5e920', borderRadius: '4px', color: '#0ea5e9', fontFamily: 'Inter, sans-serif' }}>
+                                {tag}
                               </span>
                             ))}
                           </div>
@@ -1057,6 +1127,334 @@ export function BulkSmartImportWizard() {
                             <Trash2 style={{ width: '14px', height: '14px' }} />
                           </button>
                         </div>
+                        
+                        {/* Curated Metadata Panel (shown when editing) */}
+                        {editingIndex === index && item.curatedMetadata && (
+                          <div style={{ 
+                            marginTop: '12px', 
+                            padding: '16px', 
+                            backgroundColor: '#171717', 
+                            borderRadius: '8px', 
+                            border: '1px solid #0ea5e940' 
+                          }}>
+                            <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#0ea5e9', fontFamily: 'Inter, sans-serif', margin: '0 0 12px 0' }}>
+                              Curated Metadata
+                            </h4>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Personal Rating (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.personalRating}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'personalRating', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Rewatch Value (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.rewatchValue}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'rewatchValue', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Ending Quality (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.endingQuality}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'endingQuality', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Soundtrack Quality (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.soundtrackQuality}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'soundtrackQuality', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Emotional Impact (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.emotionalImpact}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'emotionalImpact', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Visual Quality (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.visualQuality}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'visualQuality', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Storytelling Quality (0-10)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="10"
+                                  step="0.1"
+                                  value={item.curatedMetadata.storytellingQuality}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'storytellingQuality', parseFloat(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Archive Status
+                                </label>
+                                <select
+                                  value={item.curatedMetadata.archiveStatus}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'archiveStatus', e.target.value)}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#d1d5db',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                >
+                                  <option value="Masterpiece">Masterpiece</option>
+                                  <option value="Excellent">Excellent</option>
+                                  <option value="Good">Good</option>
+                                  <option value="Average">Average</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Archive Priority
+                                </label>
+                                <select
+                                  value={item.curatedMetadata.archivePriority}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'archivePriority', parseInt(e.target.value))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#d1d5db',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                >
+                                  <option value={5}>5 - Core Identity</option>
+                                  <option value={4}>4 - Masterpiece</option>
+                                  <option value={3}>3 - Recommended</option>
+                                  <option value={2}>2 - Good</option>
+                                  <option value={1}>1 - Supplemental</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div style={{ marginTop: '12px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                Why It Mattered
+                              </label>
+                              <textarea
+                                value={item.curatedMetadata.whyItMattered}
+                                onChange={(e) => handleEditCuratedMetadata(index, 'whyItMattered', e.target.value)}
+                                placeholder="Why does this item matter to you personally?"
+                                style={{
+                                  width: '100%',
+                                  minHeight: '60px',
+                                  padding: '8px',
+                                  borderRadius: '4px',
+                                  backgroundColor: '#262626',
+                                  border: '1px solid #404040',
+                                  color: '#fafafa',
+                                  fontSize: '13px',
+                                  fontFamily: 'Inter, sans-serif',
+                                  outline: 'none',
+                                  resize: 'vertical'
+                                }}
+                              />
+                            </div>
+                            <div style={{ marginTop: '12px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                Archive Reason
+                              </label>
+                              <textarea
+                                value={item.curatedMetadata.archiveReason}
+                                onChange={(e) => handleEditCuratedMetadata(index, 'archiveReason', e.target.value)}
+                                placeholder="Why is this item in your archive? (e.g., 'Greatest Time Travel Story Ever Made')"
+                                style={{
+                                  width: '100%',
+                                  minHeight: '60px',
+                                  padding: '8px',
+                                  borderRadius: '4px',
+                                  backgroundColor: '#262626',
+                                  border: '1px solid #404040',
+                                  color: '#fafafa',
+                                  fontSize: '13px',
+                                  fontFamily: 'Inter, sans-serif',
+                                  outline: 'none',
+                                  resize: 'vertical'
+                                }}
+                              />
+                            </div>
+                            <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Favorite Character
+                                </label>
+                                <input
+                                  type="text"
+                                  value={item.curatedMetadata.favoriteCharacter}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'favoriteCharacter', e.target.value)}
+                                  placeholder="Character name"
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', marginBottom: '4px' }}>
+                                  Favorite Scene
+                                </label>
+                                <input
+                                  type="text"
+                                  value={item.curatedMetadata.favoriteScene}
+                                  onChange={(e) => handleEditCuratedMetadata(index, 'favoriteScene', e.target.value)}
+                                  placeholder="Scene description"
+                                  style={{
+                                    width: '100%',
+                                    padding: '6px 8px',
+                                    borderRadius: '4px',
+                                    backgroundColor: '#262626',
+                                    border: '1px solid #404040',
+                                    color: '#fafafa',
+                                    fontSize: '13px',
+                                    fontFamily: 'Inter, sans-serif',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1112,11 +1510,11 @@ export function BulkSmartImportWizard() {
                       {isImporting ? (
                         <>
                           <Loader2 style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} />
-                          Importing...
+                          Generating...
                         </>
                       ) : (
                         <>
-                          Import {fetchedItems.length} Items
+                          Generate Archive Entries
                           <ChevronRight style={{ width: '16px', height: '16px' }} />
                         </>
                       )}
@@ -1130,10 +1528,13 @@ export function BulkSmartImportWizard() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', alignItems: 'center', justifyContent: 'center', minHeight: '300px' }}>
                   <Check style={{ width: '64px', height: '64px', color: '#10b981' }} />
                   <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', margin: 0 }}>
-                    Import Complete!
+                    Archive Entries Generated!
                   </p>
                   <p style={{ fontSize: '16px', color: '#9ca3af', fontFamily: 'Inter, sans-serif', margin: 0 }}>
-                    {fetchedItems.length} items have been added to your archive.
+                    {fetchedItems.length} entries have been copied to your clipboard.
+                  </p>
+                  <p style={{ fontSize: '14px', color: '#6b7280', fontFamily: 'Inter, sans-serif', margin: 0, textAlign: 'center' }}>
+                    Paste the code into <code style={{ backgroundColor: '#262626', padding: '2px 6px', borderRadius: '4px' }}>src/data/rawShowcaseItems.ts</code> to add these items to your curated archive.
                   </p>
                   <button
                     onClick={() => {
