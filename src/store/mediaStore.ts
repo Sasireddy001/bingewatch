@@ -4723,6 +4723,7 @@ const rawShowcaseItems: MediaItem[] = [
     watchHistory: [],
     createdAt: new Date('2009-09-10'),
     updatedAt: new Date('2009-09-10'),
+    networkImage: '',
     masterpieceScore: 75,
     rewatchValue: 7,
     endingQuality: 7,
@@ -4736,7 +4737,7 @@ const rawShowcaseItems: MediaItem[] = [
     memorableQuotes: [],
     archiveStatus: 'Excellent',
     archivePriority: 3,
-    providerMetadata: { rating: 8.299, ratingCount: 9783, popularity: 146.8909 },
+    providerMetadata: { rating: 8.299, ratingCount: 9783, popularity: 146.8909, episodes: 171, seasons: 8 },
   },
   // Gotham (TV Series)
   {
@@ -4762,6 +4763,7 @@ const rawShowcaseItems: MediaItem[] = [
     watchHistory: [],
     createdAt: new Date('2014-09-22'),
     updatedAt: new Date('2014-09-22'),
+    networkImage: '',
     masterpieceScore: 72,
     rewatchValue: 7,
     endingQuality: 7,
@@ -4775,7 +4777,7 @@ const rawShowcaseItems: MediaItem[] = [
     memorableQuotes: [],
     archiveStatus: 'Good',
     archivePriority: 3,
-    providerMetadata: { rating: 7.594, ratingCount: 3808, popularity: 82.1068 },
+    providerMetadata: { rating: 7.594, ratingCount: 3808, popularity: 82.1068, episodes: 100, seasons: 5 },
   },
   // Fast & Furious Collection (Top entries)
   {
