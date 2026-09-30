@@ -349,14 +349,6 @@
   .desktop-nav {
     display: none !important;
   }
-}
-
-/* Hide mobile navigation on desktop */
-/* Desktop navigation - hide on mobile */
-@media (max-width: 768px) {
-  .desktop-nav {
-    display: none !important;
-  }
   .desktop-spacer {
     display: none !important;
   }
@@ -365,6 +357,12 @@
   .nav-grid {
     grid-template-columns: max-content 1fr !important;
     gap: 12px !important;
+    padding: 0 16px !important;
+  }
+  
+  /* Ensure nav container has proper padding on mobile */
+  nav > div {
+    padding: 0 16px !important;
   }
 }
 
@@ -470,6 +468,48 @@
 
   h2 {
     font-size: 20px;
+  }
+  
+  /* Ensure sections have proper mobile padding */
+  section {
+    padding: 32px 16px !important;
+  }
+  
+  /* Adjust grid for smaller mobile screens */
+  .bento-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Mobile navigation adjustments */
+  .mobile-nav {
+    padding-right: 0 !important;
+  }
+  
+  /* Trailing spacer for mobile nav */
+  .mobile-nav div:last-child {
+    width: 32px !important;
+  }
+  
+  /* Ensure main content has proper padding on mobile */
+  main {
+    padding: 0 !important;
+  }
+  
+  /* Fix card grid on mobile */
+  div[data-grid="media"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  
+  /* Fix filter grid on mobile */
+  div[data-grid="filter"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+  
+  /* Ensure category cards fit on mobile */
+  .page-content > div > div[style*="grid"] {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
 
