@@ -44,21 +44,21 @@ export default function AdminProtection({ children }: { children: React.ReactNod
 
   if (!isAdmin) {
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)' }}>
-        <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '32px', maxWidth: '400px', width: '100%', margin: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Admin Login</h2>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', padding: '16px' }}>
+        <div style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: 'clamp(24px, 5vw, 32px)', maxWidth: '400px', width: '100%', margin: '0' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'clamp(20px, 4vw, 24px)' }}>
+            <h2 style={{ fontSize: 'clamp(20px, 4vw, 24px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>Admin Login</h2>
             <button
               onClick={() => router.push('/')}
-              style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', color: '#a3a3a3' }}
+              style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', color: '#a3a3a3', padding: '4px' }}
             >
               <X style={{ width: '24px', height: '24px' }} />
             </button>
           </div>
           
           <form onSubmit={handleLogin}>
-            <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ marginBottom: 'clamp(12px, 3vw, 16px)' }}>
+              <label style={{ display: 'block', fontSize: 'clamp(13px, 2.5vw, 14px)', fontWeight: '500', color: '#d1d5db', marginBottom: 'clamp(6px, 2vw, 8px)', fontFamily: 'Inter, sans-serif' }}>
                 Email
               </label>
               <input
@@ -68,20 +68,20 @@ export default function AdminProtection({ children }: { children: React.ReactNod
                 placeholder="Enter your admin email"
                 style={{
                   width: '100%',
-                  padding: '12px',
+                  padding: 'clamp(10px, 2.5vw, 12px)',
                   borderRadius: '8px',
                   backgroundColor: '#262626',
                   border: '1px solid #404040',
                   color: '#fafafa',
-                  fontSize: '14px',
+                  fontSize: 'clamp(13px, 2.5vw, 14px)',
                   fontFamily: 'Inter, sans-serif',
                   outline: 'none'
                 }}
               />
             </div>
             
-            <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#d1d5db', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ marginBottom: 'clamp(12px, 3vw, 16px)' }}>
+              <label style={{ display: 'block', fontSize: 'clamp(13px, 2.5vw, 14px)', fontWeight: '500', color: '#d1d5db', marginBottom: 'clamp(6px, 2vw, 8px)', fontFamily: 'Inter, sans-serif' }}>
                 Password
               </label>
               <div style={{ position: 'relative' }}>
@@ -92,13 +92,13 @@ export default function AdminProtection({ children }: { children: React.ReactNod
                   placeholder="Enter your admin password"
                   style={{
                     width: '100%',
-                    padding: '12px',
+                    padding: 'clamp(10px, 2.5vw, 12px)',
                     paddingRight: '40px',
                     borderRadius: '8px',
                     backgroundColor: '#262626',
                     border: '1px solid #404040',
                     color: '#fafafa',
-                    fontSize: '14px',
+                    fontSize: 'clamp(13px, 2.5vw, 14px)',
                     fontFamily: 'Inter, sans-serif',
                     outline: 'none'
                   }}
@@ -126,7 +126,7 @@ export default function AdminProtection({ children }: { children: React.ReactNod
             </div>
             
             {error && (
-              <div style={{ color: '#ef4444', fontSize: '14px', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
+              <div style={{ color: '#ef4444', fontSize: 'clamp(13px, 2.5vw, 14px)', marginBottom: 'clamp(12px, 3vw, 16px)', fontFamily: 'Inter, sans-serif' }}>
                 {error}
               </div>
             )}
@@ -135,12 +135,12 @@ export default function AdminProtection({ children }: { children: React.ReactNod
               type="submit"
               style={{
                 width: '100%',
-                padding: '12px',
+                padding: 'clamp(10px, 2.5vw, 12px)',
                 borderRadius: '8px',
                 background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
                 color: '#ffffff',
                 fontWeight: '600',
-                fontSize: '14px',
+                fontSize: 'clamp(13px, 2.5vw, 14px)',
                 fontFamily: 'Inter, sans-serif',
                 border: 'none',
                 cursor: 'pointer',
@@ -157,7 +157,7 @@ export default function AdminProtection({ children }: { children: React.ReactNod
             </button>
           </form>
           
-          <p style={{ marginTop: '16px', fontSize: '12px', color: '#737373', fontFamily: 'Inter, sans-serif', textAlign: 'center' }}>
+          <p style={{ marginTop: 'clamp(12px, 3vw, 16px)', fontSize: 'clamp(11px, 2vw, 12px)', color: '#737373', fontFamily: 'Inter, sans-serif', textAlign: 'center' }}>
             Use your admin email to access the panel
           </p>
         </div>

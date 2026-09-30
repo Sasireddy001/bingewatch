@@ -151,28 +151,28 @@ function AdminPageContent() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: '96px' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 16px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
+      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 clamp(12px, 3vw, 16px)' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ marginBottom: '32px' }}
+          style={{ marginBottom: 'clamp(24px, 4vw, 32px)' }}
         >
           <h1 style={{ 
-            fontSize: 'clamp(28px, 3.5vw, 36px)',
+            fontSize: 'clamp(24px, 4vw, 36px)',
             fontWeight: 'bold',
             color: '#fafafa',
-            marginBottom: '8px',
+            marginBottom: 'clamp(6px, 2vw, 8px)',
             fontFamily: 'Inter, sans-serif',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px'
+            gap: 'clamp(8px, 2vw, 12px)'
           }}>
-            <LayoutDashboard style={{ width: '40px', height: '40px', color: '#a855f7' }} />
+            <LayoutDashboard style={{ width: 'clamp(32px, 5vw, 40px)', height: 'clamp(32px, 5vw, 40px)', color: '#a855f7' }} />
             Admin Dashboard
           </h1>
-          <p style={{ color: '#9ca3af', fontSize: 'clamp(14px, 1.6vw, 18px)', fontFamily: 'Inter, sans-serif' }}>
+          <p style={{ color: '#9ca3af', fontSize: 'clamp(13px, 2.5vw, 18px)', fontFamily: 'Inter, sans-serif' }}>
             Manage your entertainment archive
           </p>
         </motion.div>
@@ -182,7 +182,7 @@ function AdminPageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px', alignItems: 'stretch' }}
+          style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(24px, 4vw, 32px)', alignItems: 'stretch' }}
         >
           <BulkSmartImportWizard />
           <SmartImportWizard />
@@ -192,21 +192,21 @@ function AdminPageContent() {
           <button
             onClick={() => setShowAddMedia(true)}
             style={{
-              padding: '12px 24px',
+              padding: 'clamp(10px, 2.5vw, 12px) clamp(16px, 3vw, 24px)',
               borderRadius: '9999px',
               background: 'linear-gradient(135deg, #e50914 0%, #b81d24 100%)',
               color: '#ffffff',
               fontWeight: '600',
-              fontSize: '14px',
+              fontSize: 'clamp(12px, 2.5vw, 14px)',
               fontFamily: 'Inter, sans-serif',
               border: 'none',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '8px',
+              gap: 'clamp(6px, 2vw, 8px)',
               transition: 'opacity 0.2s',
-              height: '44px',
+              height: 'clamp(36px, 6vw, 44px)',
               flexShrink: 0
             }}
             onMouseEnter={(e) => {
@@ -216,27 +216,27 @@ function AdminPageContent() {
               e.currentTarget.style.opacity = '1';
             }}
           >
-            <Plus style={{ width: '20px', height: '20px' }} />
+            <Plus style={{ width: 'clamp(16px, 4vw, 20px)', height: 'clamp(16px, 4vw, 20px)' }} />
             Add Media
           </button>
           <button
             onClick={() => setShowEditMedia(true)}
             style={{
-              padding: '12px 24px',
+              padding: 'clamp(10px, 2.5vw, 12px) clamp(16px, 3vw, 24px)',
               borderRadius: '9999px',
               background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
               color: '#ffffff',
               fontWeight: '600',
-              fontSize: '14px',
+              fontSize: 'clamp(12px, 2.5vw, 14px)',
               fontFamily: 'Inter, sans-serif',
               border: 'none',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '8px',
+              gap: 'clamp(6px, 2vw, 8px)',
               transition: 'opacity 0.2s',
-              height: '44px',
+              height: 'clamp(36px, 6vw, 44px)',
               flexShrink: 0
             }}
             onMouseEnter={(e) => {
@@ -246,13 +246,13 @@ function AdminPageContent() {
               e.currentTarget.style.opacity = '1';
             }}
           >
-            <Star style={{ width: '20px', height: '20px' }} />
+            <Star style={{ width: 'clamp(16px, 4vw, 20px)', height: 'clamp(16px, 4vw, 20px)' }} />
             Edit Media
           </button>
         </motion.div>
 
         {/* Bento Grid Dashboard */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(12px, 3vw, 16px)' }}>
           {/* Stats Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -262,7 +262,7 @@ function AdminPageContent() {
               backgroundColor: '#171717',
               border: '1px solid #262626',
               borderRadius: '16px',
-              padding: '24px',
+              padding: 'clamp(16px, 4vw, 24px)',
               cursor: 'pointer',
               transition: 'border-color 0.2s'
             }}
@@ -274,20 +274,20 @@ function AdminPageContent() {
             }}
             onClick={() => setShowStatsModal(true)}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
-              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(12px, 3vw, 16px)' }}>
+              <BarChart3 style={{ width: 'clamp(20px, 4vw, 24px)', height: 'clamp(20px, 4vw, 24px)', color: '#a855f7' }} />
+              <h3 style={{ fontSize: 'clamp(16px, 3vw, 20px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
                 Archive Statistics
               </h3>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
-              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
-                <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'clamp(12px, 3vw, 16px)' }}>
+              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)' }}>
+                <p style={{ fontSize: 'clamp(20px, 4vw, 24px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
+                <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
               </div>
-              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
-                <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
+              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)' }}>
+                <p style={{ fontSize: 'clamp(20px, 4vw, 24px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
+                <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif' }}>Collections</p>
               </div>
             </div>
           </motion.div>
@@ -304,7 +304,7 @@ function AdminPageContent() {
               backgroundColor: '#171717',
               border: '1px solid #262626',
               borderRadius: '16px',
-              padding: '24px',
+              padding: 'clamp(16px, 4vw, 24px)',
               cursor: 'pointer',
               transition: 'border-color 0.2s'
             }}
@@ -316,14 +316,14 @@ function AdminPageContent() {
             }}
             onClick={() => setShowCollectionsModal(true)}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <FolderPlus style={{ width: '24px', height: '24px', color: '#ec4899' }} />
-              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(12px, 3vw, 16px)' }}>
+              <FolderPlus style={{ width: 'clamp(20px, 4vw, 24px)', height: 'clamp(20px, 4vw, 24px)', color: '#ec4899' }} />
+              <h3 style={{ fontSize: 'clamp(16px, 3vw, 20px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
                 Collections
               </h3>
             </div>
-            <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
-            <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Active collections</p>
+            <p style={{ fontSize: 'clamp(24px, 5vw, 32px)', fontWeight: 'bold', color: '#fafafa', marginBottom: 'clamp(6px, 2vw, 8px)', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
+            <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif' }}>Active collections</p>
           </motion.div>
 
           {/* Quick Add Card */}
@@ -335,7 +335,7 @@ function AdminPageContent() {
               backgroundColor: '#171717',
               border: '1px solid #262626',
               borderRadius: '16px',
-              padding: '24px',
+              padding: 'clamp(16px, 4vw, 24px)',
               cursor: 'pointer',
               transition: 'border-color 0.2s'
             }}
@@ -350,13 +350,13 @@ function AdminPageContent() {
               setActiveTab('add');
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <Sparkles style={{ width: '24px', height: '24px', color: '#fbbf24' }} />
-              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(12px, 3vw, 16px)' }}>
+              <Sparkles style={{ width: 'clamp(20px, 4vw, 24px)', height: 'clamp(20px, 4vw, 24px)', color: '#fbbf24' }} />
+              <h3 style={{ fontSize: 'clamp(16px, 3vw, 20px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
                 Smart Import
               </h3>
             </div>
-            <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Auto-fetch from APIs</p>
+            <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif' }}>Auto-fetch from APIs</p>
           </motion.div>
 
           {/* Reset Analytics Card */}
@@ -368,7 +368,7 @@ function AdminPageContent() {
               backgroundColor: '#171717',
               border: '1px solid #262626',
               borderRadius: '16px',
-              padding: '24px',
+              padding: 'clamp(16px, 4vw, 24px)',
               cursor: 'pointer',
               transition: 'border-color 0.2s'
             }}
@@ -384,18 +384,18 @@ function AdminPageContent() {
               }
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <RotateCcw style={{ width: '24px', height: '24px', color: '#ef4444' }} />
-              <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(12px, 3vw, 16px)' }}>
+              <RotateCcw style={{ width: 'clamp(20px, 4vw, 24px)', height: 'clamp(20px, 4vw, 24px)', color: '#ef4444' }} />
+              <h3 style={{ fontSize: 'clamp(16px, 3vw, 20px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
                 Reset Analytics
               </h3>
             </div>
-            <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif', marginBottom: '16px' }}>Clear all visitor data</p>
-            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255, 255, 255, 0.1)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Unique Visitors: {uniqueVisitors}</p>
-              {mostViewedTitle && <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Most Viewed: {mostViewedTitle}</p>}
-              {mostViewedCollection && <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Top Collection: {mostViewedCollection}</p>}
-              {lastVisitorTimestamp && <p style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Last Visit: {new Date(lastVisitorTimestamp).toLocaleDateString()}</p>}
+            <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif', marginBottom: 'clamp(12px, 3vw, 16px)' }}>Clear all visitor data</p>
+            <div style={{ marginTop: 'clamp(12px, 3vw, 16px)', paddingTop: 'clamp(12px, 3vw, 16px)', borderTop: '1px solid rgba(255, 255, 255, 0.1)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Unique Visitors: {uniqueVisitors}</p>
+              {mostViewedTitle && <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Most Viewed: {mostViewedTitle}</p>}
+              {mostViewedCollection && <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Top Collection: {mostViewedCollection}</p>}
+              {lastVisitorTimestamp && <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Last Visit: {new Date(lastVisitorTimestamp).toLocaleDateString()}</p>}
             </div>
           </motion.div>
         </div>
