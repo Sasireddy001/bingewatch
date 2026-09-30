@@ -27,11 +27,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" style={{ width: '100%', overflowX: 'hidden' }}>
-      <body className={inter.className} style={{ width: '100%', overflowX: 'hidden' }}>
+      <body className={inter.className} style={{ width: '100%', overflowX: 'hidden', margin: 0, padding: 0 }}>
         <AuthProvider>
           <AnalyticsProvider>
             <Navigation />
-            <main className="min-h-screen" style={{ width: '100%', overflowX: 'hidden' }}>
+            <main className="min-h-screen" style={{ width: '100%', maxWidth: '100%', overflowX: 'hidden', margin: 0, padding: 0 }}>
               {children}
             </main>
             <Footer />

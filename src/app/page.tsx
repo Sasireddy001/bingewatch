@@ -36,14 +36,14 @@ export default function HomePage() {
   const favorites = items.filter((item) => item.isFavorite);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
       {/* Hero Section - Controlled Height */}
       <Hero />
 
       {/* Masterpieces Section */}
       {masterpieces.length > 0 && (
-        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#0a0a0a' }}>
-          <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto' }}>
+        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#0a0a0a', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
+          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', overflowX: 'hidden' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -77,7 +77,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}
             >
               {masterpieces
                 .sort((a, b) => a.id.localeCompare(b.id))
@@ -108,8 +108,8 @@ export default function HomePage() {
 
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
-        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#171717' }}>
-          <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto' }}>
+        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#171717', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
+          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', overflowX: 'hidden' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -140,7 +140,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}
             >
               {recentlyAdded
                 .slice(0, 6)
@@ -172,8 +172,8 @@ export default function HomePage() {
 
       {/* Favorites */}
       {favorites.length > 0 && (
-        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#0a0a0a' }}>
-          <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto' }}>
+        <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#0a0a0a', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
+          <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', overflowX: 'hidden' }}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -204,7 +204,7 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}
             >
               {favorites
                 .slice(0, 6)
@@ -235,8 +235,8 @@ export default function HomePage() {
       )}
 
       {/* Browse by Category */}
-      <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#0a0a0a' }}>
-        <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
+      <section style={{ padding: 'clamp(32px, 4vw, 64px) 16px', backgroundColor: '#0a0a0a', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
+        <div style={{ maxWidth: '100%', margin: '0 auto', overflowX: 'hidden' }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

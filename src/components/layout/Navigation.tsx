@@ -31,9 +31,9 @@ export default function Navigation() {
   };
 
   return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.98)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', width: '100%', left: 0, right: 0 }}>
-      <div style={{ width: '100%', maxWidth: '1600px', margin: '0 auto', padding: '0 24px' }}>
-        <div className="nav-grid" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', height: '72px', width: '100%' }}>
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'rgba(10, 10, 10, 0.98)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', width: '100%', maxWidth: '100%', left: 0, right: 0, overflowX: 'hidden' }}>
+      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '0 24px', overflowX: 'hidden' }}>
+        <div className="nav-grid" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', height: '72px', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
           {/* Left: Brand */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
             <Link 

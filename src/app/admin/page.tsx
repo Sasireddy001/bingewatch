@@ -151,8 +151,8 @@ function AdminPageContent() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
-      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 clamp(12px, 3vw, 16px)' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
+      <div style={{ maxWidth: '100%', margin: '0 auto', padding: '0 clamp(12px, 3vw, 16px)', width: '100%', overflowX: 'hidden' }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -252,7 +252,7 @@ function AdminPageContent() {
         </motion.div>
 
         {/* Bento Grid Dashboard */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(12px, 3vw, 16px)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(12px, 3vw, 16px)', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
           {/* Stats Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
