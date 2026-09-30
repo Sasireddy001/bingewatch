@@ -182,7 +182,7 @@ function AdminPageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(24px, 4vw, 32px)', alignItems: 'stretch' }}
+          style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(24px, 4vw, 32px)', alignItems: 'stretch', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}
         >
           <BulkSmartImportWizard />
           <SmartImportWizard />

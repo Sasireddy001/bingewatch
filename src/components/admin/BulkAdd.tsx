@@ -150,7 +150,7 @@ export function BulkAdd() {
           transition: 'all 0.2s',
           height: '44px',
           flexShrink: 0,
-          minWidth: 'fit-content'
+          whiteSpace: 'nowrap'
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = '#262626';

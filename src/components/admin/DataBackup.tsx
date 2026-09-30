@@ -113,7 +113,7 @@ export function DataBackup() {
     transition: 'all 0.2s',
     height: '44px',
     flexShrink: 0,
-    minWidth: 'fit-content'
+    whiteSpace: 'nowrap'
   };
 
   const buttonHoverStyle = {

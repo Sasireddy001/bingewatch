@@ -75,7 +75,7 @@ export function BulkEdit() {
           transition: 'all 0.2s',
           height: '44px',
           flexShrink: 0,
-          minWidth: 'fit-content'
+          whiteSpace: 'nowrap'
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = '#262626';
@@ -346,7 +346,7 @@ export function BulkEdit() {
                   border: 'none',
                   cursor: 'pointer',
                   transition: 'background-color 0.2s',
-                  minWidth: 'fit-content'
+                  whiteSpace: 'nowrap'
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = '#4b5563';
@@ -373,7 +373,7 @@ export function BulkEdit() {
                   cursor: selectedIds.length === 0 ? 'not-allowed' : 'pointer',
                   opacity: selectedIds.length === 0 ? 0.5 : 1,
                   transition: 'opacity 0.2s',
-                  minWidth: 'fit-content'
+                  whiteSpace: 'nowrap'
                 }}
                 onMouseEnter={(e) => {
                   if (selectedIds.length > 0) e.currentTarget.style.opacity = '0.9';
