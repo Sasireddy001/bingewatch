@@ -1443,8 +1443,7 @@ const rawShowcaseItems: MediaItem[] = [
     poster: 'https://image.tmdb.org/t/p/w500/dT10AxJIXVvRwFAew4tt2RhzJrD.jpg',
     banner: 'https://image.tmdb.org/t/p/original/s0w8JbuNNxL1YgaHeDWih12C3jG.jpg',
     releaseYear: 2015,
-    status: 'watching',
-    personalRating: 8.5,
+    status: 'planned',
     personalReview: '',
     whyItMattered: '',
     isFavorite: false,
@@ -1455,7 +1454,7 @@ const rawShowcaseItems: MediaItem[] = [
     watchHistory: [],
     createdAt: new Date(),
     updatedAt: new Date(),
-    studioImage: 'https://image.tmdb.org/t/p/original/9k0nr75nwnNeT2MHerf1OXJN0hj.png',
+    studioImage: '',
     providerMetadata: {"episodes":36,"seasons":3},
     external: {
       provider: 'tmdb',
