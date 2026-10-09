@@ -1054,36 +1054,6 @@
       "createdAt": "2026-09-08T12:59:45.284Z",
       "updatedAt": "2026-09-08T12:59:45.284Z"
     },
-    {
-      "id": "anime-one-punch-man",
-      "title": "One Punch Man",
-      "description": "Saitama started out being a hero just for fun. Three years of training have paid off, and he now has immeasurable strength. He saves people with a single punch, but he becomes bored with his overwhelming power.",
-      "poster": "",
-      "banner": "",
-      "releaseYear": 2015,
-      "status": "Airing",
-      "personalRating": 8.5,
-      "personalReview": "",
-      "whyItMattered": "",
-      "isFavorite": false,
-      "language": "Japanese",
-      "studioImage": "",
-      "providerMetadata": {
-        "episodes": 36,
-        "seasons": 3
-      },
-      "genres": [
-        "Animation",
-        "Action & Adventure",
-        "Comedy",
-        "Sci-Fi & Fantasy"
-      ],
-      "tags": [],
-      "collections": [],
-      "watchHistory": [],
-      "createdAt": "2026-09-08T13:00:00.000Z",
-      "updatedAt": "2026-09-08T13:00:00.000Z"
-    }
   ],
   "movies": [
     {
