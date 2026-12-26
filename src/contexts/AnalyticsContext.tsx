@@ -15,6 +15,9 @@ const AnalyticsContext = createContext<AnalyticsContextType | undefined>(undefin
 
 // Generate a unique visitor ID
 function generateVisitorId(): string {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
   return `visitor_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
@@ -29,8 +32,10 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const [isInitialized, setIsInitialized] = useState(false);
 
   const resetAnalytics = () => {
-    localStorage.removeItem('analytics');
-    localStorage.removeItem('visitorId');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('analytics');
+      localStorage.removeItem('visitorId');
+    }
     setUniqueVisitors(0);
     setMostViewedTitle('');
     setMostViewedCollection('');
@@ -41,19 +46,24 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      setIsInitialized(true);
+      return;
+    }
+
     // Load analytics from localStorage
     const stored = localStorage.getItem('analytics');
     if (stored) {
       try {
         const data = JSON.parse(stored);
-        
+
         // Auto-repair: If invalid state detected, reset
         if (data.uniqueVisitors === undefined || data.uniqueVisitors < 0) {
           console.warn('Invalid analytics state detected, auto-repairing');
           resetAnalytics();
           return;
         }
-        
+
         setUniqueVisitors(data.uniqueVisitors || 0);
         setMostViewedTitle(data.mostViewedTitle || '');
         setMostViewedCollection(data.mostViewedCollection || '');
@@ -72,7 +82,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     if (!visitorId) {
       const newId = generateVisitorId();
       localStorage.setItem('visitorId', newId);
-      
+
       // Increment unique visitors count
       const currentData = localStorage.getItem('analytics');
       const data = currentData ? JSON.parse(currentData) : {};
@@ -85,10 +95,6 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     // Update last visitor timestamp on every load
     const now = new Date().toISOString();
     setLastVisitorTimestamp(now);
-    const currentData = localStorage.getItem('analytics');
-    const data = currentData ? JSON.parse(currentData) : {};
-    data.lastVisitorTimestamp = now;
-    localStorage.setItem('analytics', JSON.stringify(data));
 
     setIsInitialized(true);
   }, []);
@@ -139,15 +145,17 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       }
 
       // Save to localStorage
-      const stored = localStorage.getItem('analytics');
-      const data = stored ? JSON.parse(stored) : {};
-      data.pageViews = newPageViews;
-      data.titleViews = newTitleViews;
-      data.collectionViews = newCollectionViews;
-      data.mostViewedTitle = topTitle ? Object.entries(newTitleViews).sort((a, b) => b[1] - a[1])[0][0] : mostViewedTitle;
-      data.mostViewedCollection = topCollection ? Object.entries(newCollectionViews).sort((a, b) => b[1] - a[1])[0][0] : mostViewedCollection;
-      data.lastVisitorTimestamp = lastVisitorTimestamp;
-      localStorage.setItem('analytics', JSON.stringify(data));
+      if (typeof window !== 'undefined') {
+        const stored = localStorage.getItem('analytics');
+        const data = stored ? JSON.parse(stored) : {};
+        data.pageViews = newPageViews;
+        data.titleViews = newTitleViews;
+        data.collectionViews = newCollectionViews;
+        data.mostViewedTitle = topTitle ? Object.entries(newTitleViews).sort((a, b) => b[1] - a[1])[0][0] : mostViewedTitle;
+        data.mostViewedCollection = topCollection ? Object.entries(newCollectionViews).sort((a, b) => b[1] - a[1])[0][0] : mostViewedCollection;
+        data.lastVisitorTimestamp = lastVisitorTimestamp;
+        localStorage.setItem('analytics', JSON.stringify(data));
+      }
 
       return newPageViews;
     });
