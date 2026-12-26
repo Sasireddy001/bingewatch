@@ -1,7 +1,7 @@
 /**
  * Catalog Resolver - Single Source of Truth for Media Items
  * 
- * This module implements the three-layer persistence model:
+ * This module implements the three-layer persistence model using Vercel Blob:
  * 1. Static Catalog (read-only baseline)
  * 2. Persistent Overrides (admin changes to static items)
  * 3. Admin-Created Items (full admin control)
@@ -9,19 +9,18 @@
  * Resolution: Static + Overrides + Admin-Created - Deleted
  */
 
-import { createClient } from '@supabase/supabase-js';
 import { MediaItem } from '@/types/media';
-import { loadMediaItems as loadMediaItemsFromSupabase } from '@/lib/supabaseSync';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-// Use service role key for admin operations (bypasses RLS)
-// Fall back to anon key for local development
-const supabase = supabaseServiceKey 
-  ? createClient(supabaseUrl, supabaseServiceKey)
-  : (supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null);
+import {
+  listItems as listBlobItems,
+  listOverrides as listBlobOverrides,
+  listDeletions as listBlobDeletions,
+  getItem as getBlobItem,
+  storeOverride as storeBlobOverride,
+  storeDeletion as storeBlobDeletion,
+  restoreItem as restoreBlobItem,
+  deleteItem as deleteBlobItem,
+  isConfigured as blobIsConfigured
+} from '@/lib/blobStorage';
 
 // Static catalog items (baseline, read-only)
 // These are the curated items that should always exist
@@ -96,12 +95,17 @@ interface DeletedItem {
 }
 
 /**
- * Load all admin-created items from Supabase
+ * Load all admin-created items from Vercel Blob
  * These are items that don't exist in the static catalog
  */
 async function loadAdminCreatedItems(): Promise<MediaItem[]> {
+  if (!blobIsConfigured()) {
+    console.warn('[CatalogResolver] Vercel Blob not configured, no admin-created items loaded');
+    return [];
+  }
+
   try {
-    const items = await loadMediaItemsFromSupabase();
+    const items = await listBlobItems();
     // Filter out items that exist in static catalog
     const staticIds = new Set(staticCatalogItems.map(item => item.id));
     return items.filter(item => !staticIds.has(item.id));
@@ -112,30 +116,21 @@ async function loadAdminCreatedItems(): Promise<MediaItem[]> {
 }
 
 /**
- * Load override records from Supabase
+ * Load override records from Vercel Blob
  * These are modifications to static catalog items
  */
 async function loadOverrides(): Promise<MediaItemOverride[]> {
-  if (!supabase) {
-    console.warn('[CatalogResolver] Supabase not configured, no overrides loaded');
+  if (!blobIsConfigured()) {
+    console.warn('[CatalogResolver] Vercel Blob not configured, no overrides loaded');
     return [];
   }
 
   try {
-    const { data, error } = await supabase
-      .from('media_item_overrides')
-      .select('*');
-
-    if (error) {
-      // Table might not exist yet, that's okay
-      console.warn('[CatalogResolver] Overrides table may not exist yet:', error.message);
-      return [];
-    }
-
-    return (data || []).map((item: any) => ({
+    const overrides = await listBlobOverrides();
+    return overrides.map((item: any) => ({
       id: item.id,
       overrides: item.overrides,
-      updatedAt: new Date(item.updated_at),
+      updatedAt: new Date(item.updatedAt),
     }));
   } catch (error) {
     console.error('[CatalogResolver] Error loading overrides:', error);
@@ -144,30 +139,21 @@ async function loadOverrides(): Promise<MediaItemOverride[]> {
 }
 
 /**
- * Load deleted items from Supabase
+ * Load deleted items from Vercel Blob
  * These are items that have been soft-deleted
  */
 async function loadDeletedItems(): Promise<DeletedItem[]> {
-  if (!supabase) {
-    console.warn('[CatalogResolver] Supabase not configured, no deleted items loaded');
+  if (!blobIsConfigured()) {
+    console.warn('[CatalogResolver] Vercel Blob not configured, no deleted items loaded');
     return [];
   }
 
   try {
-    const { data, error } = await supabase
-      .from('deleted_items')
-      .select('*');
-
-    if (error) {
-      // Table might not exist yet, that's okay
-      console.warn('[CatalogResolver] Deleted items table may not exist yet:', error.message);
-      return [];
-    }
-
-    return (data || []).map((item: any) => ({
+    const deletions = await listBlobDeletions();
+    return deletions.map((item: any) => ({
       id: item.id,
-      deletedAt: new Date(item.deleted_at),
-      deletedBy: item.deleted_by,
+      deletedAt: new Date(item.deletedAt),
+      deletedBy: item.deletedBy,
     }));
   } catch (error) {
     console.error('[CatalogResolver] Error loading deleted items:', error);
@@ -275,24 +261,12 @@ export async function saveOverride(
   id: string,
   overrides: Partial<MediaItem>
 ): Promise<void> {
-  if (!supabase) {
-    throw new Error('Supabase not configured. Cannot save overrides.');
+  if (!blobIsConfigured()) {
+    throw new Error('Vercel Blob not configured. Cannot save overrides.');
   }
 
   try {
-    const { error } = await supabase
-      .from('media_item_overrides')
-      .upsert({
-        id,
-        overrides,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'id' });
-
-    if (error) {
-      console.error('[CatalogResolver] Error saving override:', error);
-      throw new Error(`Failed to save override: ${error.message}`);
-    }
-
+    await storeBlobOverride(id, overrides);
     console.log('[CatalogResolver] Successfully saved override for item:', id);
   } catch (error) {
     console.error('[CatalogResolver] Exception saving override:', error);
@@ -304,8 +278,8 @@ export async function saveOverride(
  * Soft delete an item
  */
 export async function softDeleteItem(id: string, deletedBy?: string, reason?: string): Promise<void> {
-  if (!supabase) {
-    throw new Error('Supabase not configured. Cannot soft delete items.');
+  if (!blobIsConfigured()) {
+    throw new Error('Vercel Blob not configured. Cannot soft delete items.');
   }
 
   try {
@@ -315,21 +289,7 @@ export async function softDeleteItem(id: string, deletedBy?: string, reason?: st
       throw new Error('Item not found');
     }
 
-    const { error } = await supabase
-      .from('deleted_items')
-      .insert({
-        id,
-        original_data: item,
-        deleted_at: new Date().toISOString(),
-        deleted_by: deletedBy,
-        deletion_reason: reason,
-      });
-
-    if (error) {
-      console.error('[CatalogResolver] Error soft deleting item:', error);
-      throw new Error(`Failed to soft delete: ${error.message}`);
-    }
-
+    await storeBlobDeletion(id, item, deletedBy, reason);
     console.log('[CatalogResolver] Successfully soft deleted item:', id);
   } catch (error) {
     console.error('[CatalogResolver] Exception soft deleting item:', error);
@@ -341,21 +301,12 @@ export async function softDeleteItem(id: string, deletedBy?: string, reason?: st
  * Restore a soft-deleted item
  */
 export async function restoreItem(id: string): Promise<void> {
-  if (!supabase) {
-    throw new Error('Supabase not configured. Cannot restore items.');
+  if (!blobIsConfigured()) {
+    throw new Error('Vercel Blob not configured. Cannot restore items.');
   }
 
   try {
-    const { error } = await supabase
-      .from('deleted_items')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      console.error('[CatalogResolver] Error restoring item:', error);
-      throw new Error(`Failed to restore: ${error.message}`);
-    }
-
+    await restoreBlobItem(id);
     console.log('[CatalogResolver] Successfully restored item:', id);
   } catch (error) {
     console.error('[CatalogResolver] Exception restoring item:', error);
@@ -372,21 +323,12 @@ export async function permanentDeleteItem(id: string): Promise<void> {
     throw new Error('Cannot permanently delete static catalog items. Use soft delete instead.');
   }
   
-  if (!supabase) {
-    throw new Error('Supabase not configured. Cannot delete items.');
+  if (!blobIsConfigured()) {
+    throw new Error('Vercel Blob not configured. Cannot delete items.');
   }
 
   try {
-    const { error } = await supabase
-      .from('media_items')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      console.error('[CatalogResolver] Error permanently deleting item:', error);
-      throw new Error(`Failed to delete: ${error.message}`);
-    }
-
+    await deleteBlobItem(id);
     console.log('[CatalogResolver] Successfully permanently deleted item:', id);
   } catch (error) {
     console.error('[CatalogResolver] Exception permanently deleting item:', error);

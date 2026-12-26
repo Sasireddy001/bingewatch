@@ -1,0 +1,600 @@
+/**
+ * Vercel Blob Storage Adapter
+ * 
+ * This module provides a storage abstraction layer using Vercel Blob
+ * for persistent data storage without requiring a database.
+ * 
+ * Storage Structure:
+ * - catalog/items/ - Admin-created items
+ * - catalog/overrides/ - Overrides for static catalog items
+ * - catalog/deletions/ - Soft-deleted items
+ * - collections/ - Collection records
+ * - admin/activity/ - Activity log
+ * - admin/backups/ - Backup files
+ */
+
+import { put, list, del, Head } from '@vercel/blob';
+
+interface BlobStorageConfig {
+  storeId: string;
+  token: string;
+}
+
+const config: BlobStorageConfig = {
+  storeId: process.env.BLOB_STORE_ID || '',
+  token: process.env.BLOB_READ_WRITE_TOKEN || '',
+};
+
+if (!config.storeId || !config.token) {
+  console.warn('[BlobStorage] Vercel Blob not configured. Storage operations will fail.');
+}
+
+/**
+ * Generate a unique blob key for an item
+ */
+function generateItemKey(id: string): string {
+  return `catalog/items/${id}.json`;
+}
+
+/**
+ * Generate a unique blob key for an override
+ */
+function generateOverrideKey(id: string): string {
+  return `catalog/overrides/${id}.json`;
+}
+
+/**
+ * Generate a unique blob key for a deletion record
+ */
+function generateDeletionKey(id: string): string {
+  return `catalog/deletions/${id}.json`;
+}
+
+/**
+ * Generate a unique blob key for a collection
+ */
+function generateCollectionKey(id: string): string {
+  return `collections/${id}.json`;
+}
+
+/**
+ * Generate a unique blob key for an activity record
+ */
+function generateActivityKey(id: string): string {
+  return `admin/activity/${id}.json`;
+}
+
+/**
+ * Generate a unique blob key for a backup
+ */
+function generateBackupKey(timestamp: number): string {
+  return `admin/backups/backup-${timestamp}.json`;
+}
+
+/**
+ * Store an item in Blob storage
+ */
+export async function storeItem(id: string, data: any): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateItemKey(id);
+    const content = JSON.stringify(data);
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Stored item: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error storing item:', error);
+    throw new Error(`Failed to store item: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Retrieve an item from Blob storage
+ */
+export async function getItem(id: string): Promise<any | null> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return null;
+  }
+
+  try {
+    const key = generateItemKey(id);
+    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null; // Item doesn't exist
+      }
+      throw new Error(`Failed to fetch item: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(`[BlobStorage] Retrieved item: ${key}`);
+    return data;
+  } catch (error) {
+    console.error('[BlobStorage] Error retrieving item:', error);
+    return null;
+  }
+}
+
+/**
+ * List all items from Blob storage
+ */
+export async function listItems(): Promise<any[]> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return [];
+  }
+
+  try {
+    const { blobs } = await list({ prefix: 'catalog/items/' });
+    
+    const items = await Promise.all(
+      blobs.map(async (blob) => {
+        const id = blob.pathname.replace('catalog/items/', '').replace('.json', '');
+        return await getItem(id);
+      })
+    );
+
+    return items.filter((item): item is any => item !== null);
+  } catch (error) {
+    console.error('[BlobStorage] Error listing items:', error);
+    return [];
+  }
+}
+
+/**
+ * Delete an item from Blob storage
+ */
+export async function deleteItem(id: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateItemKey(id);
+    await del(key);
+    console.log(`[BlobStorage] Deleted item: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error deleting item:', error);
+    throw new Error(`Failed to delete item: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Store an override for a static catalog item
+ */
+export async function storeOverride(id: string, override: any): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateOverrideKey(id);
+    const content = JSON.stringify({
+      id,
+      overrides: override,
+      updatedAt: new Date().toISOString(),
+    });
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Stored override: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error storing override:', error);
+    throw new Error(`Failed to store override: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Retrieve an override for a static catalog item
+ */
+export async function getOverride(id: string): Promise<any | null> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return null;
+  }
+
+  try {
+    const key = generateOverrideKey(id);
+    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null; // Override doesn't exist
+      }
+      throw new Error(`Failed to fetch override: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(`[BlobStorage] Retrieved override: ${key}`);
+    return data;
+  } catch (error) {
+    console.error('[BlobStorage] Error retrieving override:', error);
+    return null;
+  }
+}
+
+/**
+ * List all overrides
+ */
+export async function listOverrides(): Promise<any[]> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return [];
+  }
+
+  try {
+    const { blobs } = await list({ prefix: 'catalog/overrides/' });
+    
+    const overrides = await Promise.all(
+      blobs.map(async (blob) => {
+        const id = blob.pathname.replace('catalog/overrides/', '').replace('.json', '');
+        return await getOverride(id);
+      })
+    );
+
+    return overrides.filter((override): override is any => override !== null);
+  } catch (error) {
+    console.error('[BlobStorage] Error listing overrides:', error);
+    return [];
+  }
+}
+
+/**
+ * Delete an override
+ */
+export async function deleteOverride(id: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateOverrideKey(id);
+    await del(key);
+    console.log(`[BlobStorage] Deleted override: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error deleting override:', error);
+    throw new Error(`Failed to delete override: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Store a deletion record (soft delete)
+ */
+export async function storeDeletion(id: string, originalData: any, deletedBy?: string, reason?: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateDeletionKey(id);
+    const content = JSON.stringify({
+      id,
+      originalData,
+      deletedAt: new Date().toISOString(),
+      deletedBy,
+      deletionReason: reason,
+    });
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Stored deletion: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error storing deletion:', error);
+    throw new Error(`Failed to store deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Retrieve a deletion record
+ */
+export async function getDeletion(id: string): Promise<any | null> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return null;
+  }
+
+  try {
+    const key = generateDeletionKey(id);
+    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null; // Deletion record doesn't exist
+      }
+      throw new Error(`Failed to fetch deletion: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(`[BlobStorage] Retrieved deletion: ${key}`);
+    return data;
+  } catch (error) {
+    console.error('[BlobStorage] Error retrieving deletion:', error);
+    return null;
+  }
+}
+
+/**
+ * List all deletion records
+ */
+export async function listDeletions(): Promise<any[]> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return [];
+  }
+
+  try {
+    const { blobs } = await list({ prefix: 'catalog/deletions/' });
+    
+    const deletions = await Promise.all(
+      blobs.map(async (blob) => {
+        const id = blob.pathname.replace('catalog/deletions/', '').replace('.json', '');
+        return await getDeletion(id);
+      })
+    );
+
+    return deletions.filter((deletion): deletion is any => deletion !== null);
+  } catch (error) {
+    console.error('[BlobStorage] Error listing deletions:', error);
+    return [];
+  }
+}
+
+/**
+ * Restore a deleted item
+ */
+export async function restoreItem(id: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateDeletionKey(id);
+    await del(key);
+    console.log(`[BlobStorage] Restored item by deleting deletion record: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error restoring item:', error);
+    throw new Error(`Failed to restore item: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Store a collection
+ */
+export async function storeCollection(id: string, data: any): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateCollectionKey(id);
+    const content = JSON.stringify(data);
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Stored collection: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error storing collection:', error);
+    throw new Error(`Failed to store collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Retrieve a collection
+ */
+export async function getCollection(id: string): Promise<any | null> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return null;
+  }
+
+  try {
+    const key = generateCollectionKey(id);
+    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null; // Collection doesn't exist
+      }
+      throw new Error(`Failed to fetch collection: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(`[BlobStorage] Retrieved collection: ${key}`);
+    return data;
+  } catch (error) {
+    console.error('[BlobStorage] Error retrieving collection:', error);
+    return null;
+  }
+}
+
+/**
+ * List all collections
+ */
+export async function listCollections(): Promise<any[]> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return [];
+  }
+
+  try {
+    const { blobs } = await list({ prefix: 'collections/' });
+    
+    const collections = await Promise.all(
+      blobs.map(async (blob) => {
+        const id = blob.pathname.replace('collections/', '').replace('.json', '');
+        return await getCollection(id);
+      })
+    );
+
+    return collections.filter((collection): collection is any => collection !== null);
+  } catch (error) {
+    console.error('[BlobStorage] Error listing collections:', error);
+    return [];
+  }
+}
+
+/**
+ * Delete a collection
+ */
+export async function deleteCollection(id: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateCollectionKey(id);
+    await del(key);
+    console.log(`[BlobStorage] Deleted collection: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error deleting collection:', error);
+    throw new Error(`Failed to delete collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Store an activity log entry
+ */
+export async function storeActivity(id: string, data: any): Promise<void> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return;
+  }
+
+  try {
+    const key = generateActivityKey(id);
+    const content = JSON.stringify(data);
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Stored activity: ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error storing activity:', error);
+    // Don't throw - activity logging failure shouldn't block operations
+  }
+}
+
+/**
+ * List recent activities
+ */
+export async function listActivities(limit: number = 50): Promise<any[]> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return [];
+  }
+
+  try {
+    const { blobs } = await list({ prefix: 'admin/activity/' });
+    
+    // Sort by pathname (which includes timestamp in reverse order)
+    const sortedBlobs = blobs.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
+    
+    const activities = await Promise.all(
+      sortedBlobs.slice(0, limit).map(async (blob) => {
+        const id = blob.pathname.replace('admin/activity/', '').replace('.json', '');
+        const response = await fetch(blob.url);
+        if (!response.ok) return null;
+        return await response.json();
+      })
+    );
+
+    return activities.filter((activity): activity is any => activity !== null);
+  } catch (error) {
+    console.error('[BlobStorage] Error listing activities:', error);
+    return [];
+  }
+}
+
+/**
+ * Create a backup of the entire catalog
+ */
+export async function createBackup(): Promise<string> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const timestamp = Date.now();
+    const key = generateBackupKey(timestamp);
+    
+    const backup = {
+      timestamp,
+      items: await listItems(),
+      overrides: await listOverrides(),
+      deletions: await listDeletions(),
+      collections: await listCollections(),
+    };
+
+    const content = JSON.stringify(backup);
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Created backup: ${key}`);
+    return key;
+  } catch (error) {
+    console.error('[BlobStorage] Error creating backup:', error);
+    throw new Error(`Failed to create backup: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * List all backups
+ */
+export async function listBackups(): Promise<any[]> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return [];
+  }
+
+  try {
+    const { blobs } = await list({ prefix: 'admin/backups/' });
+    
+    const backups = blobs.map(blob => ({
+      key: blob.pathname,
+      timestamp: parseInt(blob.pathname.replace('admin/backups/backup-', '').replace('.json', '')),
+      uploadedAt: blob.uploadedAt,
+      size: blob.size,
+    }));
+
+    return backups.sort((a, b) => b.timestamp - a.timestamp);
+  } catch (error) {
+    console.error('[BlobStorage] Error listing backups:', error);
+    return [];
+  }
+}
+
+/**
+ * Check if Vercel Blob is configured
+ */
+export function isConfigured(): boolean {
+  return !!(config.storeId && config.token);
+}

@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { validateSession } from '@/lib/session';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { deleteItem as deleteBlobItem, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
 
 export async function POST(request: Request) {
   try {
@@ -29,33 +25,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Item ID required' }, { status: 400 });
     }
 
-    // Check if Supabase is configured
-    if (!supabaseUrl || !supabaseAnonKey) {
+    // Check if Vercel Blob is configured
+    if (!blobIsConfigured()) {
       return NextResponse.json({ 
-        error: 'Supabase not configured',
-        details: 'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY must be set'
+        error: 'Vercel Blob not configured',
+        details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
       }, { status: 500 });
     }
 
-    // Use service role key for server-side writes (bypasses RLS)
-    // Fall back to anon key for local development
-    const supabase = supabaseServiceKey 
-      ? createClient(supabaseUrl, supabaseServiceKey)
-      : createClient(supabaseUrl, supabaseAnonKey);
-
-    // Delete item from Supabase
-    const { error: deleteError } = await supabase
-      .from('media_items')
-      .delete()
-      .eq('id', id);
-
-    if (deleteError) {
-      console.error('[DeleteItem] Error deleting item:', deleteError);
-      return NextResponse.json({ 
-        error: 'Failed to delete item',
-        details: deleteError.message
-      }, { status: 500 });
-    }
+    // Delete item from Vercel Blob
+    await deleteBlobItem(id);
 
     return NextResponse.json({ success: true, id });
 

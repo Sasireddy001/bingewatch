@@ -1,17 +1,19 @@
-// Supabase-based session store for admin authentication
+// Vercel Blob-based session store for admin authentication
 // Production-safe for Vercel serverless architecture
 
-import { createClient } from '@supabase/supabase-js';
+import { put, del, list } from '@vercel/blob';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const blobStoreId = process.env.BLOB_STORE_ID || '';
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN || '';
 
-// Use service role key for session management (bypasses RLS)
-// Fall back to anon key for local development if service role key not set
-const supabase = supabaseServiceKey 
-  ? createClient(supabaseUrl, supabaseServiceKey)
-  : createClient(supabaseUrl, supabaseAnonKey);
+const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
+
+interface Session {
+  token: string;
+  email: string;
+  createdAt: number;
+  expiresAt: number;
+}
 
 const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
@@ -23,8 +25,8 @@ interface Session {
 }
 
 export async function createSession(email: string): Promise<string> {
-  if (!supabase) {
-    console.error('[Session] Supabase client not initialized');
+  if (!blobStoreId || !blobToken) {
+    console.error('[Session] Vercel Blob not configured');
     throw new Error('Session management not configured');
   }
 
@@ -37,54 +39,56 @@ export async function createSession(email: string): Promise<string> {
   const expiresAt = now + SESSION_DURATION;
 
   try {
-    // Store session in Supabase
-    const { error } = await supabase
-      .from('admin_sessions')
-      .insert({
-        token,
-        email,
-        created_at: new Date(now).toISOString(),
-        expires_at: new Date(expiresAt).toISOString(),
-      });
+    const key = `admin/sessions/${token}.json`;
+    const content = JSON.stringify({
+      token,
+      email,
+      createdAt: now,
+      expiresAt,
+    });
+    const blob = new Blob([content], { type: 'application/json' });
 
-    if (error) {
-      console.error('[Session] Error creating session:', error);
-      throw new Error('Failed to create session');
-    }
+    await put(key, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
+
+    console.log('[Session] Created session for:', email);
   } catch (error) {
-    console.error('[Session] Exception creating session:', error);
-    throw error;
+    console.error('[Session] Error creating session:', error);
+    throw new Error('Failed to create session');
   }
 
   return token;
 }
 
 export async function validateSession(token: string): Promise<{ valid: boolean; email?: string }> {
-  if (!supabase) {
-    console.error('[Session] Supabase client not initialized');
+  if (!blobStoreId || !blobToken) {
+    console.error('[Session] Vercel Blob not configured');
     return { valid: false };
   }
 
   try {
-    const { data, error } = await supabase
-      .from('admin_sessions')
-      .select('email, expires_at')
-      .eq('token', token)
-      .single();
+    const key = `admin/sessions/${token}.json`;
+    const response = await fetch(`https://${blobStoreId}.public.blob.vercel-storage.com/${key}`);
 
-    if (error || !data) {
-      return { valid: false };
+    if (!response.ok) {
+      if (response.status === 404) {
+        return { valid: false };
+      }
+      throw new Error(`Failed to fetch session: ${response.status}`);
     }
 
+    const session = await response.json();
+
     // Check if session is expired
-    const expiresAt = new Date(data.expires_at).getTime();
-    if (Date.now() > expiresAt) {
+    if (Date.now() > session.expiresAt) {
       // Clean up expired session
       await deleteSession(token);
       return { valid: false };
     }
 
-    return { valid: true, email: data.email };
+    return { valid: true, email: session.email };
   } catch (error) {
     console.error('[Session] Exception validating session:', error);
     return { valid: false };
@@ -92,40 +96,45 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 }
 
 export async function deleteSession(token: string): Promise<void> {
-  if (!supabase) {
-    console.error('[Session] Supabase client not initialized');
+  if (!blobStoreId || !blobToken) {
+    console.error('[Session] Vercel Blob not configured');
     return;
   }
 
   try {
-    const { error } = await supabase
-      .from('admin_sessions')
-      .delete()
-      .eq('token', token);
-
-    if (error) {
-      console.error('[Session] Error deleting session:', error);
-    }
+    const key = `admin/sessions/${token}.json`;
+    await del(key);
+    console.log('[Session] Deleted session');
   } catch (error) {
-    console.error('[Session] Exception deleting session:', error);
+    console.error('[Session] Error deleting session:', error);
   }
 }
 
 // Clean up expired sessions (call periodically)
 export async function cleanupExpiredSessions(): Promise<void> {
-  if (!supabase) {
-    console.error('[Session] Supabase client not initialized');
+  if (!blobStoreId || !blobToken) {
+    console.error('[Session] Vercel Blob not configured');
     return;
   }
 
   try {
-    const { error } = await supabase
-      .from('admin_sessions')
-      .delete()
-      .lt('expires_at', new Date().toISOString());
-
-    if (error) {
-      console.error('[Session] Error cleaning up expired sessions:', error);
+    const { blobs } = await list({ prefix: 'admin/sessions/' });
+    
+    const now = Date.now();
+    for (const blob of blobs) {
+      try {
+        const response = await fetch(blob.url);
+        if (!response.ok) continue;
+        
+        const session = await response.json();
+        if (session.expiresAt < now) {
+          await del(blob.pathname);
+          console.log('[Session] Cleaned up expired session:', blob.pathname);
+        }
+      } catch (error) {
+        // Skip if we can't read the session
+        console.error('[Session] Error reading session:', blob.pathname);
+      }
     }
   } catch (error) {
     console.error('[Session] Exception cleaning up expired sessions:', error);

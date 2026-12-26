@@ -18,7 +18,7 @@ import {
   restoreItem, 
   permanentDeleteItem 
 } from '@/lib/catalogResolver';
-import { loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
+import { listCollections as listBlobCollections, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
 import { logActivity } from '@/lib/activityLogger';
 
 // Initial collections
@@ -163,8 +163,16 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const items = await resolveCatalog();
-      const collections = await loadCollectionsFromSupabase();
-      set({ items, collections: collections.length > 0 ? collections : initialCollections, isLoading: false });
+      let collections = initialCollections;
+      
+      if (blobIsConfigured()) {
+        const blobCollections = await listBlobCollections();
+        if (blobCollections.length > 0) {
+          collections = blobCollections;
+        }
+      }
+      
+      set({ items, collections, isLoading: false });
     } catch (error) {
       console.error('[MediaStoreV2] Error loading catalog:', error);
       set({ 
@@ -388,20 +396,52 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
       createdAt: new Date(),
     };
 
+    // Store in Blob if configured
+    if (blobIsConfigured()) {
+      try {
+        const { storeCollection } = await import('@/lib/blobStorage');
+        await storeCollection(id, newCollection);
+      } catch (error) {
+        console.error('[MediaStoreV2] Error storing collection:', error);
+      }
+    }
+
     set(state => ({
       collections: [...state.collections, newCollection],
     }));
   },
 
   updateCollection: async (id, updates) => {
+    const updated = { ...updates, updatedAt: new Date() };
+    
+    // Store in Blob if configured
+    if (blobIsConfigured()) {
+      try {
+        const { storeCollection } = await import('@/lib/blobStorage');
+        await storeCollection(id, updated);
+      } catch (error) {
+        console.error('[MediaStoreV2] Error updating collection:', error);
+      }
+    }
+
     set(state => ({
       collections: state.collections.map(col => 
-        col.id === id ? { ...col, ...updates } : col
+        col.id === id ? { ...col, ...updated } : col
       ),
     }));
   },
 
   deleteCollection: async (id) => {
+    // Delete from Blob if configured
+    if (blobIsConfigured()) {
+      try {
+        const { deleteCollection } = await import('@/lib/blobStorage');
+        await deleteCollection(id);
+      } catch (error) {
+        console.error('[MediaStoreV2] Error deleting collection:', error);
+      }
+    }
+
     set(state => ({
       collections: state.collections.filter(col => col.id !== id),
     }));

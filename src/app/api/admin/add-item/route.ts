@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { MediaItem } from '@/types/media';
 import { validateSession } from '@/lib/session';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { storeItem, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
 
 export async function POST(request: Request) {
   try {
@@ -26,57 +22,16 @@ export async function POST(request: Request) {
 
     const item = await request.json();
 
-    // Check if Supabase is configured
-    if (!supabaseUrl || !supabaseAnonKey) {
+    // Check if Vercel Blob is configured
+    if (!blobIsConfigured()) {
       return NextResponse.json({ 
-        error: 'Supabase not configured',
-        details: 'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY must be set'
+        error: 'Vercel Blob not configured',
+        details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
       }, { status: 500 });
     }
 
-    // Use service role key for server-side writes (bypasses RLS)
-    // Fall back to anon key for local development
-    const supabase = supabaseServiceKey 
-      ? createClient(supabaseUrl, supabaseServiceKey)
-      : createClient(supabaseUrl, supabaseAnonKey);
-
-    // Insert item into Supabase
-    const { error: insertError } = await supabase
-      .from('media_items')
-      .upsert({
-        id: item.id,
-        title: item.title,
-        description: item.description || '',
-        type: item.type,
-        category: item.category || '',
-        genres: item.genres || [],
-        poster: item.poster,
-        banner: item.banner,
-        releaseYear: item.releaseYear,
-        status: item.status,
-        personalRating: item.personalRating,
-        personalReview: item.personalReview || '',
-        whyItMattered: item.whyItMattered || '',
-        isFavorite: item.isFavorite || false,
-        language: item.language || 'English',
-        runtime: item.runtime,
-        tags: item.tags || [],
-        collections: item.collections || [],
-        watchHistory: item.watchHistory || [],
-        providerMetadata: item.providerMetadata || null,
-        createdAt: item.createdAt || new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }, {
-        onConflict: 'id'
-      });
-
-    if (insertError) {
-      console.error('[AddItem] Error inserting item:', insertError);
-      return NextResponse.json({ 
-        error: 'Failed to insert item',
-        details: insertError.message
-      }, { status: 500 });
-    }
+    // Store item in Vercel Blob
+    await storeItem(item.id, item);
 
     return NextResponse.json({ success: true, item });
 
