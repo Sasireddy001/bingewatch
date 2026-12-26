@@ -100,7 +100,6 @@ interface DeletedItem {
  */
 async function loadAdminCreatedItems(): Promise<MediaItem[]> {
   if (!blobIsConfigured()) {
-    console.warn('[CatalogResolver] Vercel Blob not configured, no admin-created items loaded');
     return [];
   }
 
@@ -110,7 +109,6 @@ async function loadAdminCreatedItems(): Promise<MediaItem[]> {
     const staticIds = new Set(staticCatalogItems.map(item => item.id));
     return items.filter(item => !staticIds.has(item.id));
   } catch (error) {
-    console.error('[CatalogResolver] Error loading admin-created items:', error);
     return [];
   }
 }
@@ -121,7 +119,6 @@ async function loadAdminCreatedItems(): Promise<MediaItem[]> {
  */
 async function loadOverrides(): Promise<MediaItemOverride[]> {
   if (!blobIsConfigured()) {
-    console.warn('[CatalogResolver] Vercel Blob not configured, no overrides loaded');
     return [];
   }
 
@@ -133,7 +130,6 @@ async function loadOverrides(): Promise<MediaItemOverride[]> {
       updatedAt: new Date(item.updatedAt),
     }));
   } catch (error) {
-    console.error('[CatalogResolver] Error loading overrides:', error);
     return [];
   }
 }
@@ -144,7 +140,6 @@ async function loadOverrides(): Promise<MediaItemOverride[]> {
  */
 async function loadDeletedItems(): Promise<DeletedItem[]> {
   if (!blobIsConfigured()) {
-    console.warn('[CatalogResolver] Vercel Blob not configured, no deleted items loaded');
     return [];
   }
 
@@ -156,7 +151,6 @@ async function loadDeletedItems(): Promise<DeletedItem[]> {
       deletedBy: item.deletedBy,
     }));
   } catch (error) {
-    console.error('[CatalogResolver] Error loading deleted items:', error);
     return [];
   }
 }
@@ -185,7 +179,6 @@ function applyOverrides(item: MediaItem, overrides: Partial<MediaItem>): MediaIt
  * @returns Unified catalog with all items
  */
 export async function resolveCatalog(): Promise<MediaItem[]> {
-  console.time('catalog-resolution');
 
   // Load all data sources
   const [adminCreatedItems, overrides, deletedItems] = await Promise.all([
@@ -219,14 +212,6 @@ export async function resolveCatalog(): Promise<MediaItem[]> {
     ...resolvedStaticItems,
     ...adminCreatedItems.filter(item => !deletedIds.has(item.id)),
   ];
-
-  console.timeEnd('catalog-resolution');
-  console.log(`[CatalogResolver] Resolved ${completeCatalog.length} items:`, {
-    static: staticCatalogItems.length,
-    overrides: overrides.length,
-    adminCreated: adminCreatedItems.length,
-    deleted: deletedItems.length,
-  });
 
   return completeCatalog;
 }
@@ -267,9 +252,7 @@ export async function saveOverride(
 
   try {
     await storeBlobOverride(id, overrides);
-    console.log('[CatalogResolver] Successfully saved override for item:', id);
   } catch (error) {
-    console.error('[CatalogResolver] Exception saving override:', error);
     throw error;
   }
 }
@@ -290,9 +273,7 @@ export async function softDeleteItem(id: string, deletedBy?: string, reason?: st
     }
 
     await storeBlobDeletion(id, item, deletedBy, reason);
-    console.log('[CatalogResolver] Successfully soft deleted item:', id);
   } catch (error) {
-    console.error('[CatalogResolver] Exception soft deleting item:', error);
     throw error;
   }
 }
@@ -307,9 +288,7 @@ export async function restoreItem(id: string): Promise<void> {
 
   try {
     await restoreBlobItem(id);
-    console.log('[CatalogResolver] Successfully restored item:', id);
   } catch (error) {
-    console.error('[CatalogResolver] Exception restoring item:', error);
     throw error;
   }
 }
@@ -329,9 +308,7 @@ export async function permanentDeleteItem(id: string): Promise<void> {
 
   try {
     await deleteBlobItem(id);
-    console.log('[CatalogResolver] Successfully permanently deleted item:', id);
   } catch (error) {
-    console.error('[CatalogResolver] Exception permanently deleting item:', error);
     throw error;
   }
 }

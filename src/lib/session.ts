@@ -21,10 +21,8 @@ export async function createSession(email: string): Promise<string> {
 
   try {
     await storeBlobSession(token, email);
-    console.log('[Session] Created session (private) for:', email);
     return token;
   } catch (error) {
-    console.error('[Session] Error creating session:', error);
     throw new Error('Failed to create session');
   }
 }
@@ -45,7 +43,6 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 
     return { valid: true, email: session.email };
   } catch (error) {
-    console.error('[Session] Exception validating session:', error);
     return { valid: false };
   }
 }
@@ -53,9 +50,8 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 export async function deleteSession(token: string): Promise<void> {
   try {
     await deleteBlobSession(token);
-    console.log('[Session] Deleted session');
   } catch (error) {
-    console.error('[Session] Error deleting session:', error);
+    // Silent failure
   }
 }
 
@@ -63,5 +59,4 @@ export async function deleteSession(token: string): Promise<void> {
 export async function cleanupExpiredSessions(): Promise<void> {
   // This is handled automatically by the blobStorage getSession function
   // which checks expiration and deletes expired sessions
-  console.log('[Session] Expired sessions are cleaned up on validation');
 }

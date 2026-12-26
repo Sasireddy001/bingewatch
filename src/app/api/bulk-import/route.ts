@@ -46,15 +46,13 @@ export async function POST(request: Request) {
     // Server-side authentication check using session validation
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.error('[BulkImport] Missing or invalid authorization header');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const token = authHeader.substring(7); // Remove 'Bearer ' prefix
     const sessionValidation = await validateSession(token);
-    
+
     if (!sessionValidation.valid) {
-      console.error('[BulkImport] Unauthorized access attempt - invalid or expired session');
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
