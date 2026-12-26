@@ -15,15 +15,6 @@ interface Session {
   expiresAt: number;
 }
 
-const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
-
-interface Session {
-  token: string;
-  email: string;
-  createdAt: number;
-  expiresAt: number;
-}
-
 export async function createSession(email: string): Promise<string> {
   if (!blobStoreId || !blobToken) {
     console.error('[Session] Vercel Blob not configured');
