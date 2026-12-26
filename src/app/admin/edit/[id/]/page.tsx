@@ -80,7 +80,7 @@ export default function EditItem() {
         formData.releaseYear !== originalItem.releaseYear ||
         formData.status !== originalItem.status ||
         formData.personalRating !== (originalItem.personalRating || 0) ||
-        formData.personalReview !== (originalItem.personReview || '') ||
+        formData.personalReview !== (originalItem.personalReview || '') ||
         formData.whyItMattered !== (originalItem.whyItMattered || '') ||
         formData.isFavorite !== originalItem.isFavorite ||
         formData.language !== (originalItem.language || '') ||

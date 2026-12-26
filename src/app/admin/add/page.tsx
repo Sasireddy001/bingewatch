@@ -110,6 +110,7 @@ export default function AddItem() {
         runtime: 0,
         tags: [],
         collections: [],
+        watchHistory: [],
       });
       setSearchResults([]);
       setSelectedResult(null);

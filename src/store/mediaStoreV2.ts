@@ -232,8 +232,8 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Calculate changed fields
       const changedFields = Object.keys(updates).filter(key => {
-        const existingValue = existingItem[key as keyof MediaItem];
-        const newValue = updates[key];
+        const existingValue = (existingItem as any)[key];
+        const newValue = (updates as any)[key];
         return JSON.stringify(existingValue) !== JSON.stringify(newValue);
       });
 
@@ -260,11 +260,11 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
           itemType: existingItem.type,
           changedFields,
           previousValues: changedFields.reduce((acc, key) => {
-            acc[key] = existingItem[key as keyof MediaItem];
+            acc[key] = (existingItem as any)[key];
             return acc;
           }, {} as any),
           newValues: changedFields.reduce((acc, key) => {
-            acc[key] = updates[key];
+            acc[key] = (updates as any)[key];
             return acc;
           }, {} as any),
           performedBy: getAdminEmail(),
