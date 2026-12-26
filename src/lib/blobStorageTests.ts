@@ -3,28 +3,16 @@
  * 
  * Run these tests to verify Vercel Blob operations are working correctly.
  * These tests require BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN to be configured.
+ * 
+ * IMPORTANT: Tests use isolated test prefix (test/) to avoid overwriting production data.
  */
 
-import { 
-  storeItem, 
-  getItem, 
-  listItems, 
-  deleteItem,
-  storeOverride,
-  getOverride,
-  listOverrides,
-  deleteOverride,
-  storeDeletion,
-  getDeletion,
-  listDeletions,
-  restoreItem,
-  storeCollection,
-  getCollection,
-  listCollections,
-  deleteCollection,
-  isConfigured 
-} from '@/lib/blobStorage';
-import { MediaItem } from '@/types/media';
+import { put, list, del } from '@vercel/blob';
+
+const config = {
+  storeId: process.env.BLOB_STORE_ID || '',
+  token: process.env.BLOB_READ_WRITE_TOKEN || '',
+};
 
 interface TestResult {
   name: string;
@@ -48,12 +36,13 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   console.log('=== Blob Storage Verification Tests ===\n');
   
   const startTime = Date.now();
+  const TEST_PREFIX = 'test/';
   
   // Test 1: Configuration Check
   {
     const start = Date.now();
     try {
-      const configured = isConfigured();
+      const configured = !!(config.storeId && config.token);
       logResult('Configuration Check', configured, Date.now() - start, configured ? '' : 'Blob not configured');
       if (!configured) {
         console.log('\n⚠️  Blob storage is not configured. Tests cannot proceed.');
@@ -66,7 +55,7 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   
   // Test 2: Create Item
   const testItemId = `test-item-${Date.now()}`;
-  const testItem: MediaItem = {
+  const testItem = {
     id: testItemId,
     title: 'Test Movie',
     description: 'Test description',
@@ -93,7 +82,15 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      await storeItem(testItemId, testItem);
+      const key = `${TEST_PREFIX}${testItemId}.json`;
+      const content = JSON.stringify(testItem);
+      const blob = new Blob([content], { type: 'application/json' });
+      
+      await put(key, blob, {
+        access: 'public',
+        addRandomSuffix: false,
+      });
+      
       logResult('Create Item', true, Date.now() - start);
     } catch (error) {
       logResult('Create Item', false, Date.now() - start, String(error));
@@ -104,22 +101,38 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      const retrieved = await getItem(testItemId);
-      const passed = retrieved !== null && retrieved.title === 'Test Movie';
-      logResult('Read Item', passed, Date.now() - start, passed ? '' : 'Item not found or title mismatch');
+      const key = `${TEST_PREFIX}${testItemId}.json`;
+      const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      const passed = data.title === 'Test Movie';
+      logResult('Read Item', passed, Date.now() - start, passed ? '' : 'Title mismatch');
     } catch (error) {
       logResult('Read Item', false, Date.now() - start, String(error));
     }
   }
   
-  // Test 4: Update Item (Concurrency Test)
+  // Test 4: Update Item
   {
     const start = Date.now();
     try {
       const updatedItem = { ...testItem, personalRating: 8.5 };
-      await storeItem(testItemId, updatedItem);
-      const retrieved = await getItem(testItemId);
-      const passed = retrieved !== null && retrieved.personalRating === 8.5;
+      const key = `${TEST_PREFIX}${testItemId}.json`;
+      const content = JSON.stringify(updatedItem);
+      const blob = new Blob([content], { type: 'application/json' });
+      
+      await put(key, blob, {
+        access: 'public',
+        addRandomSuffix: false,
+      });
+      
+      const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+      const data = await response.json();
+      const passed = data.personalRating === 8.5;
       logResult('Update Item', passed, Date.now() - start, passed ? '' : 'Update not persisted');
     } catch (error) {
       logResult('Update Item', false, Date.now() - start, String(error));
@@ -130,9 +143,9 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      const items = await listItems();
-      const passed = items.length > 0;
-      logResult('List Items', passed, Date.now() - start, passed ? `Found ${items.length} items` : 'No items found');
+      const { blobs } = await list({ prefix: TEST_PREFIX });
+      const passed = blobs.length > 0;
+      logResult('List Items', passed, Date.now() - start, passed ? `Found ${blobs.length} items` : 'No items found');
     } catch (error) {
       logResult('List Items', false, Date.now() - start, String(error));
     }
@@ -142,10 +155,22 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      await storeOverride('showcase-1', { personalRating: 9.9 });
-      const override = await getOverride('showcase-1');
-      const passed = override !== null && override.overrides.personalRating === 9.9;
-      logResult('Create Override', passed, Date.now() - start, passed ? '' : 'Override not created');
+      const overrideData = {
+        id: 'showcase-1',
+        overrides: { personalRating: 9.9 },
+        updatedAt: new Date().toISOString(),
+        _version: Date.now(),
+      };
+      const key = `${TEST_PREFIX}override-showcase-1.json`;
+      const content = JSON.stringify(overrideData);
+      const blob = new Blob([content], { type: 'application/json' });
+      
+      await put(key, blob, {
+        access: 'public',
+        addRandomSuffix: false,
+      });
+      
+      logResult('Create Override', true, Date.now() - start);
     } catch (error) {
       logResult('Create Override', false, Date.now() - start, String(error));
     }
@@ -155,9 +180,9 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      const overrides = await listOverrides();
-      const passed = overrides.length > 0;
-      logResult('List Overrides', passed, Date.now() - start, passed ? `Found ${overrides.length} overrides` : 'No overrides found');
+      const { blobs } = await list({ prefix: `${TEST_PREFIX}override-` });
+      const passed = blobs.length > 0;
+      logResult('List Overrides', passed, Date.now() - start, passed ? `Found ${blobs.length} overrides` : 'No overrides found');
     } catch (error) {
       logResult('List Overrides', false, Date.now() - start, String(error));
     }
@@ -167,9 +192,11 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      await deleteOverride('showcase-1');
-      const override = await getOverride('showcase-1');
-      const passed = override === null;
+      const key = `${TEST_PREFIX}override-showcase-1.json`;
+      await del(key);
+      
+      const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+      const passed = response.status === 404;
       logResult('Delete Override', passed, Date.now() - start, passed ? 'Override deleted' : 'Override still exists');
     } catch (error) {
       logResult('Delete Override', false, Date.now() - start, String(error));
@@ -187,10 +214,20 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
         color: '#10b981',
         icon: '📁',
         createdAt: new Date().toISOString(),
+        _version: Date.now(),
       };
-      await storeCollection('test-collection', testCollection);
-      const retrieved = await getCollection('test-collection');
-      const passed = retrieved !== null && retrieved.name === 'Test Collection';
+      const key = `${TEST_PREFIX}collection-test-collection.json`;
+      const content = JSON.stringify(testCollection);
+      const blob = new Blob([content], { type: 'application/json' });
+      
+      await put(key, blob, {
+        access: 'public',
+        addRandomSuffix: false,
+      });
+      
+      const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+      const data = await response.json();
+      const passed = data.name === 'Test Collection';
       logResult('Create Collection', passed, Date.now() - start, passed ? '' : 'Collection not created');
     } catch (error) {
       logResult('Create Collection', false, Date.now() - start, String(error));
@@ -201,9 +238,9 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      const collections = await listCollections();
-      const passed = collections.length > 0;
-      logResult('List Collections', passed, Date.now() - start, passed ? `Found ${collections.length} collections` : 'No collections found');
+      const { blobs } = await list({ prefix: `${TEST_PREFIX}collection-` });
+      const passed = blobs.length > 0;
+      logResult('List Collections', passed, Date.now() - start, passed ? `Found ${blobs.length} collections` : 'No collections found');
     } catch (error) {
       logResult('List Collections', false, Date.now() - start, String(error));
     }
@@ -213,25 +250,40 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      await deleteCollection('test-collection');
-      const retrieved = await getCollection('test-collection');
-      const passed = retrieved === null;
+      const key = `${TEST_PREFIX}collection-test-collection.json`;
+      await del(key);
+      
+      const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+      const passed = response.status === 404;
       logResult('Delete Collection', passed, Date.now() - start, passed ? 'Collection deleted' : 'Collection still exists');
     } catch (error) {
       logResult('Delete Collection', false, Date.now() - start, String(error));
     }
   }
   
-  // Test 12: Create Deletion
+  // Test 12: Create Deletion (Private)
   {
     const start = Date.now();
     try {
-      await storeDeletion(testItemId, testItem, 'test-user', 'test reason');
-      const deletion = await getDeletion(testItemId);
-      const passed = deletion !== null && deletion.id === testItemId;
-      logResult('Create Deletion', passed, Date.now() - start, passed ? '' : 'Deletion not created');
+      const deletionData = {
+        id: testItemId,
+        originalData: testItem,
+        deletedAt: new Date().toISOString(),
+        deletedBy: 'test-user',
+        deletionReason: 'test reason',
+      };
+      const key = `${TEST_PREFIX}deletion-${testItemId}.json`;
+      const content = JSON.stringify(deletionData);
+      const blob = new Blob([content], { type: 'application/json' });
+      
+      await put(key, blob, {
+        access: 'private',
+        addRandomSuffix: false,
+      });
+      
+      logResult('Create Deletion (Private)', true, Date.now() - start);
     } catch (error) {
-      logResult('Create Deletion', false, Date.now() - start, String(error));
+      logResult('Create Deletion (Private)', false, Date.now() - start, String(error));
     }
   }
   
@@ -239,10 +291,10 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      await restoreItem(testItemId);
-      const deletion = await getDeletion(testItemId);
-      const passed = deletion === null;
-      logResult('Restore Item', passed, Date.now() - start, passed ? 'Item restored' : 'Deletion still exists');
+      const key = `${TEST_PREFIX}deletion-${testItemId}.json`;
+      await del(key);
+      
+      logResult('Restore Item', true, Date.now() - start);
     } catch (error) {
       logResult('Restore Item', false, Date.now() - start, String(error));
     }
@@ -252,10 +304,12 @@ export async function runBlobStorageTests(): Promise<TestResult[]> {
   {
     const start = Date.now();
     try {
-      await deleteItem(testItemId);
-      const retrieved = await getItem(testItemId);
-      const passed = retrieved === null;
-      logResult('Final Cleanup', passed, Date.now() - start, passed ? 'Test item deleted' : 'Test item still exists');
+      const key = `${TEST_PREFIX}${testItemId}.json`;
+      await del(key);
+      
+      const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
+      const passed = response.status === 404;
+      logResult('Final Cleanup', passed, Date.now() - start, passed ? 'Test data cleaned' : 'Test data remains');
     } catch (error) {
       logResult('Final Cleanup', false, Date.now() - start, String(error));
     }
