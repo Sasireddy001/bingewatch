@@ -162,13 +162,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         .admin-mobile-logo {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 10px;
         }
 
         .admin-mobile-title {
           font-size: 18px;
-          font-weight: bold;
+          font-weight: 700;
           color: #10b981;
+          letter-spacing: -0.5px;
         }
 
         .admin-menu-button {
@@ -176,7 +177,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           border: none;
           color: #ffffff;
           cursor: pointer;
-          padding: 8px;
+          padding: 10px;
+          border-radius: 8px;
+          transition: background-color 0.2s;
+        }
+
+        .admin-menu-button:hover {
+          background-color: rgba(255, 255, 255, 0.1);
         }
 
         .admin-menu-overlay {
@@ -215,18 +222,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 24px;
+          padding: 24px 20px;
           border-bottom: 1px solid #1e293b;
         }
 
         .admin-mobile-menu-title {
           font-size: 20px;
-          font-weight: bold;
+          font-weight: 700;
           color: #10b981;
           margin: 0;
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 10px;
+          letter-spacing: -0.5px;
         }
 
         .admin-close-button {
@@ -234,12 +242,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           border: none;
           color: #ffffff;
           cursor: pointer;
-          padding: 8px;
+          padding: 10px;
+          border-radius: 8px;
+          transition: background-color 0.2s;
+        }
+
+        .admin-close-button:hover {
+          background-color: rgba(255, 255, 255, 0.1);
         }
 
         .admin-mobile-nav {
           flex: 1;
-          padding: 16px;
+          padding: 20px 16px;
           overflow-y: auto;
         }
 
@@ -263,49 +277,54 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         }
 
         .admin-sidebar-header {
-          padding: 24px;
+          padding: 24px 20px;
           border-bottom: 1px solid #1e293b;
         }
 
         .admin-sidebar-header h1 {
           font-size: 20px;
-          font-weight: bold;
+          font-weight: 700;
           color: #10b981;
           margin: 0;
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 10px;
+          letter-spacing: -0.5px;
         }
 
         .admin-sidebar-nav {
           flex: 1;
-          padding: 16px;
+          padding: 20px 16px;
           overflow-y: auto;
         }
 
         .admin-nav-link {
           display: flex;
           align-items: center;
-          gap: 12px;
-          padding: 12px;
-          border-radius: 8px;
+          gap: 14px;
+          padding: 14px 16px;
+          border-radius: 10px;
           color: #94a3b8;
           text-decoration: none;
-          margin-bottom: 4px;
+          margin-bottom: 8px;
           background-color: transparent;
-          transition: all 0.2s;
-          font-size: 14px;
+          transition: all 0.2s ease;
+          font-size: 15px;
           font-weight: 500;
+          border: 1px solid transparent;
         }
 
         .admin-nav-link:hover {
           background-color: #1e293b;
           color: #ffffff;
+          border-color: #334155;
         }
 
         .admin-nav-link.active {
           color: #10b981;
-          background-color: rgba(16, 185, 129, 0.1);
+          background-color: rgba(16, 185, 129, 0.15);
+          border-color: rgba(16, 185, 129, 0.3);
+          font-weight: 600;
         }
 
         .admin-main {
