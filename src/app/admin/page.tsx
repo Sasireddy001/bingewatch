@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
 import { Plus, X, Star, Heart, LayoutDashboard, Database, FolderPlus, Sparkles, Users, BarChart3, RotateCcw } from 'lucide-react';
@@ -18,7 +18,7 @@ import MusicManager from '@/components/admin/MusicManager';
 import EditMedia from '@/components/admin/EditMedia';
 
 function AdminPageContent() {
-  const { addItem, collections, items } = useMediaStore();
+  const { addItem, collections, items, loadCatalog, isLoading, error } = useMediaStoreV2();
   const { uniqueVisitors, mostViewedTitle, mostViewedCollection, lastVisitorTimestamp, resetAnalytics } = useAnalytics();
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -51,8 +51,37 @@ function AdminPageContent() {
     setIsMounted(true);
   }, []);
 
+  // Load catalog on mount
+  useEffect(() => {
+    if (isMounted) {
+      loadCatalog();
+    }
+  }, [isMounted, loadCatalog]);
+
   if (!isMounted) {
     return null;
+  }
+
+  if (isLoading) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
+        <div style={{ color: '#9ca3af', fontSize: 'clamp(14px, 2.5vw, 18px)' }}>Loading catalog...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
+        <div style={{ color: '#ef4444', fontSize: 'clamp(14px, 2.5vw, 18px)' }}>Error: {error}</div>
+        <button 
+          onClick={() => loadCatalog()}
+          style={{ marginTop: '16px', padding: '8px 16px', backgroundColor: '#3b82f6', color: '#ffffff', border: 'none', borderRadius: '8px', cursor: 'pointer' }}
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   const categories: Record<MediaType, string[]> = {

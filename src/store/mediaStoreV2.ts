@@ -1,0 +1,512 @@
+/**
+ * MediaStore V2 - Integrated with Catalog Resolver
+ * 
+ * This version integrates the three-layer persistence model:
+ * - Static Catalog (read-only baseline)
+ * - Persistent Overrides (admin changes to static items)
+ * - Admin-Created Items (full admin control)
+ */
+
+import { create } from 'zustand';
+import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
+import { 
+  resolveCatalog, 
+  getItemById, 
+  isStaticItem, 
+  saveOverride, 
+  softDeleteItem, 
+  restoreItem, 
+  permanentDeleteItem 
+} from '@/lib/catalogResolver';
+import { loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
+import { logActivity } from '@/lib/activityLogger';
+
+// Initial collections
+const initialCollections: Collection[] = [
+  { id: 'masterpieces', name: 'Masterpieces', description: 'Top-rated content', color: '#8b5cf6', icon: '⭐', createdAt: new Date('2020-01-01') },
+  { id: 'watching', name: 'Currently Watching', description: 'In progress', color: '#06b6d4', icon: '▶️', createdAt: new Date('2020-01-01') },
+  { id: 'to-watch', name: 'To Watch', description: 'Planned', color: '#10b981', icon: '📋', createdAt: new Date('2020-01-01') },
+];
+
+interface MediaStoreV2 {
+  items: MediaItem[];
+  collections: Collection[];
+  isLoading: boolean;
+  error: string | null;
+  
+  // Catalog management
+  loadCatalog: () => Promise<void>;
+  reloadCatalog: () => Promise<void>;
+  
+  // CRUD operations
+  addItem: (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  updateItem: (id: string, updates: Partial<MediaItem>) => Promise<void>;
+  deleteItem: (id: string) => Promise<void>;
+  restoreItem: (id: string) => Promise<void>;
+  permanentDeleteItem: (id: string) => Promise<void>;
+  
+  // Favorites
+  toggleFavorite: (id: string) => Promise<void>;
+  
+  // Collections
+  addCollection: (collection: Omit<Collection, 'id' | 'createdAt'>) => Promise<void>;
+  updateCollection: (id: string, updates: Partial<Collection>) => Promise<void>;
+  deleteCollection: (id: string) => Promise<void>;
+  
+  // Filtering
+  filterByType: (type: MediaType) => MediaItem[];
+  filterByStatus: (status: MediaStatus) => MediaItem[];
+  filterByGenre: (genre: string) => MediaItem[];
+  filterByTag: (tag: string) => MediaItem[];
+  filterByCollection: (collectionId: string) => MediaItem[];
+  searchItems: (query: string) => MediaItem[];
+  filterByFavorites: () => MediaItem[];
+  
+  // Statistics
+  getStatistics: () => {
+    totalMovies: number;
+    totalAnime: number;
+    totalSeries: number;
+    totalGames: number;
+    totalMusic: number;
+    totalFavorites: number;
+  };
+  
+  // Export/Import
+  exportToJSON: () => string;
+  importFromJSON: (jsonData: string) => Promise<void>;
+}
+
+// Helper function to sync item to server-side API
+async function syncItemToServer(item: MediaItem): Promise<void> {
+  try {
+    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+    if (!sessionToken) {
+      console.warn('[MediaStoreV2] No session token, skipping server sync');
+      return;
+    }
+
+    const response = await fetch('/api/admin/add-item', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify(item),
+    });
+
+    if (!response.ok) {
+      console.error('[MediaStoreV2] Server sync failed:', response.status);
+      throw new Error(`Server sync failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (!data.success) {
+      console.error('[MediaStoreV2] Server sync failed:', data.error);
+      throw new Error(data.error || 'Server sync failed');
+    }
+  } catch (error) {
+    console.error('[MediaStoreV2] Server sync error:', error);
+    throw error;
+  }
+}
+
+// Helper function to delete item from server-side API
+async function deleteItemFromServer(id: string): Promise<void> {
+  try {
+    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+    if (!sessionToken) {
+      console.warn('[MediaStoreV2] No session token, skipping server delete');
+      return;
+    }
+
+    const response = await fetch('/api/admin/delete-item', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify({ id }),
+    });
+
+    if (!response.ok) {
+      console.error('[MediaStoreV2] Server delete failed:', response.status);
+      throw new Error(`Server delete failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (!data.success) {
+      console.error('[MediaStoreV2] Server delete failed:', data.error);
+      throw new Error(data.error || 'Server delete failed');
+    }
+  } catch (error) {
+    console.error('[MediaStoreV2] Server delete error:', error);
+    throw error;
+  }
+}
+
+// Helper function to get current admin email
+function getAdminEmail(): string {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('adminEmail') || 'unknown';
+  }
+  return 'unknown';
+}
+
+export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
+  items: [],
+  collections: initialCollections,
+  isLoading: false,
+  error: null,
+
+  loadCatalog: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const items = await resolveCatalog();
+      const collections = await loadCollectionsFromSupabase();
+      set({ items, collections: collections.length > 0 ? collections : initialCollections, isLoading: false });
+    } catch (error) {
+      console.error('[MediaStoreV2] Error loading catalog:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to load catalog',
+        isLoading: false 
+      });
+    }
+  },
+
+  reloadCatalog: async () => {
+    await get().loadCatalog();
+  },
+
+  addItem: async (item) => {
+    set({ isLoading: true, error: null });
+    
+    try {
+      // Generate ID
+      const id = `${item.type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      const newItem: MediaItem = {
+        ...item,
+        id,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      // Sync to server
+      await syncItemToServer(newItem);
+      
+      // Log activity
+      await logActivity({
+        action: 'item_added',
+        itemId: id,
+        itemType: item.type,
+        newValues: newItem,
+        performedBy: getAdminEmail(),
+      });
+      
+      // Add to local state
+      set(state => ({
+        items: [...state.items, newItem],
+        isLoading: false,
+      }));
+    } catch (error) {
+      console.error('[MediaStoreV2] Error adding item:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to add item',
+        isLoading: false 
+      });
+      throw error;
+    }
+  },
+
+  updateItem: async (id, updates) => {
+    set({ isLoading: true, error: null });
+    
+    try {
+      const state = get();
+      const existingItem = state.items.find(item => item.id === id);
+      
+      if (!existingItem) {
+        throw new Error('Item not found');
+      }
+
+      // Calculate changed fields
+      const changedFields = Object.keys(updates).filter(key => {
+        const existingValue = (existingItem as any)[key];
+        const newValue = updates[key];
+        return JSON.stringify(existingValue) !== JSON.stringify(newValue);
+      });
+
+      const updatedItem: MediaItem = {
+        ...existingItem,
+        ...updates,
+        updatedAt: new Date(),
+      };
+
+      // Check if it's a static item
+      if (isStaticItem(id)) {
+        // Save override for static items
+        await saveOverride(id, updates);
+      } else {
+        // Sync admin-created item to server
+        await syncItemToServer(updatedItem);
+      }
+
+      // Log activity
+      if (changedFields.length > 0) {
+        await logActivity({
+          action: 'item_edited',
+          itemId: id,
+          itemType: existingItem.type,
+          changedFields,
+          previousValues: changedFields.reduce((acc, key) => {
+            acc[key] = (existingItem as any)[key];
+            return acc;
+          }, {} as any),
+          newValues: changedFields.reduce((acc, key) => {
+            acc[key] = updates[key];
+            return acc;
+          }, {} as any),
+          performedBy: getAdminEmail(),
+        });
+      }
+
+      // Update local state
+      set(state => ({
+        items: state.items.map(item => item.id === id ? updatedItem : item),
+        isLoading: false,
+      }));
+    } catch (error) {
+      console.error('[MediaStoreV2] Error updating item:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to update item',
+        isLoading: false 
+      });
+      throw error;
+    }
+  },
+
+  deleteItem: async (id) => {
+    set({ isLoading: true, error: null });
+    
+    try {
+      const state = get();
+      const existingItem = state.items.find(item => item.id === id);
+      
+      if (!existingItem) {
+        throw new Error('Item not found');
+      }
+
+      // Log activity before deletion
+      await logActivity({
+        action: 'item_deleted',
+        itemId: id,
+        itemType: existingItem.type,
+        previousValues: existingItem,
+        performedBy: getAdminEmail(),
+      });
+
+      // Check if it's a static item
+      if (isStaticItem(id)) {
+        // Soft delete static items
+        await softDeleteItem(id, getAdminEmail());
+      } else {
+        // Delete admin-created item from server
+        await deleteItemFromServer(id);
+      }
+
+      // Remove from local state
+      set(state => ({
+        items: state.items.filter(item => item.id !== id),
+        isLoading: false,
+      }));
+    } catch (error) {
+      console.error('[MediaStoreV2] Error deleting item:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to delete item',
+        isLoading: false 
+      });
+      throw error;
+    }
+  },
+
+  restoreItem: async (id) => {
+    set({ isLoading: true, error: null });
+    
+    try {
+      await restoreItem(id);
+      
+      // Reload catalog to get restored item
+      await get().loadCatalog();
+    } catch (error) {
+      console.error('[MediaStoreV2] Error restoring item:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to restore item',
+        isLoading: false 
+      });
+      throw error;
+    }
+  },
+
+  permanentDeleteItem: async (id) => {
+    set({ isLoading: true, error: null });
+    
+    try {
+      await permanentDeleteItem(id);
+      
+      // Remove from local state
+      set(state => ({
+        items: state.items.filter(item => item.id !== id),
+        isLoading: false,
+      }));
+    } catch (error) {
+      console.error('[MediaStoreV2] Error permanently deleting item:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to permanently delete item',
+        isLoading: false 
+      });
+      throw error;
+    }
+  },
+
+  toggleFavorite: async (id) => {
+    const state = get();
+    const item = state.items.find(item => item.id === id);
+    
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    await get().updateItem(id, { isFavorite: !item.isFavorite });
+  },
+
+  addCollection: async (collection) => {
+    const id = `collection-${Date.now()}`;
+    const newCollection: Collection = {
+      ...collection,
+      id,
+      createdAt: new Date(),
+    };
+
+    set(state => ({
+      collections: [...state.collections, newCollection],
+    }));
+  },
+
+  updateCollection: async (id, updates) => {
+    set(state => ({
+      collections: state.collections.map(col => 
+        col.id === id ? { ...col, ...updates } : col
+      ),
+    }));
+  },
+
+  deleteCollection: async (id) => {
+    set(state => ({
+      collections: state.collections.filter(col => col.id !== id),
+    }));
+  },
+
+  filterByType: (type) => {
+    return get().items.filter(item => item.type === type);
+  },
+
+  filterByStatus: (status) => {
+    return get().items.filter(item => item.status === status);
+  },
+
+  filterByGenre: (genre) => {
+    return get().items.filter(item => 
+      item.genres.some(g => g.toLowerCase() === genre.toLowerCase())
+    );
+  },
+
+  filterByTag: (tag) => {
+    return get().items.filter(item => 
+      item.tags.some(t => t.toLowerCase() === tag.toLowerCase())
+    );
+  },
+
+  filterByCollection: (collectionId) => {
+    return get().items.filter(item => 
+      item.collections.includes(collectionId)
+    );
+  },
+
+  searchItems: (query) => {
+    const lowerQuery = query.toLowerCase();
+    return get().items.filter(item =>
+      item.title.toLowerCase().includes(lowerQuery) ||
+      item.description.toLowerCase().includes(lowerQuery) ||
+      item.category.toLowerCase().includes(lowerQuery) ||
+      item.genres.some(g => g.toLowerCase().includes(lowerQuery)) ||
+      item.tags.some(t => t.toLowerCase().includes(lowerQuery))
+    );
+  },
+
+  filterByFavorites: () => {
+    return get().items.filter(item => item.isFavorite);
+  },
+
+  getStatistics: () => {
+    const items = get().items;
+    
+    return {
+      totalMovies: items.filter(item => item.type === 'movie').length,
+      totalAnime: items.filter(item => item.type === 'anime').length,
+      totalSeries: items.filter(item => item.type === 'series').length,
+      totalGames: items.filter(item => item.type === 'game').length,
+      totalMusic: items.filter(item => item.type === 'music').length,
+      totalFavorites: items.filter(item => item.isFavorite).length,
+    };
+  },
+
+  exportToJSON: () => {
+    const state = get();
+    return JSON.stringify({
+      items: state.items,
+      collections: state.collections,
+      exportedAt: new Date().toISOString(),
+    }, null, 2);
+  },
+
+  importFromJSON: async (jsonData) => {
+    set({ isLoading: true, error: null });
+    
+    try {
+      const data = JSON.parse(jsonData);
+      
+      if (!data.items || !Array.isArray(data.items)) {
+        throw new Error('Invalid JSON format: missing items array');
+      }
+
+      // Add all items
+      for (const item of data.items) {
+        const { id, createdAt, updatedAt, ...itemData } = item;
+        await get().addItem(itemData);
+      }
+
+      // Import collections if present
+      if (data.collections && Array.isArray(data.collections)) {
+        for (const collection of data.collections) {
+          const { id, createdAt, ...collectionData } = collection;
+          await get().addCollection(collectionData);
+        }
+      }
+
+      set({ isLoading: false });
+    } catch (error) {
+      console.error('[MediaStoreV2] Error importing JSON:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to import JSON',
+        isLoading: false 
+      });
+      throw error;
+    }
+  },
+}));
+
+// Initialize catalog on mount
+if (typeof window !== 'undefined') {
+  useMediaStoreV2.getState().loadCatalog();
+}
