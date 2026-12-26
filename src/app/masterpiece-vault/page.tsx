@@ -20,7 +20,7 @@ export default function MasterpieceVaultPage() {
     return null;
   }
 
-  const masterpieces = items.filter((item) => item.collections && item.collections.includes('Masterpieces'));
+  const masterpieces = items.filter((item) => (item.collections || []).includes('Masterpieces'));
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>

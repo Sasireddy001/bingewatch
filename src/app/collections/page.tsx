@@ -22,7 +22,7 @@ export default function CollectionsPage() {
   // Use actual collections from the store
   const allCollections = collections.map(collection => ({
     ...collection,
-    items: items.filter(item => item.collections && item.collections.includes(collection.name))
+    items: items.filter(item => (item.collections || []).includes(collection.name))
   }));
 
   return (

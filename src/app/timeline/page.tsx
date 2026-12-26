@@ -10,14 +10,14 @@ export default function TimelinePage() {
   
   // Sort items by release year (or created date if no release year)
   const sortedItems = [...items].sort((a, b) => {
-    const yearA = a.releaseYear || new Date(a.createdAt).getFullYear();
-    const yearB = b.releaseYear || new Date(b.createdAt).getFullYear();
+    const yearA = a.releaseYear || (a.createdAt ? new Date(a.createdAt).getFullYear() : 0);
+    const yearB = b.releaseYear || (b.createdAt ? new Date(b.createdAt).getFullYear() : 0);
     return yearB - yearA;
   });
 
   // Group items by year
   const itemsByYear = sortedItems.reduce((acc: any, item: any) => {
-    const year = item.releaseYear || new Date(item.createdAt).getFullYear();
+    const year = item.releaseYear || (item.createdAt ? new Date(item.createdAt).getFullYear() : 0);
     if (!acc[year]) {
       acc[year] = [];
     }

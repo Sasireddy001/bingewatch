@@ -31,7 +31,7 @@ export default function StatisticsPage() {
   // Top genres
   const genreCounts: Record<string, number> = {};
   items.forEach((item) => {
-    item.genres.forEach((genre) => {
+    (item.genres || []).forEach((genre) => {
       genreCounts[genre] = (genreCounts[genre] || 0) + 1;
     });
   });

@@ -42,7 +42,7 @@ export default function CollectionDetailPage() {
   }
 
   // Filter items by collection name
-  const collectionItems = items.filter(item => item.collections && item.collections.includes(collection.name));
+  const collectionItems = items.filter(item => (item.collections || []).includes(collection.name));
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
