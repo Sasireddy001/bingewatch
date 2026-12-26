@@ -35,23 +35,23 @@ export default function MusicPage() {
     });
   };
 
-  const expandAll = () => {
-    setExpandedArtists(new Set(artists));
-  };
-
   const collapseAll = () => {
     setExpandedArtists(new Set());
   };
 
   // Group by artist
   const artistsMap = music.reduce((acc, item) => {
-    const artist = item.tags[0] || 'Unknown';
+    const artist = item.tags?.[0] || 'Unknown';
     if (!acc[artist]) acc[artist] = [];
     acc[artist].push(item);
     return acc;
   }, {} as Record<string, typeof music>);
 
   const artists = Object.keys(artistsMap).sort();
+
+  const expandAll = () => {
+    setExpandedArtists(new Set(artists));
+  };
   const totalSongs = music.length;
   const totalArtists = artists.length;
 

@@ -16,14 +16,12 @@ export default function MusicDetailPage() {
   const { playTrack } = useAudioPlayerStore();
   const item = items.find((i) => i.id === params.id);
 
-  const [isFavorite, setIsFavorite] = useState(item?.isFavorite || false);
-
   const handlePlay = () => {
     if (!item) return;
-    
+
     // Use deterministic URL if no audioAssetId
     const audioUrl = item.audioAssetId || `/api/audio/${item.id}.mp3`;
-    
+
     console.log('[MusicDetailPage] Playing track:', item.title, 'with URL:', audioUrl);
     playTrack({ ...item, audioAssetId: audioUrl });
   };
@@ -44,8 +42,7 @@ export default function MusicDetailPage() {
   }
 
   const toggleFavorite = async () => {
-    setIsFavorite(!isFavorite);
-    await updateItem(item.id, { isFavorite: !isFavorite });
+    await updateItem(item.id, { isFavorite: !item.isFavorite });
   };
 
   return (
@@ -174,18 +171,18 @@ export default function MusicDetailPage() {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        backgroundColor: isFavorite ? '#ef4444' : '#171717',
-                        color: isFavorite ? '#ffffff' : '#9ca3af',
+                        backgroundColor: item.isFavorite ? '#ef4444' : '#171717',
+                        color: item.isFavorite ? '#ffffff' : '#9ca3af',
                         transition: 'all 0.2s'
                       }}
                       onMouseEnter={(e) => {
-                        if (!isFavorite) e.currentTarget.style.backgroundColor = '#262626';
+                        if (!item.isFavorite) e.currentTarget.style.backgroundColor = '#262626';
                       }}
                       onMouseLeave={(e) => {
-                        if (!isFavorite) e.currentTarget.style.backgroundColor = '#171717';
+                        if (!item.isFavorite) e.currentTarget.style.backgroundColor = '#171717';
                       }}
                     >
-                      <Heart style={{ width: '20px', height: '20px', fill: isFavorite ? 'currentColor' : 'none' }} />
+                      <Heart style={{ width: '20px', height: '20px', fill: item.isFavorite ? 'currentColor' : 'none' }} />
                     </button>
                   </div>
                 </motion.div>

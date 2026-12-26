@@ -21,7 +21,6 @@ export default function MovieDetailPage() {
   }
 
   const item = items?.find((i: any) => i?.id === id);
-  const [isFavorite, setIsFavorite] = useState(item?.isFavorite || false);
 
   if (!item) {
     return (
@@ -35,8 +34,7 @@ export default function MovieDetailPage() {
   }
 
   const toggleFavorite = async () => {
-    setIsFavorite(!isFavorite);
-    await updateItem(item.id, { isFavorite: !isFavorite });
+    await updateItem(item.id, { isFavorite: !item.isFavorite });
   };
 
   return (
@@ -44,7 +42,7 @@ export default function MovieDetailPage() {
       item={item}
       mediaType="movie"
       onToggleFavorite={toggleFavorite}
-      isFavorite={isFavorite}
+      isFavorite={item.isFavorite || false}
       backLink="/movies"
       backLabel="Movies"
     />

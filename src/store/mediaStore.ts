@@ -11,65 +11,53 @@ import { syncCollections as syncCollectionsToBlob, loadCollections as loadCollec
 
 // Helper function to sync item to server-side API
 async function syncItemToServer(item: MediaItem): Promise<void> {
-  try {
-    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
-    if (!sessionToken) {
-      console.warn('[MediaStore] No session token, skipping server sync');
-      return;
-    }
+  const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+  if (!sessionToken) {
+    throw new Error('No session token');
+  }
 
-    const response = await fetch('/api/admin/add-item', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${sessionToken}`,
-      },
-      body: JSON.stringify(item),
-    });
+  const response = await fetch('/api/admin/add-item', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionToken}`,
+    },
+    body: JSON.stringify(item),
+  });
 
-    if (!response.ok) {
-      console.error('[MediaStore] Server sync failed:', response.status);
-      return;
-    }
+  if (!response.ok) {
+    throw new Error(`Server sync failed: ${response.status}`);
+  }
 
-    const data = await response.json();
-    if (!data.success) {
-      console.error('[MediaStore] Server sync failed:', data.error);
-    }
-  } catch (error) {
-    console.error('[MediaStore] Server sync error:', error);
+  const data = await response.json();
+  if (!data.success) {
+    throw new Error(data.error || 'Server sync failed');
   }
 }
 
 // Helper function to delete item from server-side API
 async function deleteItemFromServer(id: string): Promise<void> {
-  try {
-    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
-    if (!sessionToken) {
-      console.warn('[MediaStore] No session token, skipping server delete');
-      return;
-    }
+  const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+  if (!sessionToken) {
+    throw new Error('No session token');
+  }
 
-    const response = await fetch('/api/admin/delete-item', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${sessionToken}`,
-      },
-      body: JSON.stringify({ id }),
-    });
+  const response = await fetch('/api/admin/delete-item', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${sessionToken}`,
+    },
+    body: JSON.stringify({ id }),
+  });
 
-    if (!response.ok) {
-      console.error('[MediaStore] Server delete failed:', response.status);
-      return;
-    }
+  if (!response.ok) {
+    throw new Error(`Server delete failed: ${response.status}`);
+  }
 
-    const data = await response.json();
-    if (!data.success) {
-      console.error('[MediaStore] Server delete failed:', data.error);
-    }
-  } catch (error) {
-    console.error('[MediaStore] Server delete error:', error);
+  const data = await response.json();
+  if (!data.success) {
+    throw new Error(data.error || 'Server delete failed');
   }
 }
 
@@ -5989,15 +5977,15 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
   },
   
   filterByGenre: (genre) => {
-    return get().items.filter((item) => item.genres.includes(genre));
+    return get().items.filter((item) => (item.genres || []).includes(genre));
   },
   
   filterByTag: (tag) => {
-    return get().items.filter((item) => item.tags.includes(tag));
+    return get().items.filter((item) => (item.tags || []).includes(tag));
   },
   
   filterByCollection: (collectionId) => {
-    return get().items.filter((item) => item.collections.includes(collectionId));
+    return get().items.filter((item) => (item.collections || []).includes(collectionId));
   },
   
   searchItems: (query) => {

@@ -33,13 +33,13 @@ export default function AnimePage() {
   const anime = filterByType('anime');
 
   // Get unique values for filters (normalized)
-  const genres = [...new Set(anime.flatMap(item => item.genres))];
-  const studios = [...new Set(anime.map(item => item.tags[0] || 'Unknown'))].filter(s => s !== 'Unknown');
-  const languages = [...new Set(anime.map(item => normalizeLanguage(item.language)))].filter(l => l !== 'Unknown' && l !== '');
+  const genres = [...new Set(anime.flatMap(item => item.genres || []))];
+  const studios = [...new Set(anime.map(item => item.tags?.[0] || 'Unknown'))].filter(s => s !== 'Unknown');
+  const languages = [...new Set(anime.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
 
   // Group by studio
   const studiosMap = anime.reduce((acc, item) => {
-    const studio = item.tags[0] || 'Unknown';
+    const studio = item.tags?.[0] || 'Unknown';
     if (!acc[studio]) acc[studio] = [];
     acc[studio].push(item);
     return acc;
@@ -47,7 +47,7 @@ export default function AnimePage() {
 
   // Group by genre
   const genresMap = anime.reduce((acc, item) => {
-    item.genres.forEach(genre => {
+    (item.genres || []).forEach(genre => {
       if (!acc[genre]) acc[genre] = [];
       acc[genre].push(item);
     });

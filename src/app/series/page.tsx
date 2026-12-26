@@ -33,13 +33,13 @@ export default function SeriesPage() {
   const series = filterByType('series');
 
   // Get unique values for filters (normalized)
-  const genres = [...new Set(series.flatMap(item => item.genres))];
-  const networks = [...new Set(series.map(item => item.tags[0] || 'Unknown'))].filter(n => n !== 'Unknown');
-  const languages = [...new Set(series.map(item => normalizeLanguage(item.language)))].filter(l => l !== 'Unknown' && l !== '');
+  const genres = [...new Set(series.flatMap(item => item.genres || []))];
+  const networks = [...new Set(series.map(item => item.tags?.[0] || 'Unknown'))].filter(n => n !== 'Unknown');
+  const languages = [...new Set(series.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
 
   // Group by network
   const networksMap = series.reduce((acc, item) => {
-    const network = item.tags[0] || 'Unknown';
+    const network = item.tags?.[0] || 'Unknown';
     if (!acc[network]) acc[network] = [];
     acc[network].push(item);
     return acc;
@@ -47,7 +47,7 @@ export default function SeriesPage() {
 
   // Group by genre
   const genresMap = series.reduce((acc, item) => {
-    item.genres.forEach(genre => {
+    (item.genres || []).forEach(genre => {
       if (!acc[genre]) acc[genre] = [];
       acc[genre].push(item);
     });

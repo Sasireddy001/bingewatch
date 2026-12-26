@@ -13,8 +13,6 @@ export default function GameDetailPage() {
   const { items, updateItem } = useMediaStore();
   const item = items.find((i) => i.id === params.id);
 
-  const [isFavorite, setIsFavorite] = useState(item?.isFavorite || false);
-
   if (!item) {
     return (
       <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
@@ -31,8 +29,7 @@ export default function GameDetailPage() {
   }
 
   const toggleFavorite = async () => {
-    setIsFavorite(!isFavorite);
-    await updateItem(item.id, { isFavorite: !isFavorite });
+    await updateItem(item.id, { isFavorite: !item.isFavorite });
   };
 
   return (
@@ -133,13 +130,13 @@ export default function GameDetailPage() {
                     <button
                       onClick={toggleFavorite}
                       className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                        isFavorite
+                        item.isFavorite
                           ? 'bg-[var(--color-accent-500)] text-[var(--text-primary)]'
                           : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                       }`}
                       style={{ fontFamily: 'var(--font-body)' }}
                     >
-                      <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+                      <Heart className={`w-5 h-5 ${item.isFavorite ? 'fill-current' : ''}`} />
                     </button>
                   </div>
                 </motion.div>

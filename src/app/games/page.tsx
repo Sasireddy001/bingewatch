@@ -37,7 +37,7 @@ export default function GamesPage() {
       case 'year':
         return (b.releaseYear || 0) - (a.releaseYear || 0);
       case 'genre':
-        return (a.genres[0] || '').localeCompare(b.genres[0] || '');
+        return (a.genres?.[0] || '').localeCompare(b.genres?.[0] || '');
       case 'recent':
       default:
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();

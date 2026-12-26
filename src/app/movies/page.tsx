@@ -33,13 +33,13 @@ export default function MoviesPage() {
   const movies = filterByType('movie');
 
   // Get unique values for filters (normalized)
-  const genres = [...new Set(movies.flatMap(item => item.genres))];
-  const directors = [...new Set(movies.map(item => item.tags[0] || 'Unknown'))].filter(d => d !== 'Unknown');
-  const languages = [...new Set(movies.map(item => normalizeLanguage(item.language)))].filter(l => l !== 'Unknown' && l !== '');
+  const genres = [...new Set(movies.flatMap(item => item.genres || []))];
+  const directors = [...new Set(movies.map(item => item.tags?.[0] || 'Unknown'))].filter(d => d !== 'Unknown');
+  const languages = [...new Set(movies.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
 
   // Group by director
   const directorsMap = movies.reduce((acc, item) => {
-    const director = item.tags[0] || 'Unknown';
+    const director = item.tags?.[0] || 'Unknown';
     if (!acc[director]) acc[director] = [];
     acc[director].push(item);
     return acc;
