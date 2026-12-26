@@ -43,129 +43,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0a0a0a' }}>
-      {/* Desktop Sidebar */}
-      <aside style={{
-        width: '260px',
-        backgroundColor: '#0f172a',
-        borderRight: '1px solid #1e293b',
-        display: 'none',
-        flexDirection: 'column',
-        position: 'fixed',
-        left: 0,
-        top: 0,
-        bottom: 0,
-        zIndex: 40,
-        '@media (min-width: 1024px)': {
-          display: 'flex',
-        },
-      }}>
-        {/* Logo */}
-        <div style={{
-          padding: '24px',
-          borderBottom: '1px solid #1e293b',
-        }}>
-          <h1 style={{
-            fontSize: '20px',
-            fontWeight: 'bold',
-            color: '#10b981',
-            margin: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}>
-            <Database style={{ width: '24px', height: '24px' }} />
-            SasiHub Admin
-          </h1>
-        </div>
-
-        {/* Navigation */}
-        <nav style={{
-          flex: 1,
-          padding: '16px',
-          overflowY: 'auto',
-        }}>
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px',
-                  borderRadius: '8px',
-                  color: isActive ? '#10b981' : '#94a3b8',
-                  textDecoration: 'none',
-                  marginBottom: '4px',
-                  backgroundColor: isActive ? 'rgba(16, 185, 129, 0.1)' : 'transparent',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.backgroundColor = '#1e293b';
-                    e.currentTarget.style.color = '#ffffff';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.color = '#94a3b8';
-                  }
-                }}
-              >
-                <item.icon style={{ width: '20px', height: '20px' }} />
-                <span style={{ fontSize: '14px', fontWeight: 500 }}>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </aside>
-
+    <div className="admin-layout">
       {/* Mobile Header */}
-      <header style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: '64px',
-        backgroundColor: '#0f172a',
-        borderBottom: '1px solid #1e293b',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 16px',
-        zIndex: 50,
-        '@media (min-width: 1024px)': {
-          display: 'none',
-        },
-      }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}>
+      <header className="admin-mobile-header">
+        <div className="admin-mobile-logo">
           <Database style={{ width: '24px', height: '24px', color: '#10b981' }} />
-          <span style={{
-            fontSize: '18px',
-            fontWeight: 'bold',
-            color: '#10b981',
-          }}>
-            SasiHub Admin
-          </span>
+          <span className="admin-mobile-title">SasiHub Admin</span>
         </div>
 
         <button
           onClick={() => setIsMobileMenuOpen(true)}
-          style={{
-            backgroundColor: 'transparent',
-            border: 'none',
-            color: '#ffffff',
-            cursor: 'pointer',
-            padding: '8px',
-          }}
+          className="admin-menu-button"
         >
           <Menu style={{ width: '24px', height: '24px' }} />
         </button>
@@ -175,73 +63,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {isMobileMenuOpen && (
         <div
           onClick={() => setIsMobileMenuOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
-            zIndex: 60,
-          }}
+          className="admin-menu-overlay"
         />
       )}
 
       {/* Mobile Menu */}
-      <div style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        bottom: 0,
-        width: '280px',
-        backgroundColor: '#0f172a',
-        borderRight: '1px solid #1e293b',
-        zIndex: 70,
-        transform: isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)',
-        transition: 'transform 0.3s ease',
-        display: 'flex',
-        flexDirection: 'column',
-        '@media (min-width: 1024px)': {
-          display: 'none',
-        },
-      }}>
-        {/* Mobile Header */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '24px',
-          borderBottom: '1px solid #1e293b',
-        }}>
-          <h1 style={{
-            fontSize: '20px',
-            fontWeight: 'bold',
-            color: '#10b981',
-            margin: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}>
+      <div className={`admin-mobile-menu ${isMobileMenuOpen ? 'open' : ''}`}>
+        <div className="admin-mobile-menu-header">
+          <h1 className="admin-mobile-menu-title">
             <Database style={{ width: '24px', height: '24px' }} />
             Admin
           </h1>
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            style={{
-              backgroundColor: 'transparent',
-              border: 'none',
-              color: '#ffffff',
-              cursor: 'pointer',
-              padding: '8px',
-            }}
+            className="admin-close-button"
           >
             <X style={{ width: '24px', height: '24px' }} />
           </button>
         </div>
 
-        {/* Mobile Navigation */}
-        <nav style={{
-          flex: 1,
-          padding: '16px',
-          overflowY: 'auto',
-        }}>
+        <nav className="admin-mobile-nav">
           {navItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
             return (
@@ -249,39 +90,237 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px',
-                  borderRadius: '8px',
-                  color: isActive ? '#10b981' : '#94a3b8',
-                  textDecoration: 'none',
-                  marginBottom: '4px',
-                  backgroundColor: isActive ? 'rgba(16, 185, 129, 0.1)' : 'transparent',
-                  transition: 'all 0.2s',
-                }}
+                className={`admin-nav-link ${isActive ? 'active' : ''}`}
               >
                 <item.icon style={{ width: '20px', height: '20px' }} />
-                <span style={{ fontSize: '14px', fontWeight: 500 }}>{item.label}</span>
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
       </div>
 
+      {/* Desktop Sidebar */}
+      <aside className="admin-sidebar">
+        <div className="admin-sidebar-header">
+          <h1>
+            <Database style={{ width: '24px', height: '24px', color: '#10b981' }} />
+            SasiHub Admin
+          </h1>
+        </div>
+
+        <nav className="admin-sidebar-nav">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`admin-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <item.icon style={{ width: '20px', height: '20px' }} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
       {/* Main Content */}
-      <main style={{
-        flex: 1,
-        marginLeft: 0,
-        paddingTop: '64px',
-        '@media (min-width: 1024px)': {
-          marginLeft: '260px',
-          paddingTop: 0,
-        },
-      }}>
+      <main className="admin-main">
         {children}
       </main>
+
+      <style jsx>{`
+        .admin-layout {
+          display: flex;
+          min-height: 100vh;
+          background-color: #0a0a0a;
+        }
+
+        .admin-mobile-header {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 64px;
+          background-color: #0f172a;
+          border-bottom: 1px solid #1e293b;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 16px;
+          z-index: 50;
+        }
+
+        @media (min-width: 1024px) {
+          .admin-mobile-header {
+            display: none;
+          }
+        }
+
+        .admin-mobile-logo {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .admin-mobile-title {
+          font-size: 18px;
+          font-weight: bold;
+          color: #10b981;
+        }
+
+        .admin-menu-button {
+          background-color: transparent;
+          border: none;
+          color: #ffffff;
+          cursor: pointer;
+          padding: 8px;
+        }
+
+        .admin-menu-overlay {
+          position: fixed;
+          inset: 0;
+          background-color: rgba(0, 0, 0, 0.8);
+          z-index: 60;
+        }
+
+        .admin-mobile-menu {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: 280px;
+          background-color: #0f172a;
+          border-right: 1px solid #1e293b;
+          z-index: 70;
+          transform: translateX(-100%);
+          transition: transform 0.3s ease;
+          display: flex;
+          flex-direction: column;
+        }
+
+        @media (min-width: 1024px) {
+          .admin-mobile-menu {
+            display: none;
+          }
+        }
+
+        .admin-mobile-menu.open {
+          transform: translateX(0);
+        }
+
+        .admin-mobile-menu-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 24px;
+          border-bottom: 1px solid #1e293b;
+        }
+
+        .admin-mobile-menu-title {
+          font-size: 20px;
+          font-weight: bold;
+          color: #10b981;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .admin-close-button {
+          background-color: transparent;
+          border: none;
+          color: #ffffff;
+          cursor: pointer;
+          padding: 8px;
+        }
+
+        .admin-mobile-nav {
+          flex: 1;
+          padding: 16px;
+          overflow-y: auto;
+        }
+
+        .admin-sidebar {
+          width: 260px;
+          background-color: #0f172a;
+          border-right: 1px solid #1e293b;
+          display: none;
+          flex-direction: column;
+          position: fixed;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          z-index: 40;
+        }
+
+        @media (min-width: 1024px) {
+          .admin-sidebar {
+            display: flex;
+          }
+        }
+
+        .admin-sidebar-header {
+          padding: 24px;
+          border-bottom: 1px solid #1e293b;
+        }
+
+        .admin-sidebar-header h1 {
+          font-size: 20px;
+          font-weight: bold;
+          color: #10b981;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .admin-sidebar-nav {
+          flex: 1;
+          padding: 16px;
+          overflow-y: auto;
+        }
+
+        .admin-nav-link {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px;
+          border-radius: 8px;
+          color: #94a3b8;
+          text-decoration: none;
+          margin-bottom: 4px;
+          background-color: transparent;
+          transition: all 0.2s;
+          font-size: 14px;
+          font-weight: 500;
+        }
+
+        .admin-nav-link:hover {
+          background-color: #1e293b;
+          color: #ffffff;
+        }
+
+        .admin-nav-link.active {
+          color: #10b981;
+          background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .admin-main {
+          flex: 1;
+          margin-left: 0;
+          padding-top: 64px;
+        }
+
+        @media (min-width: 1024px) {
+          .admin-main {
+            margin-left: 260px;
+            padding-top: 0;
+          }
+        }
+      `}</style>
     </div>
   );
 }

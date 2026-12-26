@@ -57,7 +57,7 @@ export default function EditItem() {
         releaseYear: foundItem.releaseYear,
         status: foundItem.status,
         personalRating: foundItem.personalRating || 0,
-        personalReview: foundItem.personReview || '',
+        personalReview: foundItem.personalReview || '',
         whyItMattered: foundItem.whyItMattered || '',
         isFavorite: foundItem.isFavorite,
         language: foundItem.language || '',

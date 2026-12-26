@@ -224,10 +224,7 @@ export default function AdminOverview() {
                   alignItems: 'center',
                   gap: '16px',
                   padding: '12px',
-                  borderBottom: '1px solid #1e293b',
-                }}
-                style={{
-                  ...(items.slice(0, 5).indexOf(item) === items.slice(0, 5).length - 1 ? { borderBottom: 'none' } : {}),
+                  borderBottom: items.slice(0, 5).indexOf(item) === items.slice(0, 5).length - 1 ? 'none' : '1px solid #1e293b',
                 }}
               >
                 {item.poster && (

@@ -244,7 +244,7 @@ export default function MediaLibrary() {
 
         {/* Favorite Filter */}
         <select
-          value={filterFavorite}
+          value={filterFavorite === 'all' ? 'all' : filterFavorite ? 'true' : 'false'}
           onChange={(e) => setFilterFavorite(e.target.value === 'all' ? 'all' : e.target.value === 'true')}
           style={{
             backgroundColor: '#0f172a',

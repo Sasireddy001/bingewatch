@@ -29,6 +29,7 @@ export default function AddItem() {
     runtime: 0,
     tags: [] as string[],
     collections: [] as string[],
+    watchHistory: [] as any[],
   });
 
   const categories: Record<MediaType, string[]> = {
@@ -81,7 +82,6 @@ export default function AddItem() {
       poster: result.poster_path || result.image || '',
       banner: result.backdrop_path || '',
       releaseYear: result.release_date ? new Date(result.release_date).getFullYear() : formData.releaseYear,
-      providerMetadata: result,
     });
   };
 
