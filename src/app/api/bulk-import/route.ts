@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { MediaItem } from '@/types/media';
 import { validateSession } from '@/lib/session';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { 
+  storeItem, 
+  listItems as listBlobItems,
+  isConfigured as blobIsConfigured 
+} from '@/lib/blobStorage';
 
 interface ImportItem {
   title: string;
@@ -64,33 +64,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid items array' }, { status: 400 });
     }
 
-    // Check if Supabase is configured
-    if (!supabaseUrl || !supabaseAnonKey) {
+    // Check if Vercel Blob is configured
+    if (!blobIsConfigured()) {
       return NextResponse.json({ 
-        error: 'Supabase not configured',
-        details: 'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY must be set'
+        error: 'Vercel Blob not configured',
+        details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
       }, { status: 500 });
     }
 
-    // Use service role key for server-side writes (bypasses RLS)
-    // Fall back to anon key for local development
-    const supabase = supabaseServiceKey 
-      ? createClient(supabaseUrl, supabaseServiceKey)
-      : createClient(supabaseUrl, supabaseAnonKey);
-
-    // Step 1: Load existing items from Supabase for duplicate detection
-    const { data: existingSupabaseItems, error: loadError } = await supabase
-      .from('media_items')
-      .select('id, title, releaseYear, type');
-
-    if (loadError) {
-      console.error('[BulkImport] Error loading existing items:', loadError);
-      return NextResponse.json({ 
-        error: 'Failed to load existing items from Supabase',
-        details: loadError.message
-      }, { status: 500 });
-    }
-
+    // Step 1: Load existing items from Blob for duplicate detection
+    const existingBlobItems = await listBlobItems();
+    
     // Step 2: Load showcase items for duplicate detection
     const { showcaseItemsForMigration } = await import('@/store/mediaStore');
     const showcaseItems = showcaseItemsForMigration || [];
@@ -98,8 +82,8 @@ export async function POST(request: Request) {
     // Step 3: Build combined existing items set
     const existingItems = new Map<string, { title: string; releaseYear: number; type: string }>();
     
-    // Add Supabase items
-    (existingSupabaseItems || []).forEach((item: any) => {
+    // Add Blob items
+    existingBlobItems.forEach((item: any) => {
       const key = `${item.title.toLowerCase()}-${item.releaseYear}-${item.type}`;
       existingItems.set(key, {
         title: item.title,
@@ -195,7 +179,7 @@ export async function POST(request: Request) {
       });
     }
 
-    // Step 6: Insert items into Supabase with per-item tracking
+    // Step 6: Insert items into Vercel Blob with per-item tracking
     const insertErrors: Array<{ title: string; error: string }> = [];
     let itemsAdded = 0;
 
@@ -226,19 +210,8 @@ export async function POST(request: Request) {
           updatedAt: new Date().toISOString()
         };
 
-        const { error: insertError } = await supabase
-          .from('media_items')
-          .insert(newItem);
-
-        if (insertError) {
-          console.error('[BulkImport] Error inserting item:', item.title, insertError);
-          insertErrors.push({
-            title: item.title,
-            error: insertError.message
-          });
-        } else {
-          itemsAdded++;
-        }
+        await storeItem(newItem.id, newItem);
+        itemsAdded++;
       } catch (error) {
         console.error('[BulkImport] Exception inserting item:', item.title, error);
         insertErrors.push({
