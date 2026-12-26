@@ -292,7 +292,7 @@ export default function EditItem() {
               padding: '12px',
               borderRadius: '8px',
               fontSize: '14px',
-              outline: none',
+              outline: 'none',
             }}
           />
         </div>
