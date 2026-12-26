@@ -8,12 +8,21 @@ export async function POST(request: Request) {
   try {
     const { email, password } = await request.json();
 
+    console.log('[AdminLogin] Login attempt received');
+    console.log('[AdminLogin] Email provided:', email);
+    console.log('[AdminLogin] ADMIN_EMAIL configured:', !!ADMIN_EMAIL);
+    console.log('[AdminLogin] ADMIN_EMAIL value:', ADMIN_EMAIL);
+    console.log('[AdminLogin] ADMIN_PASSWORD configured:', !!ADMIN_PASSWORD);
+
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
+      console.error('[AdminLogin] Invalid input format');
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 400 });
     }
 
     if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-      console.error('[AdminLogin] Failed login attempt for email:', email);
+      console.error('[AdminLogin] Credentials mismatch');
+      console.error('[AdminLogin] Email match:', email === ADMIN_EMAIL);
+      console.error('[AdminLogin] Password match:', password === ADMIN_PASSWORD);
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 
