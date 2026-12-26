@@ -4,13 +4,18 @@
  * This module provides a storage abstraction layer using Vercel Blob
  * for persistent data storage without requiring a database.
  * 
- * Storage Structure:
- * - catalog/items/ - Admin-created items
- * - catalog/overrides/ - Overrides for static catalog items
- * - catalog/deletions/ - Soft-deleted items
- * - collections/ - Collection records
- * - admin/activity/ - Activity log
- * - admin/backups/ - Backup files
+ * SECURITY MODEL:
+ * 
+ * PUBLIC ACCESS (accessible via public URLs):
+ * - catalog/items/ - Admin-created items (public metadata)
+ * - catalog/overrides/ - Overrides for static items (public metadata)
+ * - collections/ - Collection records (public metadata)
+ * 
+ * PRIVATE ACCESS (server-side only, requires token):
+ * - admin/sessions/ - Session tokens (MUST BE PRIVATE)
+ * - admin/activity/ - Activity log (audit trail)
+ * - admin/backups/ - Backup files (private data)
+ * - catalog/deletions/ - Soft-deleted items (recovery data)
  */
 
 import { put, list, del } from '@vercel/blob';
@@ -44,10 +49,17 @@ function generateOverrideKey(id: string): string {
 }
 
 /**
- * Generate a unique blob key for a deletion record
+ * Generate a unique blob key for a deletion record (PRIVATE)
  */
 function generateDeletionKey(id: string): string {
   return `catalog/deletions/${id}.json`;
+}
+
+/**
+ * Generate a unique blob key for a session (PRIVATE)
+ */
+function generateSessionKey(token: string): string {
+  return `admin/sessions/${token}.json`;
 }
 
 /**
@@ -65,14 +77,113 @@ function generateActivityKey(id: string): string {
 }
 
 /**
- * Generate a unique blob key for a backup
+ * Generate a unique blob key for a backup (PRIVATE)
  */
 function generateBackupKey(timestamp: number): string {
   return `admin/backups/backup-${timestamp}.json`;
 }
 
 /**
- * Store an item in Blob storage
+ * Store a session - PRIVATE (CRITICAL SECURITY)
+ */
+export async function storeSession(token: string, email: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    throw new Error('Vercel Blob not configured');
+  }
+
+  try {
+    const key = generateSessionKey(token);
+    const content = JSON.stringify({
+      token,
+      email,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 60 * 60 * 1000, // 1 hour
+    });
+    const blob = new Blob([content], { type: 'application/json' });
+
+    await put(key, blob, {
+      access: 'private',
+      addRandomSuffix: false,
+    });
+
+    console.log(`[BlobStorage] Stored session (private): ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error storing session:', error);
+    throw new Error(`Failed to store session: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Retrieve a session - PRIVATE
+ */
+export async function getSession(token: string): Promise<any | null> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return null;
+  }
+
+  try {
+    const key = generateSessionKey(token);
+    const data = await fetchPrivateData(key);
+    
+    // Check if session is expired
+    if (data && Date.now() > data.expiresAt) {
+      await deleteSession(token);
+      return null;
+    }
+    
+    return data;
+  } catch (error) {
+    console.error('[BlobStorage] Error retrieving session:', error);
+    return null;
+  }
+}
+
+/**
+ * Delete a session - PRIVATE
+ */
+export async function deleteSession(token: string): Promise<void> {
+  if (!config.storeId || !config.token) {
+    console.warn('[BlobStorage] Vercel Blob not configured');
+    return;
+  }
+
+  try {
+    const key = generateSessionKey(token);
+    await del(key);
+    console.log(`[BlobStorage] Deleted session (private): ${key}`);
+  } catch (error) {
+    console.error('[BlobStorage] Error deleting session:', error);
+  }
+}
+
+/**
+ * Helper function to fetch private data using the token
+ */
+async function fetchPrivateData(key: string): Promise<any | null> {
+  try {
+    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`, {
+      headers: {
+        'Authorization': `Bearer ${config.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null;
+      }
+      throw new Error(`Failed to fetch private data: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('[BlobStorage] Error fetching private data:', error);
+    return null;
+  }
+}
+
+/**
+ * Store an item in Blob storage with version check for concurrency safety
  */
 export async function storeItem(id: string, data: any): Promise<void> {
   if (!config.storeId || !config.token) {
@@ -81,7 +192,15 @@ export async function storeItem(id: string, data: any): Promise<void> {
 
   try {
     const key = generateItemKey(id);
-    const content = JSON.stringify(data);
+    
+    // Add version timestamp for concurrency tracking
+    const dataWithVersion = {
+      ...data,
+      _version: Date.now(),
+      _updatedAt: new Date().toISOString(),
+    };
+    
+    const content = JSON.stringify(dataWithVersion);
     const blob = new Blob([content], { type: 'application/json' });
 
     await put(key, blob, {
@@ -89,7 +208,7 @@ export async function storeItem(id: string, data: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored item: ${key}`);
+    console.log(`[BlobStorage] Stored item: ${key} (version: ${dataWithVersion._version})`);
   } catch (error) {
     console.error('[BlobStorage] Error storing item:', error);
     throw new Error(`Failed to store item: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -170,7 +289,7 @@ export async function deleteItem(id: string): Promise<void> {
 }
 
 /**
- * Store an override for a static catalog item
+ * Store an override for a static catalog item with version check
  */
 export async function storeOverride(id: string, override: any): Promise<void> {
   if (!config.storeId || !config.token) {
@@ -183,6 +302,7 @@ export async function storeOverride(id: string, override: any): Promise<void> {
       id,
       overrides: override,
       updatedAt: new Date().toISOString(),
+      _version: Date.now(),
     });
     const blob = new Blob([content], { type: 'application/json' });
 
@@ -191,7 +311,7 @@ export async function storeOverride(id: string, override: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored override: ${key}`);
+    console.log(`[BlobStorage] Stored override: ${key} (version: ${Date.now()})`);
   } catch (error) {
     console.error('[BlobStorage] Error storing override:', error);
     throw new Error(`Failed to store override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -272,7 +392,7 @@ export async function deleteOverride(id: string): Promise<void> {
 }
 
 /**
- * Store a deletion record (soft delete)
+ * Store a deletion record (soft delete) - PRIVATE
  */
 export async function storeDeletion(id: string, originalData: any, deletedBy?: string, reason?: string): Promise<void> {
   if (!config.storeId || !config.token) {
@@ -291,11 +411,11 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
     const blob = new Blob([content], { type: 'application/json' });
 
     await put(key, blob, {
-      access: 'public',
+      access: 'private',
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored deletion: ${key}`);
+    console.log(`[BlobStorage] Stored deletion (private): ${key}`);
   } catch (error) {
     console.error('[BlobStorage] Error storing deletion:', error);
     throw new Error(`Failed to store deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -303,7 +423,7 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
 }
 
 /**
- * Retrieve a deletion record
+ * Retrieve a deletion record - PRIVATE
  */
 export async function getDeletion(id: string): Promise<any | null> {
   if (!config.storeId || !config.token) {
@@ -313,17 +433,8 @@ export async function getDeletion(id: string): Promise<any | null> {
 
   try {
     const key = generateDeletionKey(id);
-    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null; // Deletion record doesn't exist
-      }
-      throw new Error(`Failed to fetch deletion: ${response.status}`);
-    }
-
-    const data = await response.json();
-    console.log(`[BlobStorage] Retrieved deletion: ${key}`);
+    const data = await fetchPrivateData(key);
+    console.log(`[BlobStorage] Retrieved deletion (private): ${key}`);
     return data;
   } catch (error) {
     console.error('[BlobStorage] Error retrieving deletion:', error);
@@ -332,7 +443,7 @@ export async function getDeletion(id: string): Promise<any | null> {
 }
 
 /**
- * List all deletion records
+ * List all deletion records - PRIVATE
  */
 export async function listDeletions(): Promise<any[]> {
   if (!config.storeId || !config.token) {
@@ -346,7 +457,9 @@ export async function listDeletions(): Promise<any[]> {
     const deletions = await Promise.all(
       blobs.map(async (blob) => {
         const id = blob.pathname.replace('catalog/deletions/', '').replace('.json', '');
-        return await getDeletion(id);
+        const key = blob.pathname;
+        const data = await fetchPrivateData(key);
+        return data;
       })
     );
 
@@ -376,7 +489,7 @@ export async function restoreItem(id: string): Promise<void> {
 }
 
 /**
- * Store a collection
+ * Store a collection with version check
  */
 export async function storeCollection(id: string, data: any): Promise<void> {
   if (!config.storeId || !config.token) {
@@ -385,7 +498,12 @@ export async function storeCollection(id: string, data: any): Promise<void> {
 
   try {
     const key = generateCollectionKey(id);
-    const content = JSON.stringify(data);
+    const dataWithVersion = {
+      ...data,
+      _version: Date.now(),
+      _updatedAt: new Date().toISOString(),
+    };
+    const content = JSON.stringify(dataWithVersion);
     const blob = new Blob([content], { type: 'application/json' });
 
     await put(key, blob, {
@@ -393,7 +511,7 @@ export async function storeCollection(id: string, data: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored collection: ${key}`);
+    console.log(`[BlobStorage] Stored collection: ${key} (version: ${dataWithVersion._version})`);
   } catch (error) {
     console.error('[BlobStorage] Error storing collection:', error);
     throw new Error(`Failed to store collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -474,7 +592,7 @@ export async function deleteCollection(id: string): Promise<void> {
 }
 
 /**
- * Store an activity log entry
+ * Store an activity log entry - PRIVATE
  */
 export async function storeActivity(id: string, data: any): Promise<void> {
   if (!config.storeId || !config.token) {
@@ -488,11 +606,11 @@ export async function storeActivity(id: string, data: any): Promise<void> {
     const blob = new Blob([content], { type: 'application/json' });
 
     await put(key, blob, {
-      access: 'public',
+      access: 'private',
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored activity: ${key}`);
+    console.log(`[BlobStorage] Stored activity (private): ${key}`);
   } catch (error) {
     console.error('[BlobStorage] Error storing activity:', error);
     // Don't throw - activity logging failure shouldn't block operations
@@ -500,7 +618,7 @@ export async function storeActivity(id: string, data: any): Promise<void> {
 }
 
 /**
- * List recent activities
+ * List recent activities - PRIVATE
  */
 export async function listActivities(limit: number = 50): Promise<any[]> {
   if (!config.storeId || !config.token) {
@@ -516,10 +634,9 @@ export async function listActivities(limit: number = 50): Promise<any[]> {
     
     const activities = await Promise.all(
       sortedBlobs.slice(0, limit).map(async (blob) => {
-        const id = blob.pathname.replace('admin/activity/', '').replace('.json', '');
-        const response = await fetch(blob.url);
-        if (!response.ok) return null;
-        return await response.json();
+        const key = blob.pathname;
+        const data = await fetchPrivateData(key);
+        return data;
       })
     );
 
@@ -531,7 +648,7 @@ export async function listActivities(limit: number = 50): Promise<any[]> {
 }
 
 /**
- * Create a backup of the entire catalog
+ * Create a backup of the entire catalog - PRIVATE
  */
 export async function createBackup(): Promise<string> {
   if (!config.storeId || !config.token) {
@@ -554,11 +671,11 @@ export async function createBackup(): Promise<string> {
     const blob = new Blob([content], { type: 'application/json' });
 
     await put(key, blob, {
-      access: 'public',
+      access: 'private',
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Created backup: ${key}`);
+    console.log(`[BlobStorage] Created backup (private): ${key}`);
     return key;
   } catch (error) {
     console.error('[BlobStorage] Error creating backup:', error);

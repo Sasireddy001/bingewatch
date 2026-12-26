@@ -428,19 +428,29 @@ If catalog grows to tens of thousands:
 
 ## ROLLBACK PLAN
 
-If deployment fails or issues arise:
+If deployment fails or issues arise, see [ROLLBACK_INSTRUCTIONS.md](./ROLLBACK_INSTRUCTIONS.md) for detailed safe rollback procedures.
 
-### Option 1: Revert to Previous Commit
+### Quick Rollback Options
+
+**Option 1: Git Revert (Recommended)**
 ```bash
-git checkout <previous-commit-hash>
-git push origin admin-v2-complete-rebuild --force
+git revert HEAD
+git push origin admin-v2-complete-rebuild
 ```
 
-### Option 2: Switch to Master Branch
+**Option 2: Switch to Master Branch**
 ```bash
 git checkout master
 git push origin master
 ```
+
+**Option 3: Vercel Dashboard Rollback**
+- Go to Vercel dashboard
+- Navigate to Deployments
+- Find previous successful deployment
+- Click "Promote to Production"
+
+**IMPORTANT**: Do NOT use `git push --force`. See ROLLBACK_INSTRUCTIONS.md for details.
 
 ### Option 3: Keep Admin V2 but Fix Issues
 - Fix issues in place
