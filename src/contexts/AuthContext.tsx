@@ -12,7 +12,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'sasidharmopuru@gmail.com';
+
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -37,10 +37,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isMounted]);
 
   const login = async (email: string, password?: string): Promise<boolean> => {
-    if (email !== ADMIN_EMAIL) {
-      return false;
-    }
-
     try {
       const response = await fetch('/api/admin/login', {
         method: 'POST',
