@@ -13,7 +13,7 @@
  * - admin/backups/ - Backup files
  */
 
-import { put, list, del, Head } from '@vercel/blob';
+import { put, list, del } from '@vercel/blob';
 
 interface BlobStorageConfig {
   storeId: string;
