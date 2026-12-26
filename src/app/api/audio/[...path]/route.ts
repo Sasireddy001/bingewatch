@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { get } from '@vercel/blob';
+import { validateSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,14 +9,21 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> }
 ) {
   const startTime = Date.now();
-  
+
   try {
     const { path } = await params;
+
+    // Validate path to prevent traversal attacks
     const pathString = path.join('/');
-    
+    const sanitizedPath = pathString.replace(/\.\./g, '').replace(/\\/g, '/');
+    if (sanitizedPath !== pathString) {
+      console.error('[AudioProxy] Invalid path detected:', pathString);
+      return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
+    }
+
     console.log('[AudioProxy] Request received:', {
       url: request.url,
-      path: pathString,
+      path: sanitizedPath,
       method: request.method,
       headers: {
         range: request.headers.get('range'),
@@ -23,10 +31,10 @@ export async function GET(
         'accept': request.headers.get('accept'),
       },
     });
-    
+
     // Prepend "audio/" to the path for Vercel Blob storage
-    const blobPath = `audio/${pathString}`;
-    
+    const blobPath = `audio/${sanitizedPath}`;
+
     console.log('[AudioProxy] Blob path:', blobPath);
     console.log('[AudioProxy] BLOB_STORE_ID:', process.env.BLOB_STORE_ID);
     console.log('[AudioProxy] Has BLOB_READ_WRITE_TOKEN:', !!process.env.BLOB_READ_WRITE_TOKEN);
@@ -44,11 +52,10 @@ export async function GET(
     const getStartTime = Date.now();
 
     // Use Vercel Blob's get function to fetch the blob
-    // This handles authentication properly in the server context
     const result = await get(blobPath, { access: 'private' });
-    
+
     const getDuration = Date.now() - getStartTime;
-    
+
     console.log('[AudioProxy] Blob fetch completed:', {
       statusCode: result?.statusCode,
       duration: getDuration + 'ms',
@@ -61,13 +68,13 @@ export async function GET(
 
     // Return the stream directly as shown in Vercel documentation
     const totalDuration = Date.now() - startTime;
-    
+
     console.log('[AudioProxy] Response sent:', {
       totalDuration: totalDuration + 'ms',
       contentType: result.blob.contentType,
       streamType: 'ReadableStream',
     });
-    
+
     // Return the stream directly for better HTML5 audio compatibility
     return new NextResponse(result.stream, {
       headers: {
@@ -78,10 +85,8 @@ export async function GET(
     });
   } catch (error: any) {
     console.error('[AudioProxy] Error:', error);
-    return NextResponse.json({ 
-      error: error.message, 
-      stack: error.stack,
-      details: error.toString(),
+    return NextResponse.json({
+      error: 'Failed to fetch audio',
     }, { status: 500 });
   }
 }

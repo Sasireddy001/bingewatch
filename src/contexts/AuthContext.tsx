@@ -26,12 +26,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isMounted) return;
-    
+
     // Check if user is already logged in
-    const storedToken = localStorage.getItem('adminSessionToken');
-    if (storedToken) {
-      setSessionToken(storedToken);
-      setIsAdmin(true);
+    if (typeof window !== 'undefined') {
+      const storedToken = localStorage.getItem('adminSessionToken');
+      if (storedToken) {
+        setSessionToken(storedToken);
+        setIsAdmin(true);
+      }
     }
     setIsLoading(false);
   }, [isMounted]);
@@ -49,7 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await response.json();
 
       if (data.success && data.token) {
-        localStorage.setItem('adminSessionToken', data.token);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('adminSessionToken', data.token);
+        }
         setSessionToken(data.token);
         setIsAdmin(true);
         return true;
@@ -63,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    const sessionToken = localStorage.getItem('adminSessionToken');
+    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
     if (sessionToken) {
       try {
         await fetch('/api/admin/logout', {
@@ -77,7 +81,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error('[AuthContext] Logout error:', error);
       }
     }
-    localStorage.removeItem('adminSessionToken');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('adminSessionToken');
+    }
     setSessionToken(null);
     setIsAdmin(false);
   };

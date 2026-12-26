@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createSession } from '@/lib/session';
 
-const ADMIN_EMAIL = 'sasidharmopuru@gmail.com';
-const ADMIN_PASSWORD = 'Sasi@1223';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'sasidharmopuru@gmail.com';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Sasi@1223';
 
 export async function POST(request: Request) {
   try {

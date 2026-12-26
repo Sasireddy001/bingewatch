@@ -1,16 +1,27 @@
 import { NextResponse } from 'next/server';
 import { isConfigured } from '@/lib/blobStorage';
 import { MediaItem } from '@/types/media';
+import { validateSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Require authentication
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const token = authHeader.substring(7);
+  const isValid = await validateSession(token);
+  if (!isValid) {
+    return NextResponse.json({ error: 'Invalid or expired session' }, { status: 401 });
+  }
+
   const results = {
     timestamp: new Date().toISOString(),
     configuration: {
       blobConfigured: isConfigured(),
-      blobStoreId: process.env.BLOB_STORE_ID ? 'configured' : 'not configured',
-      blobToken: process.env.BLOB_READ_WRITE_TOKEN ? 'configured' : 'not configured',
     },
     tests: {
       status: 'requires_token_rotation',
