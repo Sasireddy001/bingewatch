@@ -89,7 +89,7 @@ export default function FavoritesManagement() {
               color: '#ffffff',
               fontSize: '14px',
               outline: 'none',
-              flex: 1',
+              flex: 1,
             }}
           />
           {searchQuery && (

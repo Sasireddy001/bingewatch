@@ -1,6 +1,6 @@
 'use client';
 
-import BulkSmartImportWizard from '@/components/admin/BulkSmartImportWizard';
+import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
 
 export default function BulkImportPage() {
   return (

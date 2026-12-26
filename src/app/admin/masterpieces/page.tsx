@@ -101,7 +101,7 @@ export default function MasterpiecesManagement() {
               color: '#ffffff',
               fontSize: '14px',
               outline: 'none',
-              flex: 1',
+              flex: 1,
             }}
           />
           {searchQuery && (
