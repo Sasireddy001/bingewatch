@@ -456,20 +456,20 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
   },
 
   filterByGenre: (genre) => {
-    return get().items.filter(item => 
-      item.genres.some(g => g.toLowerCase() === genre.toLowerCase())
+    return get().items.filter(item =>
+      (item.genres || []).some(g => g.toLowerCase() === genre.toLowerCase())
     );
   },
 
   filterByTag: (tag) => {
-    return get().items.filter(item => 
-      item.tags.some(t => t.toLowerCase() === tag.toLowerCase())
+    return get().items.filter(item =>
+      (item.tags || []).some(t => t.toLowerCase() === tag.toLowerCase())
     );
   },
 
   filterByCollection: (collectionId) => {
-    return get().items.filter(item => 
-      item.collections.includes(collectionId)
+    return get().items.filter(item =>
+      (item.collections || []).includes(collectionId)
     );
   },
 
@@ -477,10 +477,10 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
     const lowerQuery = query.toLowerCase();
     return get().items.filter(item =>
       item.title.toLowerCase().includes(lowerQuery) ||
-      item.description.toLowerCase().includes(lowerQuery) ||
+      (item.description || '').toLowerCase().includes(lowerQuery) ||
       item.category.toLowerCase().includes(lowerQuery) ||
-      item.genres.some(g => g.toLowerCase().includes(lowerQuery)) ||
-      item.tags.some(t => t.toLowerCase().includes(lowerQuery))
+      (item.genres || []).some(g => g.toLowerCase().includes(lowerQuery)) ||
+      (item.tags || []).some(t => t.toLowerCase().includes(lowerQuery))
     );
   },
 
