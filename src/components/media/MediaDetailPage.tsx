@@ -26,10 +26,17 @@ export default function MediaDetailPage({
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    const checkDesktop = () => setIsDesktop(window.innerWidth >= 768);
+    let timeoutId: NodeJS.Timeout;
+    const checkDesktop = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => setIsDesktop(window.innerWidth >= 768), 250);
+    };
     checkDesktop();
     window.addEventListener('resize', checkDesktop);
-    return () => window.removeEventListener('resize', checkDesktop);
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', checkDesktop);
+    };
   }, []);
 
   const getMediaIcon = () => {
