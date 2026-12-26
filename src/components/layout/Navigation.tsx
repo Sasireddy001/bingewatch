@@ -27,6 +27,8 @@ export default function Navigation() {
   // Helper to check if a route is active (handles dynamic routes)
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
+    // For /admin, only match exactly, not /admin/edit, /admin/overview, etc.
+    if (href === '/admin') return pathname === '/admin';
     return pathname.startsWith(href);
   };
 
