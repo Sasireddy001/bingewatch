@@ -15,13 +15,11 @@ export default function MusicManager() {
   useEffect(() => {
     const missingField = music.some(track => !('audioAssetId' in track));
     if (missingField) {
-      console.log('[MusicManager] Music items missing audioAssetId field');
       setNeedsReset(true);
     }
   }, [music]);
 
   const handleResetStore = () => {
-    console.log('[MusicManager] Resetting store...');
     if (typeof window !== 'undefined') {
       localStorage.removeItem('media-storage');
     }

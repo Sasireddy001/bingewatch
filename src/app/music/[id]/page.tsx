@@ -22,7 +22,6 @@ export default function MusicDetailPage() {
     // Use deterministic URL if no audioAssetId
     const audioUrl = item.audioAssetId || `/api/audio/${item.id}.mp3`;
 
-    console.log('[MusicDetailPage] Playing track:', item.title, 'with URL:', audioUrl);
     playTrack({ ...item, audioAssetId: audioUrl });
   };
 

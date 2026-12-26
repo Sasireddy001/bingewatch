@@ -9,28 +9,21 @@ export function CatalogLoader() {
   const hasLoaded = useRef(false);
 
   useEffect(() => {
-    console.log('[CatalogLoader] Component mounted');
-    
     // Prevent duplicate loads
     if (hasLoaded.current) {
-      console.log('[CatalogLoader] Skipping duplicate load (already loaded)');
       setIsLoading(false);
       return;
     }
     hasLoaded.current = true;
 
-    console.log('[CatalogLoader] Starting catalog load...');
-    
     // Load from Vercel Blob on mount to get latest data
     const loadFromBlob = async () => {
       try {
         await syncFromCloud();
       } catch (error) {
-        console.error('[CatalogLoader] Failed to load from Vercel Blob:', error);
         // Error is already handled in syncFromCloud with fallback to showcase data
       } finally {
         setIsLoading(false);
-        console.log('[CatalogLoader] Catalog load completed, setting isLoading=false');
       }
     };
 
@@ -39,21 +32,20 @@ export function CatalogLoader() {
 
   // Show loading state while fetching
   if (isLoading) {
-    console.log('[CatalogLoader] Rendering loading state');
     return (
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         minHeight: '50vh',
         flexDirection: 'column',
         gap: '16px'
       }}>
-        <div style={{ 
-          width: '40px', 
-          height: '40px', 
-          border: '3px solid rgba(168, 85, 247, 0.2)', 
-          borderTopColor: '#a855f7', 
+        <div style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid rgba(168, 85, 247, 0.2)',
+          borderTopColor: '#a855f7',
           borderRadius: '50%',
           animation: 'spin 1s linear infinite'
         }} />
@@ -64,6 +56,5 @@ export function CatalogLoader() {
     );
   }
 
-  console.log('[CatalogLoader] Rendering null (loading complete)');
   return null;
 }

@@ -15,19 +15,16 @@ export function useBlobSync() {
   useEffect(() => {
     // Prevent duplicate syncs
     if (hasSynced.current) {
-      console.log('[useBlobSync] Skipping duplicate sync (already synced this session)');
       return;
     }
     hasSynced.current = true;
 
-    console.log('[useBlobSync] Starting background sync...');
-    
     // Only sync if we haven't loaded from Blob yet
     const sync = async () => {
       try {
         await syncFromCloud();
       } catch (error) {
-        console.error('[useBlobSync] Background sync failed:', error);
+        // Silent failure - will use showcase data as fallback
       }
     };
 
