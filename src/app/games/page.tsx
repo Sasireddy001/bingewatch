@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { CatalogLoading } from '@/components/CatalogLoading';
-import { useSupabaseSync } from '@/hooks/useSupabaseSync';
+import { useBlobSync } from '@/hooks/useBlobSync';
 
 export default function GamesPage() {
   const { items, filterByType } = useMediaStore();
@@ -20,7 +20,7 @@ export default function GamesPage() {
   }, []);
 
   // Sync from Supabase in background (non-blocking)
-  useSupabaseSync();
+  useBlobSync();
 
   if (!isMounted) {
     return <CatalogLoading />;

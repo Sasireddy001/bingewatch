@@ -6,8 +6,8 @@ import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
 import { autoAssignCollections, ensureCollectionsExist } from '@/lib/collectionEngine';
 import { detectMasterpiece, shouldAddToMasterpieces } from '@/lib/masterpieceDetector';
 import { normalizeLanguage } from '@/lib/languageUtils';
-import { syncMediaItems as syncMediaItemsToSupabase, loadMediaItems as loadMediaItemsFromSupabase, deleteMediaItem as deleteMediaItemFromSupabase } from '@/lib/supabaseSync';
-import { syncCollections as syncCollectionsToSupabase, loadCollections as loadCollectionsFromSupabase } from '@/lib/supabaseSync';
+import { syncMediaItems as syncMediaItemsToBlob, loadMediaItems as loadMediaItemsFromBlob, deleteMediaItem as deleteMediaItemFromBlob } from '@/lib/blobSync';
+import { syncCollections as syncCollectionsToBlob, loadCollections as loadCollectionsFromBlob } from '@/lib/blobSync';
 
 // Helper function to sync item to server-side API
 async function syncItemToServer(item: MediaItem): Promise<void> {
@@ -5974,7 +5974,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     // Sync to Supabase first (server-first approach)
     // Only sync the updated item, not all items (performance optimization)
-    await syncMediaItemsToSupabase([updatedItem]);
+    await syncMediaItemsToBlob([updatedItem]);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ items: state.items.map(item => item.id === id ? updatedItem : item) }));
@@ -6068,7 +6068,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     // Sync to Supabase first (server-first approach)
     // Only sync the new collection, not all collections (performance optimization)
-    await syncCollectionsToSupabase([newCollection]);
+    await syncCollectionsToBlob([newCollection]);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ collections: [...state.collections, newCollection] }));
@@ -6082,7 +6082,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     // Sync to Supabase first (server-first approach)
     // Only sync the updated collection, not all collections (performance optimization)
-    await syncCollectionsToSupabase([updatedCollection]);
+    await syncCollectionsToBlob([updatedCollection]);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ 
@@ -6099,8 +6099,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     // Sync to Supabase first (server-first approach)
     await Promise.all([
-      syncCollectionsToSupabase(updatedCollections),
-      syncMediaItemsToSupabase(updatedItems)
+      syncCollectionsToBlob(updatedCollections),
+      syncMediaItemsToBlob(updatedItems)
     ]);
     
     // Only update local state after successful Supabase sync
@@ -6122,7 +6122,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     // Sync to Supabase first (server-first approach)
     // Only sync the updated item, not all items (performance optimization)
-    await syncMediaItemsToSupabase([updatedItem]);
+    await syncMediaItemsToBlob([updatedItem]);
     
     // Only update local state after successful Supabase sync
     set((state) => ({ items: state.items.map(item => item.id === itemId ? updatedItem : item) }));
@@ -6394,8 +6394,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     try {
       const [cloudItems, cloudCollections] = await Promise.all([
-        loadMediaItemsFromSupabase(),
-        loadCollectionsFromSupabase(),
+        loadMediaItemsFromBlob(),
+        loadCollectionsFromBlob(),
       ]);
 
       console.log('[MediaStore] Supabase returned:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
@@ -6445,8 +6445,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     try {
       const { items, collections } = get();
       await Promise.all([
-        syncMediaItemsToSupabase(items),
-        syncCollectionsToSupabase(collections),
+        syncMediaItemsToBlob(items),
+        syncCollectionsToBlob(collections),
       ]);
     } catch (error) {
       // Silent failure

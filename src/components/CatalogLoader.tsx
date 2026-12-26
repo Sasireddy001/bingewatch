@@ -21,12 +21,12 @@ export function CatalogLoader() {
 
     console.log('[CatalogLoader] Starting catalog load...');
     
-    // Load from Supabase on mount to get latest data
-    const loadFromSupabase = async () => {
+    // Load from Vercel Blob on mount to get latest data
+    const loadFromBlob = async () => {
       try {
         await syncFromCloud();
       } catch (error) {
-        console.error('[CatalogLoader] Failed to load from Supabase:', error);
+        console.error('[CatalogLoader] Failed to load from Vercel Blob:', error);
         // Error is already handled in syncFromCloud with fallback to showcase data
       } finally {
         setIsLoading(false);
@@ -34,7 +34,7 @@ export function CatalogLoader() {
       }
     };
 
-    loadFromSupabase();
+    loadFromBlob();
   }, [syncFromCloud]);
 
   // Show loading state while fetching

@@ -9,9 +9,9 @@ export async function GET() {
   const debugInfo = {
     timestamp: new Date().toISOString(),
     system: {
-      supabaseConfigured: !!process.env.NEXT_PUBLIC_SUPABASE_URL,
-      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ? 'configured' : 'not configured',
-      bucketName: 'audio-files',
+      blobConfigured: !!process.env.BLOB_READ_WRITE_TOKEN,
+      blobStoreId: process.env.BLOB_STORE_ID ? 'configured' : 'not configured',
+      storageType: 'vercel-blob',
     },
     issues: [
       'Cannot access localStorage from server-side API',
@@ -21,7 +21,7 @@ export async function GET() {
     recommendations: [
       'Check browser localStorage for media-storage',
       'Test audio URLs directly in browser',
-      'Verify Supabase bucket exists and has proper policies',
+      'Verify Vercel Blob storage is configured',
       'Check if audio files are actually uploaded',
     ]
   };

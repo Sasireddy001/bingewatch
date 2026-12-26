@@ -4,30 +4,30 @@ import { useEffect, useRef } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 
 /**
- * Hook to sync catalog from Supabase in the background
+ * Hook to sync catalog from Vercel Blob in the background
  * Does not block UI - loads silently after mount
  * Only runs once per session
  */
-export function useSupabaseSync() {
+export function useBlobSync() {
   const syncFromCloud = useMediaStore(state => state.syncFromCloud);
   const hasSynced = useRef(false);
 
   useEffect(() => {
     // Prevent duplicate syncs
     if (hasSynced.current) {
-      console.log('[useSupabaseSync] Skipping duplicate sync (already synced this session)');
+      console.log('[useBlobSync] Skipping duplicate sync (already synced this session)');
       return;
     }
     hasSynced.current = true;
 
-    console.log('[useSupabaseSync] Starting background sync...');
+    console.log('[useBlobSync] Starting background sync...');
     
-    // Only sync if we haven't loaded from Supabase yet
+    // Only sync if we haven't loaded from Blob yet
     const sync = async () => {
       try {
         await syncFromCloud();
       } catch (error) {
-        console.error('[useSupabaseSync] Background sync failed:', error);
+        console.error('[useBlobSync] Background sync failed:', error);
       }
     };
 

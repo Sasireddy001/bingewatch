@@ -5,7 +5,7 @@ import { useMediaStore } from '@/store/mediaStore';
 export function CatalogLoading() {
   const items = useMediaStore(state => state.items);
   
-  // If items are empty, we're still loading from Supabase
+  // If items are empty, we're still loading from Vercel Blob
   // Show a simple loading state
   if (items.length === 0) {
     return (

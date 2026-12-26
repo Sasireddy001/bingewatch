@@ -78,7 +78,7 @@ export function DataBackup() {
       alert('Data synced from cloud successfully!');
       window.location.reload();
     } catch (error) {
-      alert('Failed to sync from cloud. Please check your Supabase configuration.');
+      alert('Failed to sync from cloud. Please check your Vercel Blob configuration.');
     } finally {
       setIsSyncing(false);
     }
@@ -90,7 +90,7 @@ export function DataBackup() {
       await syncToCloud();
       alert('Data synced to cloud successfully!');
     } catch (error) {
-      alert('Failed to sync to cloud. Please check your Supabase configuration.');
+      alert('Failed to sync to cloud. Please check your Vercel Blob configuration.');
     } finally {
       setIsSyncing(false);
     }

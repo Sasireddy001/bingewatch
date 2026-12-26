@@ -8,7 +8,7 @@ import Hero from '@/components/home/Hero';
 import MediaCard from '@/components/ui/MediaCard';
 import { Award } from 'lucide-react';
 import { CatalogLoading } from '@/components/CatalogLoading';
-import { useSupabaseSync } from '@/hooks/useSupabaseSync';
+import { useBlobSync } from '@/hooks/useBlobSync';
 
 export default function HomePage() {
   const { items, filterByType } = useMediaStore();
@@ -20,7 +20,7 @@ export default function HomePage() {
   }, []);
 
   // Sync from Supabase in background (non-blocking)
-  useSupabaseSync();
+  useBlobSync();
 
   if (!isMounted) {
     return <CatalogLoading />;

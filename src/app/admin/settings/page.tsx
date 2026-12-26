@@ -39,7 +39,7 @@ export default function AdminSettings() {
             Configure how your catalog is managed and synced.
           </div>
           <div style={{ fontSize: '14px', color: '#64748b' }}>
-            Catalog persistence is managed through Supabase. Configure your environment variables to enable cross-device sync.
+            Catalog persistence is managed through Vercel Blob. Configure your environment variables to enable cross-device sync.
           </div>
         </div>
 
