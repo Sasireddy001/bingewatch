@@ -38,12 +38,13 @@ export default function Navigation() {
         <div className="nav-grid" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', height: '72px', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
           {/* Left: Brand */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-            <Link 
-              href="/" 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                textDecoration: 'none', 
+            <Link
+              href="/"
+              aria-label="SasiHub Home"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                textDecoration: 'none',
                 transition: 'all 0.2s ease',
                 gap: '8px'
               }}
@@ -111,6 +112,8 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={`Navigate to ${item.label}`}
+                aria-current={isActive(item.href) ? 'page' : undefined}
                 style={{ 
                   fontSize: '13px',
                   fontWeight: '500',
@@ -149,6 +152,8 @@ export default function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={`Navigate to ${item.label}`}
+                aria-current={isActive(item.href) ? 'page' : undefined}
                 style={{ 
                   fontSize: '12px',
                   fontWeight: '500',

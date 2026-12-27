@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return false;
     } catch (error) {
-      console.error('[AuthContext] Login error:', error);
+
       return false;
     }
   };
@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           },
         });
       } catch (error) {
-        console.error('[AuthContext] Logout error:', error);
+
       }
     }
     if (typeof window !== 'undefined') {

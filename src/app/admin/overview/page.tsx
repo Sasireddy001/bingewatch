@@ -174,7 +174,7 @@ function AdminOverviewContent() {
         alert('No details found for this item. Please try again.');
       }
     } catch (error) {
-      console.error('Import failed:', error);
+
       alert('Failed to fetch item details. Please try again.');
     }
   };

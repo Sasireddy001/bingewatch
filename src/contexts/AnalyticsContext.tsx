@@ -59,7 +59,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
 
         // Auto-repair: If invalid state detected, reset
         if (data.uniqueVisitors === undefined || data.uniqueVisitors < 0) {
-          console.warn('Invalid analytics state detected, auto-repairing');
+
           resetAnalytics();
           return;
         }
@@ -72,7 +72,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         setTitleViews(data.titleViews || {});
         setCollectionViews(data.collectionViews || {});
       } catch (e) {
-        console.error('Failed to parse analytics data:', e);
+
         resetAnalytics();
       }
     }

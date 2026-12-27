@@ -106,7 +106,7 @@ export async function storeSession(token: string, email: string): Promise<void> 
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored session (private): ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error storing session:', error);
     throw new Error(`Failed to store session: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -151,7 +151,7 @@ export async function deleteSession(token: string): Promise<void> {
   try {
     const key = generateSessionKey(token);
     await del(key);
-    console.log(`[BlobStorage] Deleted session (private): ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error deleting session:', error);
   }
@@ -208,7 +208,7 @@ export async function storeItem(id: string, data: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored item: ${key} (version: ${dataWithVersion._version})`);
+
   } catch (error) {
     console.error('[BlobStorage] Error storing item:', error);
     throw new Error(`Failed to store item: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -236,7 +236,7 @@ export async function getItem(id: string): Promise<any | null> {
     }
 
     const data = await response.json();
-    console.log(`[BlobStorage] Retrieved item: ${key}`);
+
     return data;
   } catch (error) {
     console.error('[BlobStorage] Error retrieving item:', error);
@@ -281,7 +281,7 @@ export async function deleteItem(id: string): Promise<void> {
   try {
     const key = generateItemKey(id);
     await del(key);
-    console.log(`[BlobStorage] Deleted item: ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error deleting item:', error);
     throw new Error(`Failed to delete item: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -311,7 +311,7 @@ export async function storeOverride(id: string, override: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored override: ${key} (version: ${Date.now()})`);
+
   } catch (error) {
     console.error('[BlobStorage] Error storing override:', error);
     throw new Error(`Failed to store override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -339,7 +339,7 @@ export async function getOverride(id: string): Promise<any | null> {
     }
 
     const data = await response.json();
-    console.log(`[BlobStorage] Retrieved override: ${key}`);
+
     return data;
   } catch (error) {
     console.error('[BlobStorage] Error retrieving override:', error);
@@ -384,7 +384,7 @@ export async function deleteOverride(id: string): Promise<void> {
   try {
     const key = generateOverrideKey(id);
     await del(key);
-    console.log(`[BlobStorage] Deleted override: ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error deleting override:', error);
     throw new Error(`Failed to delete override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -415,7 +415,7 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored deletion (private): ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error storing deletion:', error);
     throw new Error(`Failed to store deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -434,7 +434,7 @@ export async function getDeletion(id: string): Promise<any | null> {
   try {
     const key = generateDeletionKey(id);
     const data = await fetchPrivateData(key);
-    console.log(`[BlobStorage] Retrieved deletion (private): ${key}`);
+
     return data;
   } catch (error) {
     console.error('[BlobStorage] Error retrieving deletion:', error);
@@ -481,7 +481,7 @@ export async function restoreItem(id: string): Promise<void> {
   try {
     const key = generateDeletionKey(id);
     await del(key);
-    console.log(`[BlobStorage] Restored item by deleting deletion record: ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error restoring item:', error);
     throw new Error(`Failed to restore item: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -511,7 +511,7 @@ export async function storeCollection(id: string, data: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored collection: ${key} (version: ${dataWithVersion._version})`);
+
   } catch (error) {
     console.error('[BlobStorage] Error storing collection:', error);
     throw new Error(`Failed to store collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -539,7 +539,7 @@ export async function getCollection(id: string): Promise<any | null> {
     }
 
     const data = await response.json();
-    console.log(`[BlobStorage] Retrieved collection: ${key}`);
+
     return data;
   } catch (error) {
     console.error('[BlobStorage] Error retrieving collection:', error);
@@ -584,7 +584,7 @@ export async function deleteCollection(id: string): Promise<void> {
   try {
     const key = generateCollectionKey(id);
     await del(key);
-    console.log(`[BlobStorage] Deleted collection: ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error deleting collection:', error);
     throw new Error(`Failed to delete collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -610,7 +610,7 @@ export async function storeActivity(id: string, data: any): Promise<void> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Stored activity (private): ${key}`);
+
   } catch (error) {
     console.error('[BlobStorage] Error storing activity:', error);
     // Don't throw - activity logging failure shouldn't block operations
@@ -675,7 +675,7 @@ export async function createBackup(): Promise<string> {
       addRandomSuffix: false,
     });
 
-    console.log(`[BlobStorage] Created backup (private): ${key}`);
+
     return key;
   } catch (error) {
     console.error('[BlobStorage] Error creating backup:', error);
