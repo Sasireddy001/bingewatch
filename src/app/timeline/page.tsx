@@ -31,7 +31,7 @@ export default function TimelinePage() {
     return { sortedItems, itemsByYear };
   }, [items]);
 
-  const years = Object.keys(itemsByYear).sort((a, b) => parseInt(b) - parseInt(a));
+  const years = Object.keys(itemsByYear).map(Number).sort((a, b) => b - a);
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] pb-12 pt-24">
