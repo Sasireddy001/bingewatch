@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
 import { DataBackup } from '@/components/admin/DataBackup';
+import { CollectionsManager } from '@/components/admin/CollectionsManager';
 
 export default function AdminOverviewContent() {
   const [isMounted, setIsMounted] = useState(false);
@@ -36,6 +37,10 @@ export default function AdminOverviewContent() {
 
       <div style={{ marginTop: '32px' }}>
         <DataBackup />
+      </div>
+
+      <div style={{ marginTop: '32px' }}>
+        <CollectionsManager />
       </div>
     </div>
   );
