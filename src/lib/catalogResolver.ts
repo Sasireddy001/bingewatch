@@ -35,6 +35,72 @@ import {
   isConfigured as blobIsConfigured
 } from '@/lib/blobStorage';
 
+// LocalStorage fallback for overrides when blob storage is not configured
+const LOCALSTORAGE_OVERRIDES_KEY = 'catalog_overrides';
+const LOCALSTORAGE_DELETIONS_KEY = 'catalog_deletions';
+
+function getLocalStorageOverrides(): BlobOverride[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const data = localStorage.getItem(LOCALSTORAGE_OVERRIDES_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+function setLocalStorageOverride(override: BlobOverride): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const overrides = getLocalStorageOverrides();
+    const index = overrides.findIndex(o => o.id === override.id);
+    if (index >= 0) {
+      overrides[index] = override;
+    } else {
+      overrides.push(override);
+    }
+    localStorage.setItem(LOCALSTORAGE_OVERRIDES_KEY, JSON.stringify(overrides));
+  } catch (error) {
+    console.error('[catalogResolver] Failed to save override to localStorage:', error);
+  }
+}
+
+function deleteLocalStorageOverride(id: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const overrides = getLocalStorageOverrides().filter(o => o.id !== id);
+    localStorage.setItem(LOCALSTORAGE_OVERRIDES_KEY, JSON.stringify(overrides));
+  } catch (error) {
+    console.error('[catalogResolver] Failed to delete override from localStorage:', error);
+  }
+}
+
+function getLocalStorageDeletions(): BlobDeletion[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const data = localStorage.getItem(LOCALSTORAGE_DELETIONS_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+function setLocalStorageDeletion(deletion: BlobDeletion): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const deletions = getLocalStorageDeletions();
+    const index = deletions.findIndex(d => d.id === deletion.id);
+    if (index >= 0) {
+      deletions[index] = deletion;
+    } else {
+      deletions.push(deletion);
+    }
+    localStorage.setItem(LOCALSTORAGE_DELETIONS_KEY, JSON.stringify(deletions));
+  } catch (error) {
+    console.error('[catalogResolver] Failed to save deletion to localStorage:', error);
+  }
+}
+
 // Static catalog items (baseline, read-only)
 // These are the curated items that should always exist
 const staticCatalogItems: MediaItem[] = [
@@ -131,18 +197,30 @@ async function loadAdminCreatedItems(): Promise<MediaItem[]> {
  * These are modifications to static catalog items
  */
 async function loadOverrides(): Promise<MediaItemOverride[]> {
-  if (!blobIsConfigured()) {
-    return [];
+  // Try to load from blob storage first
+  if (blobIsConfigured()) {
+    try {
+      const overrides = await listBlobOverrides();
+      return overrides.map((item: BlobOverride) => ({
+        id: item.id,
+        overrides: item.overrides,
+        updatedAt: new Date(item.updatedAt),
+      }));
+    } catch (error) {
+      console.error('[catalogResolver] Error loading overrides from blob:', error);
+    }
   }
 
+  // Fallback to localStorage
   try {
-    const overrides = await listBlobOverrides();
-    return overrides.map((item: BlobOverride) => ({
+    const localStorageOverrides = getLocalStorageOverrides();
+    return localStorageOverrides.map((item: BlobOverride) => ({
       id: item.id,
       overrides: item.overrides,
       updatedAt: new Date(item.updatedAt),
     }));
   } catch (error) {
+    console.error('[catalogResolver] Error loading overrides from localStorage:', error);
     return [];
   }
 }
@@ -152,18 +230,30 @@ async function loadOverrides(): Promise<MediaItemOverride[]> {
  * These are items that have been soft-deleted
  */
 async function loadDeletedItems(): Promise<DeletedItem[]> {
-  if (!blobIsConfigured()) {
-    return [];
+  // Try to load from blob storage first
+  if (blobIsConfigured()) {
+    try {
+      const deletions = await listBlobDeletions();
+      return deletions.map((item: BlobDeletion) => ({
+        id: item.id,
+        deletedAt: new Date(item.deletedAt),
+        deletedBy: item.deletedBy,
+      }));
+    } catch (error) {
+      console.error('[catalogResolver] Error loading deletions from blob:', error);
+    }
   }
 
+  // Fallback to localStorage
   try {
-    const deletions = await listBlobDeletions();
-    return deletions.map((item: BlobDeletion) => ({
+    const localStorageDeletions = getLocalStorageDeletions();
+    return localStorageDeletions.map((item: BlobDeletion) => ({
       id: item.id,
       deletedAt: new Date(item.deletedAt),
       deletedBy: item.deletedBy,
     }));
   } catch (error) {
+    console.error('[catalogResolver] Error loading deletions from localStorage:', error);
     return [];
   }
 }
@@ -259,14 +349,26 @@ export async function saveOverride(
   id: string,
   overrides: Partial<MediaItem>
 ): Promise<void> {
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob not configured. Cannot save overrides.');
+  // Try to save to blob storage first
+  if (blobIsConfigured()) {
+    try {
+      await storeBlobOverride(id, overrides);
+      return;
+    } catch (error) {
+      console.error('[catalogResolver] Failed to save override to blob, falling back to localStorage:', error);
+    }
   }
 
+  // Fallback to localStorage
   try {
-    await storeBlobOverride(id, overrides);
+    setLocalStorageOverride({
+      id,
+      overrides,
+      updatedAt: new Date().toISOString(),
+    });
   } catch (error) {
-    throw error;
+    console.error('[catalogResolver] Failed to save override to localStorage:', error);
+    throw new Error('Failed to save override');
   }
 }
 
@@ -274,20 +376,33 @@ export async function saveOverride(
  * Soft delete an item
  */
 export async function softDeleteItem(id: string, deletedBy?: string, reason?: string): Promise<void> {
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob not configured. Cannot soft delete items.');
+  // Try to save to blob storage first
+  if (blobIsConfigured()) {
+    try {
+      // First, get the item data to preserve it
+      const item = await getItemById(id);
+      if (!item) {
+        throw new Error('Item not found');
+      }
+
+      await storeBlobDeletion(id, item, deletedBy, reason);
+      return;
+    } catch (error) {
+      console.error('[catalogResolver] Failed to soft delete to blob, falling back to localStorage:', error);
+    }
   }
 
+  // Fallback to localStorage
   try {
-    // First, get the item data to preserve it
-    const item = await getItemById(id);
-    if (!item) {
-      throw new Error('Item not found');
-    }
-
-    await storeBlobDeletion(id, item, deletedBy, reason);
+    setLocalStorageDeletion({
+      id,
+      deletedAt: new Date().toISOString(),
+      deletedBy,
+      reason,
+    });
   } catch (error) {
-    throw error;
+    console.error('[catalogResolver] Failed to soft delete to localStorage:', error);
+    throw new Error('Failed to soft delete item');
   }
 }
 

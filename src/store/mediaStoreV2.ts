@@ -245,13 +245,8 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Save override for static items
-        try {
-          await saveOverride(id, updates);
-        } catch (error) {
-          // If blob storage is not configured, just update local state
-          console.warn('[mediaStoreV2] Blob storage not configured, skipping override save:', error);
-        }
+        // Save override for static items (now uses localStorage fallback)
+        await saveOverride(id, updates);
       } else {
         // Sync admin-created item to server
         try {
@@ -317,13 +312,8 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Soft delete static items
-        try {
-          await softDeleteItem(id, getAdminEmail());
-        } catch (error) {
-          // If blob storage is not configured, just update local state
-          console.warn('[mediaStoreV2] Blob storage not configured, skipping soft delete:', error);
-        }
+        // Soft delete static items (now uses localStorage fallback)
+        await softDeleteItem(id, getAdminEmail());
       } else {
         // Delete admin-created item from server
         try {
