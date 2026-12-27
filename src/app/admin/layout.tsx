@@ -36,56 +36,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             display: 'flex',
             flexDirection: 'column',
           }}>
-            <div style={{ marginBottom: '24px' }}>
-              <Link
-                href="/"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  textDecoration: 'none',
-                  gap: '8px'
-                }}
-              >
-                <svg 
-                  width="28" 
-                  height="28" 
-                  viewBox="0 0 28 28" 
-                  fill="none" 
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#a855f7" />
-                      <stop offset="100%" stopColor="#ec4899" />
-                    </linearGradient>
-                  </defs>
-                  <path 
-                    d="M7 4 L7 12 L12 12 M7 12 L7 20 M12 7 L12 15 L17 15 M12 15 L12 18" 
-                    stroke="url(#logoGradient)" 
-                    strokeWidth="2.2" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round"
-                  />
-                  <circle 
-                    cx="14" 
-                    cy="14" 
-                    r="10" 
-                    stroke="url(#logoGradient)" 
-                    strokeWidth="1.5" 
-                    opacity="0.3"
-                  />
-                </svg>
-                <span style={{ 
-                  fontSize: '20px',
-                  fontWeight: '700',
-                  color: '#ffffff',
-                  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
-                  letterSpacing: '-0.01em',
-                }}>
-                  <span style={{ color: '#fafafa' }}>Sasi</span><span style={{ color: '#a855f7' }}>Hub</span>
-                </span>
-              </Link>
-            </div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: '#6b7280', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Admin Panel
             </div>
