@@ -21,6 +21,33 @@ import {
 import { listCollections as listBlobCollections, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
 import { logActivity } from '@/lib/activityLogger';
 
+// localStorage keys for admin-created items
+const LOCALSTORAGE_ADMIN_ITEMS_KEY = 'catalog_admin_items';
+
+// localStorage helpers for admin items
+function saveAdminItemsToLocalStorage(items: MediaItem[]): void {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(LOCALSTORAGE_ADMIN_ITEMS_KEY, JSON.stringify(items));
+    } catch (error) {
+      console.warn('[MediaStoreV2] Failed to save admin items to localStorage:', error);
+    }
+  }
+}
+
+function loadAdminItemsFromLocalStorage(): MediaItem[] {
+  if (typeof window !== 'undefined') {
+    try {
+      const data = localStorage.getItem(LOCALSTORAGE_ADMIN_ITEMS_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.warn('[MediaStoreV2] Failed to load admin items from localStorage:', error);
+      return [];
+    }
+  }
+  return [];
+}
+
 // Initial collections
 const initialCollections: Collection[] = [
   { id: 'masterpieces', name: 'Masterpieces', description: 'Top-rated content', color: '#8b5cf6', icon: '⭐', createdAt: new Date('2020-01-01') },
@@ -193,8 +220,16 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         updatedAt: new Date(),
       };
 
-      // Sync to server
-      await syncItemToServer(newItem);
+      // Sync to server (will fail gracefully if not configured)
+      try {
+        await syncItemToServer(newItem);
+      } catch (error) {
+        console.warn('[MediaStoreV2] Server sync failed, using localStorage:', error);
+        // Save to localStorage as fallback
+        const localAdminItems = loadAdminItemsFromLocalStorage();
+        localAdminItems.push(newItem);
+        saveAdminItemsToLocalStorage(localAdminItems);
+      }
       
       // Log activity
       await logActivity({
@@ -245,15 +280,21 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Save override for static items (now uses localStorage fallback)
+        // Save override for static items (now handles localStorage fallback internally)
         await saveOverride(id, updates);
       } else {
         // Sync admin-created item to server
         try {
           await syncItemToServer(updatedItem);
         } catch (error) {
-          // If server sync fails, just update local state
-          console.warn('[mediaStoreV2] Server sync failed, updating local state only:', error);
+          // If server sync fails, update localStorage
+          console.warn('[mediaStoreV2] Server sync failed, updating localStorage:', error);
+          const localAdminItems = loadAdminItemsFromLocalStorage();
+          const index = localAdminItems.findIndex(item => item.id === id);
+          if (index !== -1) {
+            localAdminItems[index] = updatedItem;
+            saveAdminItemsToLocalStorage(localAdminItems);
+          }
         }
       }
 
@@ -312,15 +353,18 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Soft delete static items (now uses localStorage fallback)
+        // Soft delete static items (now handles localStorage fallback internally)
         await softDeleteItem(id, getAdminEmail());
       } else {
         // Delete admin-created item from server
         try {
           await deleteItemFromServer(id);
         } catch (error) {
-          // If server sync fails, just update local state
-          console.warn('[mediaStoreV2] Server sync failed, updating local state only:', error);
+          // If server sync fails, update localStorage
+          console.warn('[mediaStoreV2] Server sync failed, updating localStorage:', error);
+          const localAdminItems = loadAdminItemsFromLocalStorage();
+          const updatedItems = localAdminItems.filter(item => item.id !== id);
+          saveAdminItemsToLocalStorage(updatedItems);
         }
       }
 
