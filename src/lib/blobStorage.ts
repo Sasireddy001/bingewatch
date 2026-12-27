@@ -26,8 +26,8 @@ interface BlobStorageConfig {
 }
 
 const config: BlobStorageConfig = {
-  storeId: process.env.BLOB_STORE_ID || '',
-  token: process.env.BLOB_READ_WRITE_TOKEN || '',
+  storeId: process.env.BLOB_BLOB_STORE_ID || process.env.BLOB_STORE_ID || '',
+  token: process.env.BLOB_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '',
 };
 
 if (!config.storeId || !config.token) {
