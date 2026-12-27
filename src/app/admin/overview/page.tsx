@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
@@ -90,6 +90,18 @@ function AdminOverviewContent() {
     game: ['RPG', 'Action', 'Adventure', 'Open World', 'FPS', 'Strategy', 'Racing', 'Survival', 'Horror', 'Indie'],
     music: ['Rock', 'Pop', 'Hip-Hop', 'Electronic', 'Classical', 'Jazz', 'R&B', 'Country', 'Indie', 'Metal'],
   };
+
+  // Calculate statistics with memoization
+  const stats = useMemo(() => ({
+    total: items.length,
+    collections: collections.length,
+    movies: items.filter(i => i.type === 'movie').length,
+    anime: items.filter(i => i.type === 'anime').length,
+    series: items.filter(i => i.type === 'series').length,
+    games: items.filter(i => i.type === 'game').length,
+    music: items.filter(i => i.type === 'music').length,
+    favorites: items.filter(i => i.isFavorite).length,
+  }), [items, collections]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -290,32 +302,34 @@ function AdminOverviewContent() {
               backgroundColor: '#171717',
               border: '1px solid #262626',
               borderRadius: '16px',
-              padding: 'clamp(16px, 4vw, 24px)',
+              padding: '24px',
               cursor: 'pointer',
-              transition: 'border-color 0.2s'
+              transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = '#a855f7';
+              e.currentTarget.style.transform = 'translateY(-2px)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = '#262626';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
             onClick={() => setShowStatsModal(true)}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(12px, 3vw, 16px)' }}>
-              <BarChart3 style={{ width: 'clamp(20px, 4vw, 24px)', height: 'clamp(20px, 4vw, 24px)', color: '#a855f7' }} />
-              <h3 style={{ fontSize: 'clamp(16px, 3vw, 20px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7' }} />
+              <h3 style={{ fontSize: '18px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>
                 Archive Statistics
               </h3>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'clamp(12px, 3vw, 16px)' }}>
-              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)' }}>
-                <p style={{ fontSize: 'clamp(20px, 4vw, 24px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
-                <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+              <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '16px', border: '1px solid #333333' }}>
+                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{stats.total}</p>
+                <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
               </div>
-              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)' }}>
-                <p style={{ fontSize: 'clamp(20px, 4vw, 24px)', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
-                <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif' }}>Collections</p>
+              <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '16px', border: '1px solid #333333' }}>
+                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif' }}>{stats.collections}</p>
+                <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
               </div>
             </div>
           </motion.div>
@@ -724,65 +738,67 @@ function AdminOverviewContent() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)', overflowY: 'auto' }}
+            style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(8px)' }}
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '24px', maxWidth: '56rem', width: '100%', margin: '16px 0' }}
+              style={{ backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '16px', padding: '32px', maxWidth: '600px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '16px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-                  <BarChart3 style={{ width: '24px', height: '24px', color: '#a855f7', flexShrink: 0 }} />
+                <h2 style={{ fontSize: '24px', fontWeight: 'bold', color: '#fafafa', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                  <BarChart3 style={{ width: '28px', height: '28px', color: '#a855f7', flexShrink: 0 }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Archive Statistics</span>
                 </h2>
                 <button
                   onClick={() => setShowStatsModal(false)}
-                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  style={{ color: '#9ca3af', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s', padding: '8px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = '#fafafa';
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = '#9ca3af';
+                    e.currentTarget.style.backgroundColor = 'transparent';
                   }}
                 >
                   <X style={{ width: '24px', height: '24px' }} />
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px' }}>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.total}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Total Items</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{collections.length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.collections}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Collections</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'movie').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Movies</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.movies}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Movies</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'anime').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Anime</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.anime}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Anime</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'series').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Series</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.series}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Series</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'game').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Games</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.games}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Games</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.type === 'music').length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Music</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.music}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Music</p>
                 </div>
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '12px', padding: '16px' }}>
-                  <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#fafafa', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>{items.filter(i => i.isFavorite).length}</p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>Favorites</p>
+                <div style={{ backgroundColor: '#262626', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+                  <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#fafafa', marginBottom: '4px', fontFamily: 'Inter, sans-serif' }}>{stats.favorites}</p>
+                  <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Favorites</p>
                 </div>
               </div>
             </motion.div>
