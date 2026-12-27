@@ -1,50 +1,14 @@
 'use client';
 
-import { useMediaStoreV2 } from '@/store/mediaStoreV2';
-import { useParams } from 'next/navigation';
-import MediaDetailPage from '@/components/media/MediaDetailPage';
-import { useState } from 'react';
-
 export default function MovieDetailPage() {
-  const params = useParams();
-  const id = params?.id as string;
-  const { items, updateItem } = useMediaStoreV2();
-  
-  if (!id) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Invalid ID</h2>
-        </div>
-      </div>
-    );
-  }
-
-  const item = items?.find((i) => i?.id === id);
-
-  if (!item) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Movie not found</h2>
-          <p className="text-[var(--text-secondary)]">This movie doesn't exist in your archive.</p>
-        </div>
-      </div>
-    );
-  }
-
-  const toggleFavorite = async () => {
-    await updateItem(item.id, { isFavorite: !item.isFavorite });
-  };
-
   return (
-    <MediaDetailPage
-      item={item}
-      mediaType="movie"
-      onToggleFavorite={toggleFavorite}
-      isFavorite={item.isFavorite || false}
-      backLink="/movies"
-      backLabel="Movies"
-    />
+    <div style={{ padding: '24px' }}>
+      <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px' }}>
+        Movie Detail
+      </h1>
+      <p style={{ color: '#9ca3af' }}>
+        Movie detail page is temporarily disabled.
+      </p>
+    </div>
   );
 }
