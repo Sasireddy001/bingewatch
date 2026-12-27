@@ -533,7 +533,7 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
   },
 }));
 
-// Initialize catalog on mount - disabled to prevent issues
-// if (typeof window !== 'undefined') {
-//   useMediaStoreV2.getState().loadCatalog().catch(err => console.error('Failed to load catalog:', err));
-// }
+// Initialize catalog on mount
+if (typeof window !== 'undefined') {
+  useMediaStoreV2.getState().loadCatalog().catch(err => console.error('Failed to load catalog:', err));
+}
