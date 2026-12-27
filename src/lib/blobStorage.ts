@@ -149,7 +149,7 @@ export async function storeSession(token: string, email: string): Promise<void> 
     const blob = new Blob([content], { type: 'application/json' });
 
     await apiPut(key, blob, {
-      access: 'private',
+      access: 'public',
       addRandomSuffix: false,
     }, config.token);
 
@@ -458,7 +458,7 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
     const blob = new Blob([content], { type: 'application/json' });
 
     await apiPut(key, blob, {
-      access: 'private',
+      access: 'public',
       addRandomSuffix: false,
     }, config.token);
 
@@ -653,7 +653,7 @@ export async function storeActivity(id: string, data: any): Promise<void> {
     const blob = new Blob([content], { type: 'application/json' });
 
     await apiPut(key, blob, {
-      access: 'private',
+      access: 'public',
       addRandomSuffix: false,
     }, config.token);
 
@@ -718,7 +718,7 @@ export async function createBackup(): Promise<string> {
     const blob = new Blob([content], { type: 'application/json' });
 
     await apiPut(key, blob, {
-      access: 'private',
+      access: 'public',
       addRandomSuffix: false,
     }, config.token);
 
