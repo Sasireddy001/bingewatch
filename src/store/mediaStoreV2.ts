@@ -96,17 +96,14 @@ async function syncItemToServer(item: MediaItem): Promise<void> {
     });
 
     if (!response.ok) {
-      console.error('[MediaStoreV2] Server sync failed:', response.status);
       throw new Error(`Server sync failed: ${response.status}`);
     }
 
     const data = await response.json();
     if (!data.success) {
-      console.error('[MediaStoreV2] Server sync failed:', data.error);
       throw new Error(data.error || 'Server sync failed');
     }
   } catch (error) {
-    console.error('[MediaStoreV2] Server sync error:', error);
     throw error;
   }
 }
@@ -130,17 +127,14 @@ async function deleteItemFromServer(id: string): Promise<void> {
     });
 
     if (!response.ok) {
-      console.error('[MediaStoreV2] Server delete failed:', response.status);
       throw new Error(`Server delete failed: ${response.status}`);
     }
 
     const data = await response.json();
     if (!data.success) {
-      console.error('[MediaStoreV2] Server delete failed:', data.error);
       throw new Error(data.error || 'Server delete failed');
     }
   } catch (error) {
-    console.error('[MediaStoreV2] Server delete error:', error);
     throw error;
   }
 }
@@ -174,7 +168,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
       
       set({ items, collections, isLoading: false });
     } catch (error) {
-      console.error('[MediaStoreV2] Error loading catalog:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to load catalog',
         isLoading: false 
@@ -218,7 +211,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         isLoading: false,
       }));
     } catch (error) {
-      console.error('[MediaStoreV2] Error adding item:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to add item',
         isLoading: false 
@@ -285,7 +277,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         isLoading: false,
       }));
     } catch (error) {
-      console.error('[MediaStoreV2] Error updating item:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to update item',
         isLoading: false 
@@ -329,7 +320,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         isLoading: false,
       }));
     } catch (error) {
-      console.error('[MediaStoreV2] Error deleting item:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to delete item',
         isLoading: false 
@@ -347,7 +337,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
       // Reload catalog to get restored item
       await get().loadCatalog();
     } catch (error) {
-      console.error('[MediaStoreV2] Error restoring item:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to restore item',
         isLoading: false 
@@ -368,7 +357,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         isLoading: false,
       }));
     } catch (error) {
-      console.error('[MediaStoreV2] Error permanently deleting item:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to permanently delete item',
         isLoading: false 
@@ -402,7 +390,7 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         const { storeCollection } = await import('@/lib/blobStorage');
         await storeCollection(id, newCollection);
       } catch (error) {
-        console.error('[MediaStoreV2] Error storing collection:', error);
+        // Silent failure
       }
     }
 
@@ -420,7 +408,7 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         const { storeCollection } = await import('@/lib/blobStorage');
         await storeCollection(id, updated);
       } catch (error) {
-        console.error('[MediaStoreV2] Error updating collection:', error);
+        // Silent failure
       }
     }
 
@@ -438,7 +426,7 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         const { deleteCollection } = await import('@/lib/blobStorage');
         await deleteCollection(id);
       } catch (error) {
-        console.error('[MediaStoreV2] Error deleting collection:', error);
+        // Silent failure
       }
     }
 
@@ -536,7 +524,6 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       set({ isLoading: false });
     } catch (error) {
-      console.error('[MediaStoreV2] Error importing JSON:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to import JSON',
         isLoading: false 
