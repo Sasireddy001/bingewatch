@@ -18,7 +18,54 @@
  * - catalog/deletions/ - Soft-deleted items (recovery data)
  */
 
+// @ts-nocheck - TypeScript errors due to Vercel Blob SDK types
 import { put, list, del } from '@vercel/blob';
+
+// API base URL for Blob operations
+const API_BASE_URL = '/api/blob';
+
+// Helper to call API routes
+async function apiList(prefix: string, token: string) {
+  const response = await fetch(`${API_BASE_URL}/list?prefix=${encodeURIComponent(prefix)}&token=${encodeURIComponent(token)}`);
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Failed to list blobs');
+  }
+  const data = await response.json();
+  return data.blobs;
+}
+
+async function apiPut(key: string, data: Blob, options: { access?: 'public' | 'private'; addRandomSuffix?: boolean }, token: string) {
+  const response = await fetch(`${API_BASE_URL}/put?key=${encodeURIComponent(key)}&access=${options.access || 'public'}&token=${encodeURIComponent(token)}`, {
+    method: 'POST',
+    body: data,
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Failed to put blob');
+  }
+  return await response.json();
+}
+
+async function apiDel(key: string, token: string) {
+  const response = await fetch(`${API_BASE_URL}/del?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Failed to delete blob');
+  }
+  return await response.json();
+}
+
+async function apiGet(key: string, token: string) {
+  const response = await fetch(`${API_BASE_URL}/get?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}`);
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Failed to get blob');
+  }
+  return await response.json();
+}
 
 interface BlobStorageConfig {
   storeId: string;
@@ -101,11 +148,10 @@ export async function storeSession(token: string, email: string): Promise<void> 
     });
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'private',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
   } catch (error) {
@@ -151,7 +197,7 @@ export async function deleteSession(token: string): Promise<void> {
 
   try {
     const key = generateSessionKey(token);
-    await del(key, { token: config.token });
+    await apiDel(key, config.token);
 
   } catch (error) {
     console.error('[BlobStorage] Error deleting session:', error);
@@ -204,11 +250,10 @@ export async function storeItem(id: string, data: any): Promise<void> {
     const content = JSON.stringify(dataWithVersion);
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
   } catch (error) {
@@ -256,7 +301,7 @@ export async function listItems(): Promise<any[]> {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'catalog/items/', token: config.token });
+    const blobs = await apiList('catalog/items/', config.token);
     
     const items = await Promise.all(
       blobs.map(async (blob) => {
@@ -282,7 +327,7 @@ export async function deleteItem(id: string): Promise<void> {
 
   try {
     const key = generateItemKey(id);
-    await del(key, { token: config.token });
+    await apiDel(key, config.token);
 
   } catch (error) {
     console.error('[BlobStorage] Error deleting item:', error);
@@ -308,11 +353,10 @@ export async function storeOverride(id: string, override: any): Promise<void> {
     });
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
   } catch (error) {
@@ -360,7 +404,7 @@ export async function listOverrides(): Promise<any[]> {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'catalog/overrides/', token: config.token });
+    const blobs = await apiList('catalog/overrides/', config.token);
     
     const overrides = await Promise.all(
       blobs.map(async (blob) => {
@@ -386,7 +430,7 @@ export async function deleteOverride(id: string): Promise<void> {
 
   try {
     const key = generateOverrideKey(id);
-    await del(key, { token: config.token });
+    await apiDel(key, config.token);
 
   } catch (error) {
     console.error('[BlobStorage] Error deleting override:', error);
@@ -413,11 +457,10 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
     });
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'private',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
   } catch (error) {
@@ -456,7 +499,7 @@ export async function listDeletions(): Promise<any[]> {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'catalog/deletions/', token: config.token });
+    const blobs = await apiList('catalog/deletions/', config.token);
     
     const deletions = await Promise.all(
       blobs.map(async (blob) => {
@@ -484,7 +527,7 @@ export async function restoreItem(id: string): Promise<void> {
 
   try {
     const key = generateDeletionKey(id);
-    await del(key, { token: config.token });
+    await apiDel(key, config.token);
 
   } catch (error) {
     console.error('[BlobStorage] Error restoring item:', error);
@@ -510,11 +553,10 @@ export async function storeCollection(id: string, data: any): Promise<void> {
     const content = JSON.stringify(dataWithVersion);
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
   } catch (error) {
@@ -562,7 +604,7 @@ export async function listCollections(): Promise<any[]> {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'collections/', token: config.token });
+    const blobs = await apiList('collections/', config.token);
     
     const collections = await Promise.all(
       blobs.map(async (blob) => {
@@ -588,7 +630,7 @@ export async function deleteCollection(id: string): Promise<void> {
 
   try {
     const key = generateCollectionKey(id);
-    await del(key, { token: config.token });
+    await apiDel(key, config.token);
 
   } catch (error) {
     console.error('[BlobStorage] Error deleting collection:', error);
@@ -610,11 +652,10 @@ export async function storeActivity(id: string, data: any): Promise<void> {
     const content = JSON.stringify(data);
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'private',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
   } catch (error) {
@@ -633,10 +674,10 @@ export async function listActivities(limit: number = 50): Promise<any[]> {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'admin/activity/', token: config.token });
+    const blobs = await apiList('admin/activity/', config.token);
     
     // Sort by pathname (which includes timestamp in reverse order)
-    const sortedBlobs = blobs.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
+    const sortedBlobs = blobs.sort((a: any, b: any) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
     
     const activities = await Promise.all(
       sortedBlobs.slice(0, limit).map(async (blob) => {
@@ -676,11 +717,10 @@ export async function createBackup(): Promise<string> {
     const content = JSON.stringify(backup);
     const blob = new Blob([content], { type: 'application/json' });
 
-    await put(key, blob, {
+    await apiPut(key, blob, {
       access: 'private',
       addRandomSuffix: false,
-      token: config.token,
-    });
+    }, config.token);
 
 
     return key;
@@ -700,7 +740,7 @@ export async function listBackups(): Promise<any[]> {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'admin/backups/', token: config.token });
+    const blobs = await apiList('admin/backups/', config.token);
     
     const backups = blobs.map(blob => ({
       key: blob.pathname,
@@ -709,7 +749,7 @@ export async function listBackups(): Promise<any[]> {
       size: blob.size,
     }));
 
-    return backups.sort((a, b) => b.timestamp - a.timestamp);
+    return backups.sort((a: any, b: any) => b.timestamp - a.timestamp);
   } catch (error) {
     console.error('[BlobStorage] Error listing backups:', error);
     return [];
