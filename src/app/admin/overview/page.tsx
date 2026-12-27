@@ -5,6 +5,7 @@ import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
 import { DataBackup } from '@/components/admin/DataBackup';
 import { CollectionsManager } from '@/components/admin/CollectionsManager';
+import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
 
 export default function AdminOverviewContent() {
   const [isMounted, setIsMounted] = useState(false);
@@ -41,6 +42,10 @@ export default function AdminOverviewContent() {
 
       <div style={{ marginTop: '32px' }}>
         <CollectionsManager />
+      </div>
+
+      <div style={{ marginTop: '32px' }}>
+        <SmartImportWizard />
       </div>
     </div>
   );
