@@ -95,8 +95,8 @@ export default function ActivityHistory() {
         </div>
       ) : (
         <div style={{
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #1e293b',
+          backgroundColor: '#171717',
+          border: '1px solid #262626',
           borderRadius: '12px',
           overflow: 'hidden',
         }}>
@@ -121,7 +121,7 @@ export default function ActivityHistory() {
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: '#0f172a',
+                backgroundColor: '#262626',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -137,7 +137,7 @@ export default function ActivityHistory() {
                   </span>
                   {activity.item_type && (
                     <span style={{
-                      backgroundColor: '#0f172a',
+                      backgroundColor: '#262626',
                       padding: '4px 8px',
                       borderRadius: '4px',
                       fontSize: '12px',

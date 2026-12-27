@@ -107,8 +107,8 @@ export default function ImportExport() {
 
       {/* Statistics */}
       <div style={{
-        backgroundColor: '#1a1a2e',
-        border: '1px solid #1e293b',
+        backgroundColor: '#171717',
+        border: '1px solid #262626',
         borderRadius: '12px',
         padding: '20px',
         marginBottom: '32px',

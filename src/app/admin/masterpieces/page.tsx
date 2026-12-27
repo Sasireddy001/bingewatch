@@ -84,8 +84,8 @@ export default function MasterpiecesManagement() {
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #1e293b',
+          backgroundColor: '#171717',
+          border: '1px solid #262626',
           padding: '12px 16px',
           borderRadius: '8px',
         }}>
@@ -140,8 +140,8 @@ export default function MasterpiecesManagement() {
             <div
               key={item.id}
               style={{
-                backgroundColor: '#1a1a2e',
-                border: '1px solid #1e293b',
+                backgroundColor: '#171717',
+                border: '1px solid #262626',
                 borderRadius: '12px',
                 overflow: 'hidden',
               }}
@@ -179,7 +179,7 @@ export default function MasterpiecesManagement() {
                   color: '#9ca3af',
                 }}>
                   <span style={{
-                    backgroundColor: '#0f172a',
+                    backgroundColor: '#262626',
                     padding: '4px 8px',
                     borderRadius: '4px',
                     textTransform: 'capitalize',
@@ -216,8 +216,8 @@ export default function MasterpiecesManagement() {
                     href={`/admin/edit/${item.id}`}
                     style={{
                       flex: 1,
-                      backgroundColor: '#0f172a',
-                      border: '1px solid #1e293b',
+                      backgroundColor: '#262626',
+                      border: '1px solid #262626',
                       color: '#ffffff',
                       padding: '8px',
                       borderRadius: '6px',
@@ -232,7 +232,7 @@ export default function MasterpiecesManagement() {
                   <button
                     onClick={() => handleRemoveMasterpiece(item.id)}
                     style={{
-                      backgroundColor: '#1e293b',
+                      backgroundColor: '#262626',
                       border: '1px solid #334155',
                       color: '#f59e0b',
                       padding: '8px',
@@ -245,7 +245,7 @@ export default function MasterpiecesManagement() {
                   <button
                     onClick={() => handleDelete(item.id)}
                     style={{
-                      backgroundColor: '#1e293b',
+                      backgroundColor: '#262626',
                       border: '1px solid #334155',
                       color: '#ef4444',
                       padding: '8px',

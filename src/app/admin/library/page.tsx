@@ -143,8 +143,8 @@ export default function MediaLibrary() {
 
       {/* Filters */}
       <div style={{
-        backgroundColor: '#1a1a2e',
-        border: '1px solid #1e293b',
+        backgroundColor: '#171717',
+        border: '1px solid #262626',
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '24px',
@@ -201,8 +201,8 @@ export default function MediaLibrary() {
           value={filterType}
           onChange={(e) => setFilterType(e.target.value as MediaType | 'all')}
           style={{
-            backgroundColor: '#0f172a',
-            border: '1px solid #1e293b',
+            backgroundColor: '#262626',
+            border: '1px solid #333333',
             color: '#ffffff',
             padding: '8px 12px',
             borderRadius: '8px',
@@ -224,8 +224,8 @@ export default function MediaLibrary() {
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value as MediaStatus | 'all')}
           style={{
-            backgroundColor: '#0f172a',
-            border: '1px solid #1e293b',
+            backgroundColor: '#262626',
+            border: '1px solid #333333',
             color: '#ffffff',
             padding: '8px 12px',
             borderRadius: '8px',
@@ -247,8 +247,8 @@ export default function MediaLibrary() {
           value={filterFavorite === 'all' ? 'all' : filterFavorite ? 'true' : 'false'}
           onChange={(e) => setFilterFavorite(e.target.value === 'all' ? 'all' : e.target.value === 'true')}
           style={{
-            backgroundColor: '#0f172a',
-            border: '1px solid #1e293b',
+            backgroundColor: '#262626',
+            border: '1px solid #333333',
             color: '#ffffff',
             padding: '8px 12px',
             borderRadius: '8px',
@@ -267,8 +267,8 @@ export default function MediaLibrary() {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as any)}
           style={{
-            backgroundColor: '#0f172a',
-            border: '1px solid #1e293b',
+            backgroundColor: '#262626',
+            border: '1px solid #333333',
             color: '#ffffff',
             padding: '8px 12px',
             borderRadius: '8px',
@@ -402,7 +402,7 @@ export default function MediaLibrary() {
                   color: '#9ca3af',
                 }}>
                   <span style={{
-                    backgroundColor: '#0f172a',
+                    backgroundColor: '#262626',
                     padding: '4px 8px',
                     borderRadius: '4px',
                     textTransform: 'capitalize',
@@ -432,8 +432,8 @@ export default function MediaLibrary() {
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       flex: 1,
-                      backgroundColor: '#0f172a',
-                      border: '1px solid #1e293b',
+                      backgroundColor: '#262626',
+                      border: '1px solid #333333',
                       color: '#ffffff',
                       padding: '8px',
                       borderRadius: '6px',

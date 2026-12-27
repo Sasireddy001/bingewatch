@@ -121,8 +121,8 @@ export default function CollectionsManagement() {
           zIndex: 100,
         }}>
           <div style={{
-            backgroundColor: '#1a1a2e',
-            border: '1px solid #1e293b',
+            backgroundColor: '#171717',
+            border: '1px solid #262626',
             borderRadius: '12px',
             padding: '24px',
             width: '100%',
@@ -152,8 +152,8 @@ export default function CollectionsManagement() {
                   required
                   style={{
                     width: '100%',
-                    backgroundColor: '#0f172a',
-                    border: '1px solid #1e293b',
+                    backgroundColor: '#262626',
+                    border: '1px solid #333333',
                     color: '#ffffff',
                     padding: '12px',
                     borderRadius: '8px',
@@ -174,8 +174,8 @@ export default function CollectionsManagement() {
                   placeholder="Optional description..."
                   style={{
                     width: '100%',
-                    backgroundColor: '#0f172a',
-                    border: '1px solid #1e293b',
+                    backgroundColor: '#262626',
+                    border: '1px solid #333333',
                     color: '#ffffff',
                     padding: '12px',
                     borderRadius: '8px',
@@ -283,8 +283,8 @@ export default function CollectionsManagement() {
           <div
             key={collection.id}
             style={{
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               borderRadius: '12px',
               padding: '20px',
               position: 'relative',
@@ -324,8 +324,8 @@ export default function CollectionsManagement() {
                 onClick={() => handleEdit(collection)}
                 style={{
                   flex: 1,
-                  backgroundColor: '#0f172a',
-                  border: '1px solid #1e293b',
+                  backgroundColor: '#262626',
+                  border: '1px solid #333333',
                   color: '#ffffff',
                   padding: '8px',
                   borderRadius: '6px',

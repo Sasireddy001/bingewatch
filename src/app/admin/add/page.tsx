@@ -153,8 +153,8 @@ export default function AddItem() {
             onChange={(e) => setFormData({ ...formData, type: e.target.value as MediaType })}
             style={{
               width: '100%',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               color: '#ffffff',
               padding: '12px',
               borderRadius: '8px',
@@ -184,8 +184,8 @@ export default function AddItem() {
               required
               style={{
                 width: '100%',
-                backgroundColor: '#1a1a2e',
-                border: '1px solid #1e293b',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
                 color: '#ffffff',
                 padding: '12px',
                 borderRadius: '8px',
@@ -237,8 +237,8 @@ export default function AddItem() {
             <div style={{
               maxHeight: '200px',
               overflowY: 'auto',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               borderRadius: '8px',
               padding: '8px',
             }}>
@@ -295,8 +295,8 @@ export default function AddItem() {
             placeholder="Brief description..."
             style={{
               width: '100%',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               color: '#ffffff',
               padding: '12px',
               borderRadius: '8px',
@@ -317,8 +317,8 @@ export default function AddItem() {
             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
             style={{
               width: '100%',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               color: '#ffffff',
               padding: '12px',
               borderRadius: '8px',
@@ -375,8 +375,8 @@ export default function AddItem() {
             required
             style={{
               width: '100%',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               color: '#ffffff',
               padding: '12px',
               borderRadius: '8px',
@@ -400,8 +400,8 @@ export default function AddItem() {
             step={0.1}
             style={{
               width: '100%',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               color: '#ffffff',
               padding: '12px',
               borderRadius: '8px',
@@ -421,8 +421,8 @@ export default function AddItem() {
             onChange={(e) => setFormData({ ...formData, status: e.target.value as MediaStatus })}
             style={{
               width: '100%',
-              backgroundColor: '#1a1a2e',
-              border: '1px solid #1e293b',
+              backgroundColor: '#171717',
+              border: '1px solid #262626',
               color: '#ffffff',
               padding: '12px',
               borderRadius: '8px',

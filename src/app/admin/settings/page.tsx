@@ -24,8 +24,8 @@ export default function AdminSettings() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         {/* Catalog Settings */}
         <div style={{
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #1e293b',
+          backgroundColor: '#171717',
+          border: '1px solid #262626',
           borderRadius: '12px',
           padding: '24px',
         }}>
@@ -45,8 +45,8 @@ export default function AdminSettings() {
 
         {/* Security Settings */}
         <div style={{
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #1e293b',
+          backgroundColor: '#171717',
+          border: '1px solid #262626',
           borderRadius: '12px',
           padding: '24px',
         }}>
@@ -66,8 +66,8 @@ export default function AdminSettings() {
 
         {/* Appearance Settings */}
         <div style={{
-          backgroundColor: '#1a1a2e',
-          border: '1px solid #1e293b',
+          backgroundColor: '#171717',
+          border: '1px solid #262626',
           borderRadius: '12px',
           padding: '24px',
         }}>
