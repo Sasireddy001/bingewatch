@@ -57,6 +57,7 @@ export default function MusicSongCard({
               e.stopPropagation();
               handleExternalLink(externalLinks[0].url);
             }}
+            aria-label={`Open ${title} in ${externalLinks[0].provider}`}
             style={{
               width: '40px',
               height: '40px',

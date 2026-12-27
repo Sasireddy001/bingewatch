@@ -215,6 +215,7 @@ export default function MiniPlayer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1.5vw, 8px)', flexShrink: 0 }}>
               <button
                 onClick={previous}
+                aria-label="Previous track"
                 style={{
                   padding: 'clamp(6px, 2vw, 8px)',
                   borderRadius: '50%',
@@ -236,6 +237,7 @@ export default function MiniPlayer() {
 
               <button
                 onClick={isPlaying ? pause : resume}
+                aria-label={isPlaying ? "Pause" : "Play"}
                 style={{
                   padding: 'clamp(8px, 2.5vw, 12px)',
                   borderRadius: '50%',
@@ -261,6 +263,7 @@ export default function MiniPlayer() {
 
               <button
                 onClick={next}
+                aria-label="Next track"
                 style={{
                   padding: 'clamp(6px, 2vw, 8px)',
                   borderRadius: '50%',
@@ -310,6 +313,7 @@ export default function MiniPlayer() {
             <div className="miniplayer-volume" style={{ position: 'relative' }}>
               <button
                 onClick={() => setShowVolume(!showVolume)}
+                aria-label={showVolume ? "Hide volume" : "Show volume"}
                 style={{
                   padding: '8px',
                   borderRadius: '50%',
@@ -375,6 +379,7 @@ export default function MiniPlayer() {
                 pause();
                 useAudioPlayerStore.getState().reset();
               }}
+              aria-label="Close player"
               style={{
                 padding: '8px',
                 borderRadius: '50%',

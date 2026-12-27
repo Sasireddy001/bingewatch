@@ -141,6 +141,7 @@ export default function SongRow({
         {externalLinks && externalLinks.length > 0 && (
           <button
             onClick={() => handleExternalLink(externalLinks[0].url)}
+            aria-label={`Open ${title} in ${externalLinks[0].provider}`}
             style={{
               padding: '8px',
               borderRadius: '8px',
@@ -168,6 +169,7 @@ export default function SongRow({
         {onFavoriteToggle && (
           <button
             onClick={onFavoriteToggle}
+            aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
             style={{
               padding: '8px',
               borderRadius: '8px',
