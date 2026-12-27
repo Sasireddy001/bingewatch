@@ -46,8 +46,7 @@ export async function GET(
         'Accept-Ranges': 'bytes',
       },
     });
-  } catch (error: any) {
-    console.error('[AudioProxy] Error:', error);
+  } catch (error) {
     return NextResponse.json({
       error: 'Failed to fetch audio',
     }, { status: 500 });

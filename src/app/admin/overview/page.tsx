@@ -128,7 +128,7 @@ function AdminOverviewContent() {
     }
   };
 
-  const handleImportMedia = async (result: any) => {
+  const handleImportMedia = async (result: { provider: string; providerId: string; type: MediaType }) => {
     try {
       const response = await fetch(
         `/api/details?provider=${result.provider}&id=${result.providerId}&type=${result.type}`

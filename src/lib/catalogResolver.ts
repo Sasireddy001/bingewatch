@@ -1,15 +1,28 @@
 /**
  * Catalog Resolver - Single Source of Truth for Media Items
- * 
+ *
  * This module implements the three-layer persistence model using Vercel Blob:
  * 1. Static Catalog (read-only baseline)
  * 2. Persistent Overrides (admin changes to static items)
  * 3. Admin-Created Items (full admin control)
- * 
+ *
  * Resolution: Static + Overrides + Admin-Created - Deleted
  */
 
 import { MediaItem } from '@/types/media';
+
+interface BlobOverride {
+  id: string;
+  overrides: Partial<MediaItem>;
+  updatedAt: string;
+}
+
+interface BlobDeletion {
+  id: string;
+  deletedAt: string;
+  deletedBy?: string;
+  reason?: string;
+}
 import {
   listItems as listBlobItems,
   listOverrides as listBlobOverrides,
@@ -124,7 +137,7 @@ async function loadOverrides(): Promise<MediaItemOverride[]> {
 
   try {
     const overrides = await listBlobOverrides();
-    return overrides.map((item: any) => ({
+    return overrides.map((item: BlobOverride) => ({
       id: item.id,
       overrides: item.overrides,
       updatedAt: new Date(item.updatedAt),
@@ -145,7 +158,7 @@ async function loadDeletedItems(): Promise<DeletedItem[]> {
 
   try {
     const deletions = await listBlobDeletions();
-    return deletions.map((item: any) => ({
+    return deletions.map((item: BlobDeletion) => ({
       id: item.id,
       deletedAt: new Date(item.deletedAt),
       deletedBy: item.deletedBy,

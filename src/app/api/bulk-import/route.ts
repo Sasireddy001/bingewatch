@@ -28,8 +28,8 @@ interface ImportItem {
   language?: string;
   tags: string[];
   collections: string[];
-  providerMetadata?: any;
-  watchHistory?: any[];
+  providerMetadata?: Record<string, unknown>;
+  watchHistory?: Record<string, unknown>[];
 }
 
 interface ImportResult {
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     const existingItems = new Map<string, { title: string; releaseYear: number; type: string }>();
     
     // Add Blob items
-    existingBlobItems.forEach((item: any) => {
+    existingBlobItems.forEach((item: MediaItem) => {
       const key = `${item.title.toLowerCase()}-${item.releaseYear}-${item.type}`;
       existingItems.set(key, {
         title: item.title,

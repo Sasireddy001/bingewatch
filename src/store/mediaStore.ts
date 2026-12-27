@@ -6172,7 +6172,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
     
     for (let i = 1; i < lines.length; i++) {
       const values = parseCSVLine(lines[i]);
-      const item: any = {};
+      const item: Record<string, string> = {};
       
       headers.forEach((header, index) => {
         const value = values[index]?.trim() || '';
@@ -6254,7 +6254,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       const data = JSON.parse(jsonData);
       
       if (data.items && Array.isArray(data.items)) {
-        const newItems: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>[] = data.items.map((item: any) => ({
+        const newItems: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>[] = data.items.map((item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => ({
           ...item,
           tags: item.tags || [],
           collections: item.collections || [],
@@ -6274,7 +6274,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       }
       
       if (data.collections && Array.isArray(data.collections)) {
-        const newCollections: Collection[] = data.collections.map((col: any) => ({
+        const newCollections: Collection[] = data.collections.map((col: Omit<Collection, 'id' | 'createdAt'>) => ({
           ...col,
           id: `collection-${crypto.randomUUID()}`, // Namespaced collection ID for imports
           createdAt: col.createdAt ? new Date(col.createdAt) : new Date(),

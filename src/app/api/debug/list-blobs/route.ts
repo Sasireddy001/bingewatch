@@ -18,9 +18,6 @@ export async function GET(request: Request) {
   }
 
   try {
-    console.log('[BlobList] Attempting to list blobs...');
-    console.log('[BlobList] BLOB_READ_WRITE_TOKEN present:', !!process.env.BLOB_READ_WRITE_TOKEN);
-
     const { blobs } = await list({ prefix: 'audio' });
 
     return NextResponse.json({
@@ -32,11 +29,10 @@ export async function GET(request: Request) {
         uploadedAt: b.uploadedAt,
       })),
     });
-  } catch (error: any) {
-    console.error('[BlobList] Error:', error);
+  } catch (error) {
     return NextResponse.json({
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Failed to list blobs',
     }, { status: 500 });
   }
 }
