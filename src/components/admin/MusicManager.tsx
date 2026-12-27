@@ -1,13 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Music, Check, X, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function MusicManager() {
-  const { items, filterByType } = useMediaStore();
-  const music = filterByType('music');
+  const { items } = useMediaStoreV2();
+  const music = items.filter(item => item.type === 'music');
   const [isOpen, setIsOpen] = useState(false);
   const [needsReset, setNeedsReset] = useState(false);
 

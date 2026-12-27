@@ -1,12 +1,12 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Filter, X } from 'lucide-react';
 import { useState } from 'react';
 import { MediaType, MediaStatus } from '@/types/media';
 
 export function AdvancedFilters() {
-  const { advancedFilter, getAllTags, collections } = useMediaStore();
+  const { advancedFilter, getAllTags, collections } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);
   const [filters, setFilters] = useState<{
     type?: MediaType;

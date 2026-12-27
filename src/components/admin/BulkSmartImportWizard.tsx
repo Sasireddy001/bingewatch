@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Loader2, X, Check, Film, Tv, Gamepad2, Sparkles, Music, Upload, FileText, Trash2, Edit2, ChevronRight, ChevronLeft } from 'lucide-react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useAuth } from '@/contexts/AuthContext';
 import { MediaType, MediaStatus } from '@/types/media';
 import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
@@ -59,7 +59,7 @@ interface FetchedItem {
 }
 
 export function BulkSmartImportWizard() {
-  const { addBulkItems } = useMediaStore();
+  const { addBulkItems } = useMediaStoreV2();
   const { isAdmin, sessionToken } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);

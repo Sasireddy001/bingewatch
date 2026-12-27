@@ -1,12 +1,12 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Edit2, X, Check, Search } from 'lucide-react';
 import { useState } from 'react';
 import { MediaStatus } from '@/types/media';
 
 export function BulkEdit() {
-  const { items, updateBulkItems, deleteItem } = useMediaStore();
+  const { items, updateBulkItems, deleteItem } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');

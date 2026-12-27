@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Search, Loader2, X, Check, Film, Tv, Gamepad2, Sparkles, Music } from 'lucide-react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { MediaType, MediaStatus } from '@/types/media';
 import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
 import { searchJikan, getJikanAnime, getJikanPosterUrl, parseJikanDuration } from '@/lib/jikan';
@@ -24,7 +24,7 @@ interface SearchResult {
 }
 
 export function SmartImportWizard() {
-  const { addItem, collections } = useMediaStore();
+  const { addItem, collections } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<'search' | 'results' | 'review'>('search');
   const [query, setQuery] = useState('');

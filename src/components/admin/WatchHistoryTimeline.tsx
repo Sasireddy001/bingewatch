@@ -1,11 +1,11 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Clock, PlayCircle, CheckCircle, PauseCircle, Calendar } from 'lucide-react';
 import { useState } from 'react';
 
 export function WatchHistoryTimeline() {
-  const { items } = useMediaStore();
+  const { items } = useMediaStoreV2();
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
   const selectedItem = selectedItemId ? items.find((i) => i.id === selectedItemId) : null;

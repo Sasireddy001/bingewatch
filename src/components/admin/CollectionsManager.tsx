@@ -1,12 +1,12 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { FolderPlus, Folder, Trash2, Edit2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Collection } from '@/types/media';
 
 export function CollectionsManager() {
-  const { collections, addCollection, updateCollection, deleteCollection, items } = useMediaStore();
+  const { collections, addCollection, updateCollection, deleteCollection, items } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({

@@ -1,10 +1,10 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { BarChart3, TrendingUp, Award, Tag, Star, Film, Tv, Gamepad2 } from 'lucide-react';
 
 export function EnhancedStatistics() {
-  const { getEnhancedStatistics, items } = useMediaStore();
+  const { getEnhancedStatistics, items } = useMediaStoreV2();
   const stats = getEnhancedStatistics();
 
   const getTypeIcon = (type: string) => {

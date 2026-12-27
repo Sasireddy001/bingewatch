@@ -4,14 +4,14 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Save, Search, Film, Tv, Gamepad2, Music, Star, Heart } from 'lucide-react';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 
 interface EditMediaProps {
   onCancel: () => void;
 }
 
 export default function EditMedia({ onCancel }: EditMediaProps) {
-  const { items, updateItem } = useMediaStore();
+  const { items, updateItem } = useMediaStoreV2();
   const [step, setStep] = useState<'select' | 'edit'>('select');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);

@@ -1,12 +1,12 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { MediaType, MediaStatus } from '@/types/media';
 
 export function BulkAdd() {
-  const { addBulkItems } = useMediaStore();
+  const { addBulkItems } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState<
     Array<{
