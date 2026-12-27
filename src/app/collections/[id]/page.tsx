@@ -137,7 +137,7 @@ export default function CollectionDetailPage() {
             transition={{ delay: 0.2 }}
             style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', justifyContent: 'start' }}
           >
-            {collectionItems.map((item: any, index: number) => (
+            {collectionItems.map((item: MediaItem, index: number) => (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, y: 20 }}

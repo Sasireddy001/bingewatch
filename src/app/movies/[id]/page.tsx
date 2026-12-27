@@ -20,7 +20,7 @@ export default function MovieDetailPage() {
     );
   }
 
-  const item = items?.find((i: any) => i?.id === id);
+  const item = items?.find((i) => i?.id === id);
 
   if (!item) {
     return (

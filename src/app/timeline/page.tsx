@@ -4,6 +4,7 @@ import { useMediaStore } from '@/store/mediaStore';
 import { Clock, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
+import { MediaItem } from '@/types/media';
 
 export default function TimelinePage() {
   const { items } = useMediaStore();
@@ -16,14 +17,14 @@ export default function TimelinePage() {
   });
 
   // Group items by year
-  const itemsByYear = sortedItems.reduce((acc: any, item: any) => {
+  const itemsByYear = sortedItems.reduce((acc: Record<number, MediaItem[]>, item: MediaItem) => {
     const year = item.releaseYear || (item.createdAt ? new Date(item.createdAt).getFullYear() : 0);
     if (!acc[year]) {
       acc[year] = [];
     }
     acc[year].push(item);
     return acc;
-  }, {} as Record<number, any[]>);
+  }, {} as Record<number, MediaItem[]>);
 
   const years = Object.keys(itemsByYear).sort((a, b) => parseInt(b) - parseInt(a));
 
@@ -140,7 +141,7 @@ export default function TimelinePage() {
                       transition={{ delay: yearIndex * 0.1 + 0.2 }}
                       style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px', justifyContent: 'start' }}
                     >
-                      {itemsByYear[year].map((item: any, index: number) => (
+                      {itemsByYear[year].map((item: MediaItem, index: number) => (
                         <motion.div
                           key={item.id}
                           initial={{ opacity: 0, y: 20 }}

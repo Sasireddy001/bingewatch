@@ -5,6 +5,7 @@ import { useMediaStore } from '@/store/mediaStore';
 import { Folder, Sparkles, Film } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { MediaItem, Collection } from '@/types/media';
 
 export default function CollectionsPage() {
   const { collections, filterByCollection, items } = useMediaStore();
@@ -23,7 +24,7 @@ export default function CollectionsPage() {
   const allCollections = collections.map(collection => ({
     ...collection,
     items: items.filter(item => (item.collections || []).includes(collection.name))
-  }));
+  })) as (Collection & { items: MediaItem[] })[];
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px' }}>
@@ -109,9 +110,9 @@ export default function CollectionsPage() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
             {allCollections.map((collection, index) => {
-              const collectionItems = (collection as { items?: any[] }).items || filterByCollection(collection.id);
-              const color = (collection as { color?: string }).color || '#a855f7';
-              const icon = (collection as { icon?: string }).icon || '📁';
+              const collectionItems = collection.items || filterByCollection(collection.id);
+              const color = collection.color || '#a855f7';
+              const icon = collection.icon || '📁';
 
               if (collectionItems.length === 0) return null;
 
