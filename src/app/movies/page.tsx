@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Film } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -32,35 +32,35 @@ export default function MoviesPage() {
 
   const movies = filterByType('movie');
 
-  // Get unique values for filters (normalized)
-  const genres = [...new Set(movies.flatMap(item => item.genres || []))];
-  const directors = [...new Set(movies.map(item => item.tags?.[0] || 'Unknown'))].filter(d => d !== 'Unknown');
-  const languages = [...new Set(movies.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
+  // Get unique values for filters (normalized) with memoization
+  const genres = useMemo(() => [...new Set(movies.flatMap(item => item.genres || []))], [movies]);
+  const directors = useMemo(() => [...new Set(movies.map(item => item.tags?.[0] || 'Unknown'))].filter(d => d !== 'Unknown'), [movies]);
+  const languages = useMemo(() => [...new Set(movies.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== ''), [movies]);
 
   // Group by director
-  const directorsMap = movies.reduce((acc, item) => {
+  const directorsMap = useMemo(() => movies.reduce((acc, item) => {
     const director = item.tags?.[0] || 'Unknown';
     if (!acc[director]) acc[director] = [];
     acc[director].push(item);
     return acc;
-  }, {} as Record<string, typeof movies>);
+  }, {} as Record<string, typeof movies>), [movies]);
 
   // Group by genre
-  const genresMap = movies.reduce((acc, item) => {
+  const genresMap = useMemo(() => movies.reduce((acc, item) => {
     (item.genres || []).forEach(genre => {
       if (!acc[genre]) acc[genre] = [];
       acc[genre].push(item);
     });
     return acc;
-  }, {} as Record<string, typeof movies>);
+  }, {} as Record<string, typeof movies>), [movies]);
 
   // Group by language (normalized)
-  const languagesMap = movies.reduce((acc, item) => {
+  const languagesMap = useMemo(() => movies.reduce((acc, item) => {
     const language = normalizeLanguage(item.language) || 'Unknown';
     if (!acc[language]) acc[language] = [];
     acc[language].push(item);
     return acc;
-  }, {} as Record<string, typeof movies>);
+  }, {} as Record<string, typeof movies>), [movies]);
 
   const displayedMovies = viewBy === 'director' && selectedDirector
     ? directorsMap[selectedDirector]

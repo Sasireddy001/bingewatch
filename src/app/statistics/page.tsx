@@ -3,6 +3,7 @@
 import { useMediaStore } from '@/store/mediaStore';
 import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Award, BarChart3, Target, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useMemo } from 'react';
 import { DataBackup } from '@/components/admin/DataBackup';
 import { WatchHistoryTimeline } from '@/components/admin/WatchHistoryTimeline';
 import { EnhancedStatistics } from '@/components/admin/EnhancedStatistics';
@@ -11,39 +12,43 @@ export default function StatisticsPage() {
   const { getStatistics, items } = useMediaStore();
   const stats = getStatistics();
 
-  // Calculate additional stats
-  const ratedItems = items.filter((i) => i.personalRating);
-  const averageRating = ratedItems.length > 0 
-    ? (ratedItems.reduce((sum, i) => sum + (i.personalRating || 0), 0) / ratedItems.length).toFixed(1)
-    : '0';
+  // Calculate additional stats with memoization
+  const { ratedItems, averageRating, ratingDistribution, topGenres, totalWatchTime } = useMemo(() => {
+    const ratedItems = items.filter((i) => i.personalRating);
+    const averageRating = ratedItems.length > 0
+      ? (ratedItems.reduce((sum, i) => sum + (i.personalRating || 0), 0) / ratedItems.length).toFixed(1)
+      : '0';
 
-  // Rating distribution
-  const ratingDistribution = [0, 0, 0, 0, 0]; // 0-2, 2-4, 4-6, 6-8, 8-10
-  ratedItems.forEach((item) => {
-    const rating = item.personalRating || 0;
-    if (rating <= 2) ratingDistribution[0]++;
-    else if (rating <= 4) ratingDistribution[1]++;
-    else if (rating <= 6) ratingDistribution[2]++;
-    else if (rating <= 8) ratingDistribution[3]++;
-    else ratingDistribution[4]++;
-  });
-
-  // Top genres
-  const genreCounts: Record<string, number> = {};
-  items.forEach((item) => {
-    (item.genres || []).forEach((genre) => {
-      genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+    // Rating distribution
+    const ratingDistribution = [0, 0, 0, 0, 0]; // 0-2, 2-4, 4-6, 6-8, 8-10
+    ratedItems.forEach((item) => {
+      const rating = item.personalRating || 0;
+      if (rating <= 2) ratingDistribution[0]++;
+      else if (rating <= 4) ratingDistribution[1]++;
+      else if (rating <= 6) ratingDistribution[2]++;
+      else if (rating <= 8) ratingDistribution[3]++;
+      else ratingDistribution[4]++;
     });
-  });
-  const topGenres = Object.entries(genreCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
 
-  // Estimated watch time (rough calculation)
-  const moviesRuntime = items.filter(i => i.type === 'movie').reduce((sum, i) => sum + (i.runtime || 0), 0);
-  const seriesEpisodes = items.filter(i => i.type === 'series').reduce((sum, i) => sum + (i.providerMetadata?.episodes || 0), 0);
-  const animeEpisodes = items.filter(i => i.type === 'anime').reduce((sum, i) => sum + (i.providerMetadata?.episodes || 0), 0);
-  const totalWatchTime = (moviesRuntime + (seriesEpisodes + animeEpisodes) * 24) / 60; // in hours
+    // Top genres
+    const genreCounts: Record<string, number> = {};
+    items.forEach((item) => {
+      (item.genres || []).forEach((genre) => {
+        genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+      });
+    });
+    const topGenres = Object.entries(genreCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    // Estimated watch time (rough calculation)
+    const moviesRuntime = items.filter(i => i.type === 'movie').reduce((sum, i) => sum + (i.runtime || 0), 0);
+    const seriesEpisodes = items.filter(i => i.type === 'series').reduce((sum, i) => sum + (i.providerMetadata?.episodes || 0), 0);
+    const animeEpisodes = items.filter(i => i.type === 'anime').reduce((sum, i) => sum + (i.providerMetadata?.episodes || 0), 0);
+    const totalWatchTime = (moviesRuntime + (seriesEpisodes + animeEpisodes) * 24) / 60; // in hours
+
+    return { ratedItems, averageRating, ratingDistribution, topGenres, totalWatchTime };
+  }, [items]);
 
   const statCards = [
     { label: 'Total Items', value: items.length, icon: BarChart3, color: 'from-purple-500 to-pink-500' },

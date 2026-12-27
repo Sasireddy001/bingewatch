@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Search, X, Filter } from 'lucide-react';
 import MediaCard from '@/components/ui/MediaCard';
@@ -41,20 +41,22 @@ export default function SearchPage() {
     return null;
   }
 
-  const filteredItems = items.filter((item) => {
-    const matchesQuery = debouncedQuery === '' ||
-      item.title.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-      (item.description || '').toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-      (item.genres || []).some((g) => g.toLowerCase().includes(debouncedQuery.toLowerCase()));
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const matchesQuery = debouncedQuery === '' ||
+        item.title.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+        (item.description || '').toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+        (item.genres || []).some((g) => g.toLowerCase().includes(debouncedQuery.toLowerCase()));
 
-    const matchesType = selectedType === 'all' || item.type === selectedType;
-    const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
+      const matchesType = selectedType === 'all' || item.type === selectedType;
+      const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
 
-    const matchesAdvanced = Object.keys(activeAdvancedFilters).length === 0 ||
-      advancedFilter({ ...activeAdvancedFilters, type: selectedType === 'all' ? undefined : selectedType, status: selectedStatus === 'all' ? undefined : selectedStatus }).includes(item);
+      const matchesAdvanced = Object.keys(activeAdvancedFilters).length === 0 ||
+        advancedFilter({ ...activeAdvancedFilters, type: selectedType === 'all' ? undefined : selectedType, status: selectedStatus === 'all' ? undefined : selectedStatus }).includes(item);
 
-    return matchesQuery && matchesType && matchesStatus && matchesAdvanced;
-  });
+      return matchesQuery && matchesType && matchesStatus && matchesAdvanced;
+    });
+  }, [items, debouncedQuery, selectedType, selectedStatus, activeAdvancedFilters, advancedFilter]);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
