@@ -53,7 +53,9 @@ function AdminOverviewContent() {
   // Load catalog on mount
   useEffect(() => {
     if (isMounted) {
-      loadCatalog();
+      loadCatalog().catch(err => {
+        console.error('Failed to load catalog:', err);
+      });
     }
   }, [isMounted, loadCatalog]);
 

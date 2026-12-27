@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { AnalyticsProvider } from '@/contexts/AnalyticsContext';
 import AdminProtection from '@/components/admin/AdminProtection';
 import {
   LayoutDashboard,
@@ -45,8 +46,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <AuthProvider>
-      <AdminProtection>
-        <div className="admin-layout-container">
+      <AnalyticsProvider>
+        <AdminProtection>
+          <div className="admin-layout-container">
           {/* Mobile Header */}
           <div className="admin-mobile-header">
             <div className="admin-mobile-logo">
@@ -352,7 +354,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             }
           }
         `}</style>
-      </AdminProtection>
+        </AdminProtection>
+      </AnalyticsProvider>
     </AuthProvider>
   );
 }
