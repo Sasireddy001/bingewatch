@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Gamepad2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
@@ -10,7 +10,7 @@ import { CatalogLoading } from '@/components/CatalogLoading';
 import { useBlobSync } from '@/hooks/useBlobSync';
 
 export default function GamesPage() {
-  const { items, filterByType } = useMediaStore();
+  const { items, filterByType } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
   const [sortBy, setSortBy] = useState<'recent' | 'rating' | 'title' | 'year' | 'genre'>('recent');
 

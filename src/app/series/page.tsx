@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Tv } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
@@ -11,7 +11,7 @@ import { CatalogLoading } from '@/components/CatalogLoading';
 import { useBlobSync } from '@/hooks/useBlobSync';
 
 export default function SeriesPage() {
-  const { items, filterByType } = useMediaStore();
+  const { items, filterByType } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
   const [viewBy, setViewBy] = useState<'all' | 'network' | 'genre' | 'language' | 'episodes' | 'year'>('all');
   const [selectedNetwork, setSelectedNetwork] = useState<string>('');

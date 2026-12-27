@@ -1,11 +1,11 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import MediaCard from '@/components/ui/MediaCard';
 import { Clock } from 'lucide-react';
 
 export default function WatchingPage() {
-  const { items } = useMediaStore();
+  const { items } = useMediaStoreV2();
   const watching = items.filter((item) => item.status === 'watching' || item.status === 'playing');
 
   return (

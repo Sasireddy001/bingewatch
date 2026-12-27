@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Award, Star, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import MediaCard from '@/components/ui/MediaCard';
 
 export default function MasterpieceVaultPage() {
-  const { items } = useMediaStore();
+  const { items } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
 
   // Prevent hydration mismatch

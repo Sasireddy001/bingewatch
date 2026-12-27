@@ -1,6 +1,6 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Film, Tv, Gamepad2, Star, Clock, TrendingUp, Award, BarChart3, Target, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useMemo } from 'react';
@@ -9,7 +9,7 @@ import { WatchHistoryTimeline } from '@/components/admin/WatchHistoryTimeline';
 // import { EnhancedStatistics } from '@/components/admin/EnhancedStatistics';
 
 export default function StatisticsPage() {
-  const { getStatistics, items } = useMediaStore();
+  const { getStatistics, items } = useMediaStoreV2();
   const stats = getStatistics();
 
   // Calculate additional stats with memoization

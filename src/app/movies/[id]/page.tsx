@@ -1,6 +1,6 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useParams } from 'next/navigation';
 import MediaDetailPage from '@/components/media/MediaDetailPage';
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import { useState } from 'react';
 export default function MovieDetailPage() {
   const params = useParams();
   const id = params?.id as string;
-  const { items, updateItem } = useMediaStore();
+  const { items, updateItem } = useMediaStoreV2();
   
   if (!id) {
     return (

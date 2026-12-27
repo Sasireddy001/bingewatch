@@ -1,6 +1,6 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Star, Heart, Play, Gamepad2, Award, TrendingUp, ArrowLeft } from 'lucide-react';
@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 
 export default function GameDetailPage() {
   const params = useParams();
-  const { items, updateItem } = useMediaStore();
+  const { items, updateItem } = useMediaStoreV2();
   const item = items.find((i) => i.id === params.id);
 
   if (!item) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Film } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
@@ -11,7 +11,7 @@ import { CatalogLoading } from '@/components/CatalogLoading';
 import { useBlobSync } from '@/hooks/useBlobSync';
 
 export default function MoviesPage() {
-  const { items, filterByType } = useMediaStore();
+  const { items, filterByType } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
   const [viewBy, setViewBy] = useState<'all' | 'director' | 'genre' | 'language' | 'year'>('all');
   const [selectedDirector, setSelectedDirector] = useState<string>('');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Music, Heart, Calendar, Play } from 'lucide-react';
@@ -11,7 +11,7 @@ import SongRow from '@/components/music/SongRow';
 export default function ArtistDetailPage() {
   const params = useParams();
   const slug = params?.slug as string;
-  const { items, updateItem } = useMediaStore();
+  const { items, updateItem } = useMediaStoreV2();
   
   if (!slug) {
     return (

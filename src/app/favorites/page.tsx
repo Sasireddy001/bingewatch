@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import MediaCard from '@/components/ui/MediaCard';
 import { Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function FavoritesPage() {
-  const { items } = useMediaStore();
+  const { items } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
 
   // Prevent hydration mismatch

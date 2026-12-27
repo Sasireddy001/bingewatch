@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -11,7 +11,7 @@ import { MediaItem } from '@/types/media';
 
 export default function CollectionDetailPage() {
   const params = useParams();
-  const { items, collections } = useMediaStore();
+  const { items, collections } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
   const id = params.id as string;
 

@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Search, X, Filter } from 'lucide-react';
 import MediaCard from '@/components/ui/MediaCard';
 import { MediaType, MediaStatus } from '@/types/media';
 // import { AdvancedFilters } from '@/components/admin/AdvancedFilters';
 
 export default function SearchPage() {
-  const { searchItems, items, advancedFilter } = useMediaStore();
+  const { searchItems, items } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -55,7 +55,7 @@ export default function SearchPage() {
 
       return matchesQuery && matchesType && matchesStatus && matchesAdvanced;
     });
-  }, [items, debouncedQuery, selectedType, selectedStatus, activeAdvancedFilters]);
+  }, [items, debouncedQuery, selectedType, selectedStatus, activeAdvancedFilters, searchItems]);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>

@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Music, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import MusicSongCard from '@/components/ui/MusicSongCard';
 import { normalizeLanguage } from '@/lib/languageUtils';
 
 export default function MusicPage() {
-  const { items, filterByType } = useMediaStore();
+  const { items, filterByType } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
   const [expandedArtists, setExpandedArtists] = useState<Set<string>>(new Set());
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Hero from '@/components/home/Hero';
@@ -11,7 +11,7 @@ import { CatalogLoading } from '@/components/CatalogLoading';
 import { useBlobSync } from '@/hooks/useBlobSync';
 
 export default function HomePage() {
-  const { items, filterByType } = useMediaStore();
+  const { items, filterByType } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
 
   // Prevent hydration mismatch

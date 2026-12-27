@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Folder, Sparkles, Film } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { MediaItem, Collection } from '@/types/media';
 
 export default function CollectionsPage() {
-  const { collections, filterByCollection, items } = useMediaStore();
+  const { collections, filterByCollection, items } = useMediaStoreV2();
   const [isMounted, setIsMounted] = useState(false);
 
   // Prevent hydration mismatch

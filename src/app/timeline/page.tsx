@@ -1,6 +1,6 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Clock, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
@@ -8,7 +8,7 @@ import { MediaItem } from '@/types/media';
 import { useMemo } from 'react';
 
 export default function TimelinePage() {
-  const { items } = useMediaStore();
+  const { items } = useMediaStoreV2();
 
   // Sort and group items by year with memoization
   const { sortedItems, itemsByYear } = useMemo(() => {
