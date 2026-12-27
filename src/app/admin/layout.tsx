@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AuthProvider } from '@/contexts/AuthContext';
 import { AnalyticsProvider } from '@/contexts/AnalyticsContext';
+import AdminProtection from '@/components/admin/AdminProtection';
 
 const navItems = [
   { label: 'Overview', href: '/admin/overview' },
@@ -24,8 +26,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
 
   return (
-    <AnalyticsProvider>
-      <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0a0a0a' }}>
+    <AuthProvider>
+      <AnalyticsProvider>
+        <AdminProtection>
+          <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0a0a0a' }}>
         {/* Sidebar */}
         <aside style={{
           width: '260px',
@@ -66,6 +70,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {children}
         </main>
       </div>
-    </AnalyticsProvider>
+        </AdminProtection>
+      </AnalyticsProvider>
+    </AuthProvider>
   );
 }
