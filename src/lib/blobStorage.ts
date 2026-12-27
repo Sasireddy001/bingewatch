@@ -713,5 +713,7 @@ export async function listBackups(): Promise<any[]> {
  * Check if Vercel Blob is configured
  */
 export function isConfigured(): boolean {
-  return !!(config.storeId && config.token);
+  const configured = !!(config.storeId && config.token);
+  console.log('[BlobStorage] isConfigured:', configured, 'storeId:', config.storeId ? 'set' : 'not set', 'token:', config.token ? 'set' : 'not set');
+  return configured;
 }

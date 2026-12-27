@@ -174,9 +174,12 @@ async function loadAdminCreatedItems(): Promise<MediaItem[]> {
  * These are modifications to static catalog items
  */
 async function loadOverrides(): Promise<MediaItemOverride[]> {
+  console.log('[CatalogResolver] Loading overrides, blob configured:', blobIsConfigured());
+  
   if (blobIsConfigured()) {
     try {
       const overrides = await listBlobOverrides();
+      console.log('[CatalogResolver] Loaded overrides from blob:', overrides.length);
       return overrides.map((item: BlobOverride) => ({
         id: item.id,
         overrides: item.overrides,
@@ -187,10 +190,15 @@ async function loadOverrides(): Promise<MediaItemOverride[]> {
     }
   }
 
+  console.log('[CatalogResolver] Falling back to localStorage for overrides');
   // Fallback to localStorage
   const localOverrides = loadFromLocalStorage<BlobOverride[]>(LOCALSTORAGE_OVERRIDES_KEY);
-  if (!localOverrides) return [];
+  if (!localOverrides) {
+    console.log('[CatalogResolver] No local overrides found');
+    return [];
+  }
 
+  console.log('[CatalogResolver] Loaded overrides from localStorage:', localOverrides.length);
   return localOverrides.map((item: BlobOverride) => ({
     id: item.id,
     overrides: item.overrides,
@@ -318,9 +326,12 @@ export async function saveOverride(
   id: string,
   overrides: Partial<MediaItem>
 ): Promise<void> {
+  console.log('[CatalogResolver] Saving override for item:', id, 'blob configured:', blobIsConfigured());
+  
   if (blobIsConfigured()) {
     try {
       await storeBlobOverride(id, overrides);
+      console.log('[CatalogResolver] Successfully saved override to blob');
       return;
     } catch (error) {
       console.warn('[CatalogResolver] Failed to save override to blob:', error);
@@ -328,6 +339,7 @@ export async function saveOverride(
     }
   }
 
+  console.log('[CatalogResolver] Saving override to localStorage');
   // Fallback to localStorage
   const existingOverrides = loadFromLocalStorage<BlobOverride[]>(LOCALSTORAGE_OVERRIDES_KEY) || [];
   const updatedOverrides = existingOverrides.filter(o => o.id !== id);
@@ -337,6 +349,7 @@ export async function saveOverride(
     updatedAt: new Date().toISOString(),
   });
   saveToLocalStorage(LOCALSTORAGE_OVERRIDES_KEY, updatedOverrides);
+  console.log('[CatalogResolver] Successfully saved override to localStorage');
 }
 
 /**
