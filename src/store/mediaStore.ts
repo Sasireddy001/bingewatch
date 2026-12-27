@@ -6377,8 +6377,8 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
 
   // Sync data from Supabase cloud
   syncFromCloud: async () => {
-    console.time('catalog-load');
-    console.log('[MediaStore] Starting catalog load from Supabase...');
+
+
     
     try {
       const [cloudItems, cloudCollections] = await Promise.all([
@@ -6386,7 +6386,7 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
         loadCollectionsFromBlob(),
       ]);
 
-      console.log('[MediaStore] Supabase returned:', cloudItems.length, 'items,', cloudCollections.length, 'collections');
+
 
       // Hybrid approach: Merge showcase data with Supabase data
       // Showcase data = curated masterpieces (baseline)
@@ -6416,15 +6416,15 @@ export const useMediaStore = create<MediaStore>()((set, get) => ({
       
       set({ items: mergedItems, collections: mergedCollections });
       
-      console.log('[MediaStore] Merged catalog:', mergedItems.length, 'items (', showcaseOnlyItems.length, 'showcase +', supabaseItems.length, 'Supabase)');
-      console.log('[MediaStore] Merged collections:', mergedCollections.length, 'collections (', showcaseOnlyCollections.length, 'showcase +', supabaseCollections.length, 'Supabase)');
+
+
     } catch (error) {
       console.error('[MediaStore] Error syncing from cloud:', error);
       // On error, use showcase data as fallback
       set({ items: validatedShowcaseItems, collections: initialCollections });
-      console.log('[MediaStore] Using showcase data as fallback due to error');
+
     } finally {
-      console.timeEnd('catalog-load');
+
     }
   },
 
