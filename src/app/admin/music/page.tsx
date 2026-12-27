@@ -1,22 +1,14 @@
 'use client';
 
-import MusicManager from '@/components/admin/MusicManager';
-
-export default function MusicManagement() {
+export default function MusicPage() {
   return (
     <div style={{ padding: '24px' }}>
-      <h1 style={{
-        fontSize: 'clamp(24px, 4vw, 32px)',
-        fontWeight: 'bold',
-        color: '#ffffff',
-        marginBottom: '8px',
-      }}>
-        Music Management
+      <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px' }}>
+        Music
       </h1>
-      <p style={{ color: '#9ca3af', marginBottom: '24px' }}>
-        Manage your music library
+      <p style={{ color: '#9ca3af' }}>
+        Music management is temporarily disabled.
       </p>
-      <MusicManager />
     </div>
   );
 }
