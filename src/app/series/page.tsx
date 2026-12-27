@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Tv } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -32,35 +32,39 @@ export default function SeriesPage() {
 
   const series = filterByType('series');
 
-  // Get unique values for filters (normalized)
-  const genres = [...new Set(series.flatMap(item => item.genres || []))];
-  const networks = [...new Set(series.map(item => item.tags?.[0] || 'Unknown'))].filter(n => n !== 'Unknown');
-  const languages = [...new Set(series.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
+  // Get unique values for filters (normalized) with memoization
+  const { genres, networks, languages, networksMap, genresMap, languagesMap } = useMemo(() => {
+    const genres = [...new Set(series.flatMap(item => item.genres || []))];
+    const networks = [...new Set(series.map(item => item.tags?.[0] || 'Unknown'))].filter(n => n !== 'Unknown');
+    const languages = [...new Set(series.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
 
-  // Group by network
-  const networksMap = series.reduce((acc, item) => {
-    const network = item.tags?.[0] || 'Unknown';
-    if (!acc[network]) acc[network] = [];
-    acc[network].push(item);
-    return acc;
-  }, {} as Record<string, typeof series>);
+    // Group by network
+    const networksMap = series.reduce((acc, item) => {
+      const network = item.tags?.[0] || 'Unknown';
+      if (!acc[network]) acc[network] = [];
+      acc[network].push(item);
+      return acc;
+    }, {} as Record<string, typeof series>);
 
-  // Group by genre
-  const genresMap = series.reduce((acc, item) => {
-    (item.genres || []).forEach(genre => {
-      if (!acc[genre]) acc[genre] = [];
-      acc[genre].push(item);
-    });
-    return acc;
-  }, {} as Record<string, typeof series>);
+    // Group by genre
+    const genresMap = series.reduce((acc, item) => {
+      (item.genres || []).forEach(genre => {
+        if (!acc[genre]) acc[genre] = [];
+        acc[genre].push(item);
+      });
+      return acc;
+    }, {} as Record<string, typeof series>);
 
-  // Group by language (normalized)
-  const languagesMap = series.reduce((acc, item) => {
-    const language = normalizeLanguage(item.language) || 'Unknown';
-    if (!acc[language]) acc[language] = [];
-    acc[language].push(item);
-    return acc;
-  }, {} as Record<string, typeof series>);
+    // Group by language (normalized)
+    const languagesMap = series.reduce((acc, item) => {
+      const language = normalizeLanguage(item.language) || 'Unknown';
+      if (!acc[language]) acc[language] = [];
+      acc[language].push(item);
+      return acc;
+    }, {} as Record<string, typeof series>);
+
+    return { genres, networks, languages, networksMap, genresMap, languagesMap };
+  }, [series]);
 
   const displayedSeries = viewBy === 'network' && selectedNetwork
     ? networksMap[selectedNetwork]

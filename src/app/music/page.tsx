@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Music, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -39,15 +39,18 @@ export default function MusicPage() {
     setExpandedArtists(new Set());
   };
 
-  // Group by artist
-  const artistsMap = music.reduce((acc, item) => {
-    const artist = item.tags?.[0] || 'Unknown';
-    if (!acc[artist]) acc[artist] = [];
-    acc[artist].push(item);
-    return acc;
-  }, {} as Record<string, typeof music>);
+  // Group by artist with memoization
+  const { artistsMap, artists } = useMemo(() => {
+    const artistsMap = music.reduce((acc, item) => {
+      const artist = item.tags?.[0] || 'Unknown';
+      if (!acc[artist]) acc[artist] = [];
+      acc[artist].push(item);
+      return acc;
+    }, {} as Record<string, typeof music>);
 
-  const artists = Object.keys(artistsMap).sort();
+    const artists = Object.keys(artistsMap).sort();
+    return { artistsMap, artists };
+  }, [music]);
 
   const expandAll = () => {
     setExpandedArtists(new Set(artists));

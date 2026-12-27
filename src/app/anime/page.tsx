@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Tv } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -32,35 +32,39 @@ export default function AnimePage() {
 
   const anime = filterByType('anime');
 
-  // Get unique values for filters (normalized)
-  const genres = [...new Set(anime.flatMap(item => item.genres || []))];
-  const studios = [...new Set(anime.map(item => item.tags?.[0] || 'Unknown'))].filter(s => s !== 'Unknown');
-  const languages = [...new Set(anime.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
+  // Get unique values for filters (normalized) with memoization
+  const { genres, studios, languages, studiosMap, genresMap, languagesMap } = useMemo(() => {
+    const genres = [...new Set(anime.flatMap(item => item.genres || []))];
+    const studios = [...new Set(anime.map(item => item.tags?.[0] || 'Unknown'))].filter(s => s !== 'Unknown');
+    const languages = [...new Set(anime.map(item => normalizeLanguage(item.language || 'Unknown')))].filter(l => l !== 'Unknown' && l !== '');
 
-  // Group by studio
-  const studiosMap = anime.reduce((acc, item) => {
-    const studio = item.tags?.[0] || 'Unknown';
-    if (!acc[studio]) acc[studio] = [];
-    acc[studio].push(item);
-    return acc;
-  }, {} as Record<string, typeof anime>);
+    // Group by studio
+    const studiosMap = anime.reduce((acc, item) => {
+      const studio = item.tags?.[0] || 'Unknown';
+      if (!acc[studio]) acc[studio] = [];
+      acc[studio].push(item);
+      return acc;
+    }, {} as Record<string, typeof anime>);
 
-  // Group by genre
-  const genresMap = anime.reduce((acc, item) => {
-    (item.genres || []).forEach(genre => {
-      if (!acc[genre]) acc[genre] = [];
-      acc[genre].push(item);
-    });
-    return acc;
-  }, {} as Record<string, typeof anime>);
+    // Group by genre
+    const genresMap = anime.reduce((acc, item) => {
+      (item.genres || []).forEach(genre => {
+        if (!acc[genre]) acc[genre] = [];
+        acc[genre].push(item);
+      });
+      return acc;
+    }, {} as Record<string, typeof anime>);
 
-  // Group by language (normalized)
-  const languagesMap = anime.reduce((acc, item) => {
-    const language = normalizeLanguage(item.language) || 'Unknown';
-    if (!acc[language]) acc[language] = [];
-    acc[language].push(item);
-    return acc;
-  }, {} as Record<string, typeof anime>);
+    // Group by language (normalized)
+    const languagesMap = anime.reduce((acc, item) => {
+      const language = normalizeLanguage(item.language) || 'Unknown';
+      if (!acc[language]) acc[language] = [];
+      acc[language].push(item);
+      return acc;
+    }, {} as Record<string, typeof anime>);
+
+    return { genres, studios, languages, studiosMap, genresMap, languagesMap };
+  }, [anime]);
 
   const displayedAnime = viewBy === 'studio' && selectedStudio
     ? studiosMap[selectedStudio]

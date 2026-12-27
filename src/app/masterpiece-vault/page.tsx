@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Award, Star, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -20,7 +20,7 @@ export default function MasterpieceVaultPage() {
     return null;
   }
 
-  const masterpieces = items.filter((item) => (item.collections || []).includes('Masterpieces'));
+  const masterpieces = useMemo(() => items.filter((item) => (item.collections || []).includes('Masterpieces')), [items]);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>

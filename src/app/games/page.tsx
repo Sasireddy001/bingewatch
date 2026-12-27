@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import { Gamepad2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -28,7 +28,7 @@ export default function GamesPage() {
 
   const games = filterByType('game');
 
-  const sortedGames = [...games].sort((a, b) => {
+  const sortedGames = useMemo(() => [...games].sort((a, b) => {
     switch (sortBy) {
       case 'rating':
         return (b.personalRating || 0) - (a.personalRating || 0);
@@ -42,7 +42,7 @@ export default function GamesPage() {
       default:
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     }
-  });
+  }), [games, sortBy]);
 
   const sortOptions = [
     { value: 'recent' as const, label: 'Recent' },

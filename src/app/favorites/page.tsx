@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMediaStore } from '@/store/mediaStore';
 import MediaCard from '@/components/ui/MediaCard';
 import { Heart } from 'lucide-react';
@@ -19,7 +19,7 @@ export default function FavoritesPage() {
     return null;
   }
 
-  const favorites = items.filter((item) => item.isFavorite);
+  const favorites = useMemo(() => items.filter((item) => item.isFavorite), [items]);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>

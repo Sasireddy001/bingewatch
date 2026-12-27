@@ -5,26 +5,31 @@ import { Clock, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MediaCard from '@/components/ui/MediaCard';
 import { MediaItem } from '@/types/media';
+import { useMemo } from 'react';
 
 export default function TimelinePage() {
   const { items } = useMediaStore();
-  
-  // Sort items by release year (or created date if no release year)
-  const sortedItems = [...items].sort((a, b) => {
-    const yearA = a.releaseYear || (a.createdAt ? new Date(a.createdAt).getFullYear() : 0);
-    const yearB = b.releaseYear || (b.createdAt ? new Date(b.createdAt).getFullYear() : 0);
-    return yearB - yearA;
-  });
 
-  // Group items by year
-  const itemsByYear = sortedItems.reduce((acc: Record<number, MediaItem[]>, item: MediaItem) => {
-    const year = item.releaseYear || (item.createdAt ? new Date(item.createdAt).getFullYear() : 0);
-    if (!acc[year]) {
-      acc[year] = [];
-    }
-    acc[year].push(item);
-    return acc;
-  }, {} as Record<number, MediaItem[]>);
+  // Sort and group items by year with memoization
+  const { sortedItems, itemsByYear } = useMemo(() => {
+    const sortedItems = [...items].sort((a, b) => {
+      const yearA = a.releaseYear || (a.createdAt ? new Date(a.createdAt).getFullYear() : 0);
+      const yearB = b.releaseYear || (b.createdAt ? new Date(b.createdAt).getFullYear() : 0);
+      return yearB - yearA;
+    });
+
+    // Group items by year
+    const itemsByYear = sortedItems.reduce((acc: Record<number, MediaItem[]>, item: MediaItem) => {
+      const year = item.releaseYear || (item.createdAt ? new Date(item.createdAt).getFullYear() : 0);
+      if (!acc[year]) {
+        acc[year] = [];
+      }
+      acc[year].push(item);
+      return acc;
+    }, {} as Record<number, MediaItem[]>);
+
+    return { sortedItems, itemsByYear };
+  }, [items]);
 
   const years = Object.keys(itemsByYear).sort((a, b) => parseInt(b) - parseInt(a));
 
