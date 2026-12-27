@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "src/components/admin/AdvancedFilters.tsx", "src/components/admin/BulkAdd.tsx", "src/components/admin/BulkEdit.tsx", "src/components/admin/BulkSmartImportWizard.tsx", "src/components/admin/EnhancedStatistics.tsx"]
+  "exclude": ["node_modules"]
 }
