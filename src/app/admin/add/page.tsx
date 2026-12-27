@@ -116,7 +116,7 @@ export default function AddItem() {
         Add New Item
       </h1>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '600px' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '800px' }}>
         <div>
           <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
             Title
@@ -158,13 +158,62 @@ export default function AddItem() {
           </div>
         </div>
 
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Type
+            </label>
+            <select
+              value={formData.type}
+              onChange={(e) => setFormData({ ...formData, type: e.target.value as MediaType })}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            >
+              <option value="movie">Movie</option>
+              <option value="anime">Anime</option>
+              <option value="series">Series</option>
+              <option value="game">Game</option>
+              <option value="music">Music</option>
+            </select>
+          </div>
+
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Release Year
+            </label>
+            <input
+              type="number"
+              value={formData.releaseYear}
+              onChange={(e) => setFormData({ ...formData, releaseYear: parseInt(e.target.value) || new Date().getFullYear() })}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            />
+          </div>
+        </div>
+
         <div>
           <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
-            Type
+            Poster URL
           </label>
-          <select
-            value={formData.type}
-            onChange={(e) => setFormData({ ...formData, type: e.target.value as MediaType })}
+          <input
+            type="text"
+            value={formData.poster}
+            onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
+            placeholder="https://example.com/poster.jpg"
             style={{
               width: '100%',
               padding: '12px',
@@ -174,13 +223,28 @@ export default function AddItem() {
               borderRadius: '8px',
               outline: 'none',
             }}
-          >
-            <option value="movie">Movie</option>
-            <option value="anime">Anime</option>
-            <option value="series">Series</option>
-            <option value="game">Game</option>
-            <option value="music">Music</option>
-          </select>
+          />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+            Banner URL
+          </label>
+          <input
+            type="text"
+            value={formData.banner}
+            onChange={(e) => setFormData({ ...formData, banner: e.target.value })}
+            placeholder="https://example.com/banner.jpg"
+            style={{
+              width: '100%',
+              padding: '12px',
+              backgroundColor: '#262626',
+              border: '1px solid #333333',
+              color: '#ffffff',
+              borderRadius: '8px',
+              outline: 'none',
+            }}
+          />
         </div>
 
         <div>
@@ -201,6 +265,190 @@ export default function AddItem() {
               outline: 'none',
             }}
           />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+            Genres (comma-separated)
+          </label>
+          <input
+            type="text"
+            value={formData.genres.join(', ')}
+            onChange={(e) => setFormData({ ...formData, genres: e.target.value.split(',').map(g => g.trim()).filter(Boolean) })}
+            placeholder="Action, Drama, Thriller"
+            style={{
+              width: '100%',
+              padding: '12px',
+              backgroundColor: '#262626',
+              border: '1px solid #333333',
+              color: '#ffffff',
+              borderRadius: '8px',
+              outline: 'none',
+            }}
+          />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Category
+            </label>
+            <input
+              type="text"
+              value={formData.category}
+              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Language
+            </label>
+            <input
+              type="text"
+              value={formData.language}
+              onChange={(e) => setFormData({ ...formData, language: e.target.value })}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            />
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Runtime (minutes)
+            </label>
+            <input
+              type="number"
+              value={formData.runtime}
+              onChange={(e) => setFormData({ ...formData, runtime: parseInt(e.target.value) || 0 })}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Status
+            </label>
+            <select
+              value={formData.status}
+              onChange={(e) => setFormData({ ...formData, status: e.target.value as MediaStatus })}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            >
+              <option value="planned">Planned</option>
+              <option value="watching">Watching</option>
+              <option value="completed">Completed</option>
+              <option value="dropped">Dropped</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+            Personal Rating (0-10)
+          </label>
+          <input
+            type="number"
+            min="0"
+            max="10"
+            step="0.5"
+            value={formData.personalRating}
+            onChange={(e) => setFormData({ ...formData, personalRating: parseFloat(e.target.value) || 0 })}
+            style={{
+              width: '100%',
+              padding: '12px',
+              backgroundColor: '#262626',
+              border: '1px solid #333333',
+              color: '#ffffff',
+              borderRadius: '8px',
+              outline: 'none',
+            }}
+          />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+            Personal Review
+          </label>
+          <textarea
+            value={formData.personalReview}
+            onChange={(e) => setFormData({ ...formData, personalReview: e.target.value })}
+            rows={4}
+            style={{
+              width: '100%',
+              padding: '12px',
+              backgroundColor: '#262626',
+              border: '1px solid #333333',
+              color: '#ffffff',
+              borderRadius: '8px',
+              outline: 'none',
+            }}
+          />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+            Why It Mattered
+          </label>
+          <textarea
+            value={formData.whyItMattered}
+            onChange={(e) => setFormData({ ...formData, whyItMattered: e.target.value })}
+            rows={3}
+            style={{
+              width: '100%',
+              padding: '12px',
+              backgroundColor: '#262626',
+              border: '1px solid #333333',
+              color: '#ffffff',
+              borderRadius: '8px',
+              outline: 'none',
+            }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', gap: '16px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ffffff', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={formData.isFavorite}
+              onChange={(e) => setFormData({ ...formData, isFavorite: e.target.checked })}
+              style={{ width: '18px', height: '18px' }}
+            />
+            Mark as Favorite
+          </label>
         </div>
 
         <button
