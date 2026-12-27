@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { useAnalytics } from '@/contexts/AnalyticsContext';
+import { DataBackup } from '@/components/admin/DataBackup';
 
 export default function AdminOverviewContent() {
   const [isMounted, setIsMounted] = useState(false);
@@ -29,9 +30,13 @@ export default function AdminOverviewContent() {
   return (
     <div style={{ padding: '24px' }}>
       <h1 style={{ color: '#ffffff', fontSize: '32px', marginBottom: '16px' }}>Admin Overview</h1>
-      <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Page is loading correctly with store and analytics!</p>
+      <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Testing with DataBackup component...</p>
       <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Items in catalog: {items.length}</p>
       <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Unique visitors: {uniqueVisitors}</p>
+
+      <div style={{ marginTop: '32px' }}>
+        <DataBackup />
+      </div>
     </div>
   );
 }
