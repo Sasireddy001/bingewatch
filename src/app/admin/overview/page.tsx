@@ -7,6 +7,7 @@ import { DataBackup } from '@/components/admin/DataBackup';
 import { CollectionsManager } from '@/components/admin/CollectionsManager';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
 import AddMedia from '@/components/admin/AddMedia';
+import MusicManager from '@/components/admin/MusicManager';
 
 export default function AdminOverviewContent() {
   const [isMounted, setIsMounted] = useState(false);
@@ -51,6 +52,10 @@ export default function AdminOverviewContent() {
 
       <div style={{ marginTop: '32px' }}>
         <AddMedia onImport={() => {}} onCancel={() => {}} />
+      </div>
+
+      <div style={{ marginTop: '32px' }}>
+        <MusicManager />
       </div>
     </div>
   );
