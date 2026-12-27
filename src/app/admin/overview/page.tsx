@@ -13,7 +13,6 @@ import { BulkEdit } from '@/components/admin/BulkEdit';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
 import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
 import AddMedia from '@/components/admin/AddMedia';
-import AdminProtection from '@/components/admin/AdminProtection';
 import MusicManager from '@/components/admin/MusicManager';
 import EditMedia from '@/components/admin/EditMedia';
 
@@ -854,9 +853,5 @@ function AdminOverviewContent() {
 }
 
 export default function AdminOverview() {
-  return (
-    <AdminProtection>
-      <AdminOverviewContent />
-    </AdminProtection>
-  );
+  return <AdminOverviewContent />;
 }

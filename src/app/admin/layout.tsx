@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AuthProvider } from '@/contexts/AuthContext';
 import { 
   LayoutDashboard, 
   Database, 
@@ -43,7 +44,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="admin-layout">
+    <AuthProvider>
+      <div className="admin-layout">
       {/* Mobile Header */}
       <header className="admin-mobile-header">
         <div className="admin-mobile-logo">
@@ -340,6 +342,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           }
         }
       `}</style>
-    </div>
+      </div>
+    </AuthProvider>
   );
 }
