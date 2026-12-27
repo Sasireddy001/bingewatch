@@ -15,7 +15,6 @@ const navItems = [
   { label: 'Masterpieces', href: '/admin/masterpieces' },
   { label: 'Watch History', href: '/admin/history' },
   { label: 'Music', href: '/admin/music' },
-  { label: 'Artwork', href: '/admin/artwork' },
   { label: 'Import/Export', href: '/admin/import-export' },
   { label: 'Activity', href: '/admin/activity' },
   { label: 'Settings', href: '/admin/settings' },
