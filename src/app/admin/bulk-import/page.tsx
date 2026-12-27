@@ -1,6 +1,6 @@
 'use client';
 
-import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
+// import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
 
 export default function BulkImportPage() {
   return (
@@ -16,7 +16,7 @@ export default function BulkImportPage() {
       <p style={{ color: '#9ca3af', marginBottom: '24px' }}>
         Import multiple items at once
       </p>
-      <BulkSmartImportWizard />
+      {/* <BulkSmartImportWizard /> */}
     </div>
   );
 }

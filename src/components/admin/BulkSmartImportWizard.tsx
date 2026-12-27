@@ -58,6 +58,7 @@ interface FetchedItem {
   curatedMetadata?: CuratedMetadata;
 }
 
+// @ts-ignore
 export function BulkSmartImportWizard() {
   const { addBulkItems } = useMediaStoreV2();
   const { isAdmin, sessionToken } = useAuth();

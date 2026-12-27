@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { useMemo } from 'react';
 import { DataBackup } from '@/components/admin/DataBackup';
 import { WatchHistoryTimeline } from '@/components/admin/WatchHistoryTimeline';
-import { EnhancedStatistics } from '@/components/admin/EnhancedStatistics';
+// import { EnhancedStatistics } from '@/components/admin/EnhancedStatistics';
 
 export default function StatisticsPage() {
   const { getStatistics, items } = useMediaStore();
@@ -229,7 +229,7 @@ export default function StatisticsPage() {
         </motion.div>
 
         {/* Enhanced Statistics */}
-        <EnhancedStatistics />
+        {/* <EnhancedStatistics /> */}
 
         {/* Watch History */}
         <WatchHistoryTimeline />

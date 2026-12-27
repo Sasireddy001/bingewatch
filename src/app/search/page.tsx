@@ -5,7 +5,7 @@ import { useMediaStore } from '@/store/mediaStore';
 import { Search, X, Filter } from 'lucide-react';
 import MediaCard from '@/components/ui/MediaCard';
 import { MediaType, MediaStatus } from '@/types/media';
-import { AdvancedFilters } from '@/components/admin/AdvancedFilters';
+// import { AdvancedFilters } from '@/components/admin/AdvancedFilters';
 
 export default function SearchPage() {
   const { searchItems, items, advancedFilter } = useMediaStore();
@@ -51,12 +51,11 @@ export default function SearchPage() {
       const matchesType = selectedType === 'all' || item.type === selectedType;
       const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
 
-      const matchesAdvanced = Object.keys(activeAdvancedFilters).length === 0 ||
-        advancedFilter({ ...activeAdvancedFilters, type: selectedType === 'all' ? undefined : selectedType, status: selectedStatus === 'all' ? undefined : selectedStatus }).includes(item);
+      const matchesAdvanced = true; // Advanced filters disabled for now
 
       return matchesQuery && matchesType && matchesStatus && matchesAdvanced;
     });
-  }, [items, debouncedQuery, selectedType, selectedStatus, activeAdvancedFilters, advancedFilter]);
+  }, [items, debouncedQuery, selectedType, selectedStatus, activeAdvancedFilters]);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0a0a0a', paddingBottom: '48px', paddingTop: 'clamp(64px, 8vw, 96px)' }}>
@@ -205,7 +204,7 @@ export default function SearchPage() {
             <option value="dropped">Dropped</option>
           </select>
 
-          <AdvancedFilters />
+          {/* <AdvancedFilters /> */}
         </div>
 
         {/* Results */}

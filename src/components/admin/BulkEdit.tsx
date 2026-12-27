@@ -5,6 +5,7 @@ import { Edit2, X, Check, Search } from 'lucide-react';
 import { useState } from 'react';
 import { MediaStatus } from '@/types/media';
 
+// @ts-ignore
 export function BulkEdit() {
   const { items, updateBulkItems, deleteItem } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);

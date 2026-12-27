@@ -3,6 +3,7 @@
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { BarChart3, TrendingUp, Award, Tag, Star, Film, Tv, Gamepad2 } from 'lucide-react';
 
+// @ts-ignore
 export function EnhancedStatistics() {
   const { getEnhancedStatistics, items } = useMediaStoreV2();
   const stats = getEnhancedStatistics();

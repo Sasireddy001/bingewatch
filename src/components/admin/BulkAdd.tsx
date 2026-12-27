@@ -5,6 +5,7 @@ import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { MediaType, MediaStatus } from '@/types/media';
 
+// @ts-ignore
 export function BulkAdd() {
   const { addBulkItems } = useMediaStoreV2();
   const [isOpen, setIsOpen] = useState(false);

@@ -8,10 +8,10 @@ import { Plus, X, Star, Heart, LayoutDashboard, Database, FolderPlus, Sparkles, 
 import { motion, AnimatePresence } from 'framer-motion';
 import { DataBackup } from '@/components/admin/DataBackup';
 import { CollectionsManager } from '@/components/admin/CollectionsManager';
-import { BulkAdd } from '@/components/admin/BulkAdd';
-import { BulkEdit } from '@/components/admin/BulkEdit';
+// import { BulkAdd } from '@/components/admin/BulkAdd';
+// import { BulkEdit } from '@/components/admin/BulkEdit';
 import { SmartImportWizard } from '@/components/admin/SmartImportWizard';
-import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
+// import { BulkSmartImportWizard } from '@/components/admin/BulkSmartImportWizard';
 import AddMedia from '@/components/admin/AddMedia';
 import MusicManager from '@/components/admin/MusicManager';
 import EditMedia from '@/components/admin/EditMedia';
@@ -224,11 +224,11 @@ function AdminOverviewContent() {
           transition={{ delay: 0.1 }}
           style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(24px, 4vw, 32px)', alignItems: 'stretch', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}
         >
-          <BulkSmartImportWizard />
+          {/* <BulkSmartImportWizard /> */}
           <SmartImportWizard />
           <DataBackup />
-          <BulkAdd />
-          <BulkEdit />
+          {/* <BulkAdd /> */}
+          {/* <BulkEdit /> */}
           <button
             onClick={() => setShowAddMedia(true)}
             style={{
