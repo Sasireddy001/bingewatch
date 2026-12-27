@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
+import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
 
 export default function AddItem() {
   const { addItem, isLoading, error } = useMediaStoreV2();
@@ -26,6 +27,58 @@ export default function AddItem() {
     collections: [] as string[],
     watchHistory: [] as any[],
   });
+  const [isSearching, setIsSearching] = useState(false);
+
+  const handleSearchTMDB = async () => {
+    if (!formData.title) return;
+    
+    setIsSearching(true);
+    try {
+      const searchType = formData.type === 'series' ? 'tv' : 'movie';
+      const results = await searchTMDB(formData.title, searchType);
+      
+      if (results && results.length > 0) {
+        const bestMatch = results[0];
+        
+        if (formData.type === 'movie') {
+          const details = await getTMDBMovie(bestMatch.id);
+          if (details) {
+            setFormData({
+              ...formData,
+              title: details.title || formData.title,
+              description: details.overview || '',
+              genres: details.genres?.map((g: any) => g.name) || [],
+              poster: getTMDBPosterUrl(details.poster_path) || '',
+              banner: getTMDBBackdropUrl(details.backdrop_path) || '',
+              releaseYear: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : formData.releaseYear,
+              runtime: details.runtime || 0,
+              language: details.original_language || 'English',
+            });
+          }
+        } else if (formData.type === 'series') {
+          const details = await getTMDBTV(bestMatch.id);
+          if (details) {
+            setFormData({
+              ...formData,
+              title: details.name || formData.title,
+              description: details.overview || '',
+              genres: details.genres?.map((g: any) => g.name) || [],
+              poster: getTMDBPosterUrl(details.poster_path) || '',
+              banner: getTMDBBackdropUrl(details.backdrop_path) || '',
+              releaseYear: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : formData.releaseYear,
+              runtime: details.episode_run_time?.[0] || 0,
+              language: details.original_language || 'English',
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Failed to search TMDB:', error);
+      alert('Failed to search TMDB. Please fill in the form manually.');
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,21 +121,41 @@ export default function AddItem() {
           <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
             Title
           </label>
-          <input
-            type="text"
-            value={formData.title}
-            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            required
-            style={{
-              width: '100%',
-              padding: '12px',
-              backgroundColor: '#262626',
-              border: '1px solid #333333',
-              color: '#ffffff',
-              borderRadius: '8px',
-              outline: 'none',
-            }}
-          />
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <input
+              type="text"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              required
+              style={{
+                flex: 1,
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+              }}
+            />
+            {(formData.type === 'movie' || formData.type === 'series') && (
+              <button
+                type="button"
+                onClick={handleSearchTMDB}
+                disabled={isSearching || !formData.title}
+                style={{
+                  padding: '12px 16px',
+                  backgroundColor: isSearching || !formData.title ? '#1e293b' : '#3b82f6',
+                  border: '1px solid #333333',
+                  color: '#ffffff',
+                  borderRadius: '8px',
+                  cursor: isSearching || !formData.title ? 'not-allowed' : 'pointer',
+                  fontSize: '14px',
+                }}
+              >
+                {isSearching ? 'Searching...' : 'Search TMDB'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div>
