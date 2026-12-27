@@ -63,7 +63,7 @@ export default function CollectionsManagement() {
   };
 
   const getCollectionItemCount = (collectionId: string) => {
-    return items.filter(item => item.collections.includes(collectionId)).length;
+    return items.filter(item => item.collections && item.collections.includes(collectionId)).length;
   };
 
   const colors = [

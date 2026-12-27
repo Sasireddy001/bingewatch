@@ -18,7 +18,7 @@ export default function WatchHistoryPage() {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(item =>
         item.title.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query)
+        (item.description && item.description.toLowerCase().includes(query))
       );
     }
 

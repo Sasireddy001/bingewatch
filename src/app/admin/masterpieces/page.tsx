@@ -10,9 +10,9 @@ export default function MasterpiecesManagement() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const masterpieceItems = useMemo(() => {
-    let filtered = items.filter(item => 
-      item.tags.includes('Masterpiece') || 
-      item.collections.includes('Masterpieces') ||
+    let filtered = items.filter(item =>
+      (item.tags && item.tags.includes('Masterpiece')) ||
+      (item.collections && item.collections.includes('Masterpieces')) ||
       (item.personalRating && item.personalRating >= 9)
     );
     
@@ -20,7 +20,7 @@ export default function MasterpiecesManagement() {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(item =>
         item.title.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query)
+        (item.description && item.description.toLowerCase().includes(query))
       );
     }
     
@@ -44,8 +44,8 @@ export default function MasterpiecesManagement() {
     try {
       const item = items.find(i => i.id === id);
       if (item) {
-        const newTags = item.tags.filter(t => t !== 'Masterpiece');
-        const newCollections = item.collections.filter(c => c !== 'Masterpieces');
+        const newTags = (item.tags || []).filter(t => t !== 'Masterpiece');
+        const newCollections = (item.collections || []).filter(c => c !== 'Masterpieces');
         await updateItem(id, { tags: newTags, collections: newCollections });
       }
     } catch (error) {
