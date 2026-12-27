@@ -46,8 +46,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <AuthProvider>
-      <AnalyticsProvider>
-        <AdminProtection>
+      {/* <AnalyticsProvider> */}
+        {/* <AdminProtection> */}
           <div className="admin-layout-container">
           {/* Mobile Header */}
           <div className="admin-mobile-header">
@@ -354,8 +354,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             }
           }
         `}</style>
-        </AdminProtection>
-      </AnalyticsProvider>
+        {/* </AdminProtection> */}
+      {/* </AnalyticsProvider> */}
     </AuthProvider>
   );
 }

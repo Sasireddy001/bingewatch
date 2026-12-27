@@ -18,7 +18,7 @@ import EditMedia from '@/components/admin/EditMedia';
 
 function AdminOverviewContent() {
   const { addItem, collections, items, loadCatalog, isLoading, error } = useMediaStoreV2();
-  const { uniqueVisitors, mostViewedTitle, mostViewedCollection, lastVisitorTimestamp, resetAnalytics } = useAnalytics();
+  // const { uniqueVisitors, mostViewedTitle, mostViewedCollection, lastVisitorTimestamp, resetAnalytics } = useAnalytics();
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'add' | 'collections' | 'backup' | 'bulk'>('add');
@@ -423,9 +423,10 @@ function AdminOverviewContent() {
               e.currentTarget.style.borderColor = '#262626';
             }}
             onClick={() => {
-              if (confirm('Are you sure you want to reset all analytics data? This cannot be undone.')) {
-                resetAnalytics();
-              }
+              // Analytics temporarily disabled
+              // if (confirm('Are you sure you want to reset all analytics data? This cannot be undone.')) {
+              //   resetAnalytics();
+              // }
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 12px)', marginBottom: 'clamp(12px, 3vw, 16px)' }}>
@@ -436,10 +437,7 @@ function AdminOverviewContent() {
             </div>
             <p style={{ color: '#9ca3af', fontSize: 'clamp(12px, 2.5vw, 14px)', fontFamily: 'Inter, sans-serif', marginBottom: 'clamp(12px, 3vw, 16px)' }}>Clear all visitor data</p>
             <div style={{ marginTop: 'clamp(12px, 3vw, 16px)', paddingTop: 'clamp(12px, 3vw, 16px)', borderTop: '1px solid rgba(255, 255, 255, 0.1)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Unique Visitors: {uniqueVisitors}</p>
-              {mostViewedTitle && <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Most Viewed: {mostViewedTitle}</p>}
-              {mostViewedCollection && <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Top Collection: {mostViewedCollection}</p>}
-              {lastVisitorTimestamp && <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Last Visit: {new Date(lastVisitorTimestamp).toLocaleDateString()}</p>}
+              <p style={{ fontSize: 'clamp(11px, 2vw, 12px)', color: '#6b7280', fontFamily: 'Inter, sans-serif' }}>Analytics temporarily disabled</p>
             </div>
           </motion.div>
         </div>

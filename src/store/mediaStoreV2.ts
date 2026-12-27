@@ -533,7 +533,4 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
   },
 }));
 
-// Initialize catalog on mount
-if (typeof window !== 'undefined') {
-  useMediaStoreV2.getState().loadCatalog();
-}
+// Initialize catalog on mount - removed to prevent duplicate initialization
