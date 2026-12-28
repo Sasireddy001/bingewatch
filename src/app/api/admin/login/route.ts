@@ -8,6 +8,10 @@ export async function POST(request: Request) {
   try {
     // Require admin credentials to be set
     if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+      console.error('[AdminLogin] Credentials not configured:', {
+        hasEmail: !!ADMIN_EMAIL,
+        hasPassword: !!ADMIN_PASSWORD
+      });
       return NextResponse.json({
         error: 'Admin credentials not configured',
         details: 'ADMIN_EMAIL and ADMIN_PASSWORD environment variables must be set'
@@ -19,6 +23,14 @@ export async function POST(request: Request) {
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 400 });
     }
+
+    console.log('[AdminLogin] Attempting login:', {
+      providedEmail: email,
+      configuredEmail: ADMIN_EMAIL,
+      emailMatch: email === ADMIN_EMAIL,
+      passwordLength: password.length,
+      configuredPasswordLength: ADMIN_PASSWORD.length
+    });
 
     if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
