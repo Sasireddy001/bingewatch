@@ -11,12 +11,7 @@ import { create } from 'zustand';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
 import {
   resolveCatalog,
-  getItemById,
-  isStaticItem,
-  saveOverride,
-  softDeleteItem,
-  restoreItem,
-  permanentDeleteItem
+  getItemById
 } from '@/lib/catalogResolver';
 import { listCollections as listPostgresCollections, isConfigured as postgresIsConfigured } from '@/lib/postgresStorage';
 import { logActivity } from '@/lib/activityLogger';
@@ -252,15 +247,8 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         updatedAt: new Date(),
       };
 
-      // Check if it's a static item
-      if (isStaticItem(id)) {
-        // Static items cannot be edited via API routes currently
-        // This would require additional API endpoints
-        console.warn('[MediaStoreV2] Editing static items not yet supported');
-      } else {
-        // Sync admin-created item to server - NO fallback to localStorage
-        await syncItemToServer(updatedItem);
-      }
+      // Sync item to server - NO fallback to localStorage
+      await syncItemToServer(updatedItem);
 
       // Log activity
       if (changedFields.length > 0) {
@@ -314,14 +302,8 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         performedBy: getAdminEmail(),
       });
 
-      // Check if it's a static item
-      if (isStaticItem(id)) {
-        // Static items cannot be deleted via API routes currently
-        console.warn('[MediaStoreV2] Deleting static items not yet supported');
-      } else {
-        // Delete admin-created item from server - NO fallback to localStorage
-        await deleteItemFromServer(id);
-      }
+      // Delete item from server - NO fallback to localStorage
+      await deleteItemFromServer(id);
 
       // Reload catalog to reflect deletion
       await get().loadCatalog();

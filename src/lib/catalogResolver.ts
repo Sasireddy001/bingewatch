@@ -1,110 +1,108 @@
 /**
- * Catalog Resolver - Static Catalog Only
+ * Catalog Resolver - Hero-Based Catalog
  *
- * This module now only provides the static catalog.
- * All CRUD operations go through API routes which use Vercel Postgres.
+ * This module loads the catalog from the hero section and Postgres.
+ * Showcase items come from Admin → Hero section (managed via API).
+ * All other items are loaded from Postgres via API routes.
  *
- * This simplifies client-side code by avoiding direct storage access.
+ * NO hardcoded items - everything is dynamic and admin-managed.
  */
 
 import { MediaItem } from '@/types/media';
 
-// Static catalog items (baseline, read-only)
-// These are the curated items that should always exist
-const staticCatalogItems: MediaItem[] = [
-  {
-    id: 'showcase-1',
-    title: 'Fight Club',
-    description: 'An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into much more.',
-    type: 'movie',
-    category: 'Psychological Thriller',
-    genres: ['Drama', 'Thriller'],
-    poster: 'https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
-    releaseYear: 1999,
-    status: 'completed',
-    personalRating: 9.4,
-    personalReview: 'A masterpiece of psychological storytelling that challenges everything you think you know.',
-    whyItMattered: 'A story that completely changed how I saw identity and modern life.',
-    isFavorite: true,
-    language: 'English',
-    runtime: 139,
-    tags: ['Psychological', 'Cult Classic', 'Plot Twist', 'Dark', 'Masterpiece'],
-    collections: ['Masterpieces', 'Mind-Blowing Stories', 'Movies That Changed My Life'],
-    watchHistory: [],
-    createdAt: new Date('2020-01-01'),
-    updatedAt: new Date('2020-01-01'),
-  },
-  {
-    id: 'showcase-2',
-    title: 'Attack on Titan',
-    description: 'After his hometown is destroyed and his mother is killed, young Eren Jaeger vows to cleanse the earth of the giant humanoid Titans that have brought humanity to the brink of extinction.',
-    type: 'anime',
-    category: 'Dark Fantasy',
-    genres: ['Action', 'Drama', 'Fantasy'],
-    poster: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQD1n4i.jpg',
-    banner: 'https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg',
-    releaseYear: 2013,
-    status: 'completed',
-    personalRating: 9.8,
-    personalReview: 'The greatest anime ever made. A story of freedom, sacrifice, and the human spirit.',
-    whyItMattered: 'One of the most ambitious stories I have ever experienced.',
-    isFavorite: true,
-    tags: ['War', 'Dark Fantasy', 'Mystery', 'Shonen', 'Masterpiece'],
-    collections: ['Masterpieces', 'Peak Fiction', 'Anime I Recommend To Everyone'],
-    watchHistory: [],
-    createdAt: new Date('2019-06-01'),
-    updatedAt: new Date('2019-06-01'),
-    language: 'Japanese',
-    studioImage: 'https://image.tmdb.org/t/p/original/wTPPnz05ZCQgEQVeSOxTkUCyhr5.png',
-    providerMetadata: { episodes: 87, seasons: 4 },
-  },
-  // Additional static items would be here...
-];
-
 /**
- * Check if an item is in the static catalog
+ * Fetch hero item IDs from the hero API
  */
-export function isStaticItem(id: string): boolean {
-  return staticCatalogItems.some(item => item.id === id);
+async function fetchHeroItemIds(): Promise<string[]> {
+  try {
+    const response = await fetch('/api/admin/hero');
+    if (response.ok) {
+      const data = await response.json();
+      return data.heroItems || [];
+    }
+    return [];
+  } catch (error) {
+    console.error('[CatalogResolver] Error fetching hero items:', error);
+    return [];
+  }
 }
 
 /**
- * Get static catalog items
+ * Fetch all items from Postgres via API
  */
-export function getStaticCatalog(): MediaItem[] {
-  return staticCatalogItems;
-}
-
-/**
- * Get a specific static item by ID
- */
-export function getStaticItemById(id: string): MediaItem | undefined {
-  return staticCatalogItems.find(item => item.id === id);
+async function fetchAllItems(): Promise<MediaItem[]> {
+  try {
+    const response = await fetch('/api/admin/list-items');
+    if (response.ok) {
+      const data = await response.json();
+      return data.items || [];
+    }
+    return [];
+  } catch (error) {
+    console.error('[CatalogResolver] Error fetching all items:', error);
+    return [];
+  }
 }
 
 /**
  * Resolve the full catalog
- * NOTE: This now only returns static items.
- * Dynamic items (admin-created) should be loaded via API routes.
+ * Returns hero items first (showcase), then all other items
  */
 export async function resolveCatalog(): Promise<MediaItem[]> {
-  // For now, just return static items
-  // In the future, this could call an API route to get the full catalog
-  return staticCatalogItems;
+  const heroItemIds = await fetchHeroItemIds();
+  const allItems = await fetchAllItems();
+
+  // Separate hero items and other items
+  const heroItems = allItems.filter(item => heroItemIds.includes(item.id));
+  const otherItems = allItems.filter(item => !heroItemIds.includes(item.id));
+
+  // Return hero items first, then other items
+  return [...heroItems, ...otherItems];
 }
 
 /**
  * Get an item by ID from the catalog
  */
 export async function getItemById(id: string): Promise<MediaItem | undefined> {
-  const staticItem = staticCatalogItems.find(item => item.id === id);
-  if (staticItem) {
-    return staticItem;
-  }
+  const allItems = await fetchAllItems();
+  return allItems.find(item => item.id === id);
+}
 
-  // In the future, this could call an API route to get dynamic items
+/**
+ * Check if an item is a hero item
+ */
+export function isHeroItem(id: string): boolean {
+  // This is a static check - for dynamic, you'd need to fetch hero items
+  // For now, this is a placeholder
+  return false;
+}
+
+/**
+ * Get hero item IDs
+ */
+export async function getHeroItemIds(): Promise<string[]> {
+  return await fetchHeroItemIds();
+}
+
+/**
+ * Get static catalog (deprecated - kept for compatibility)
+ */
+export function getStaticCatalog(): MediaItem[] {
+  return [];
+}
+
+/**
+ * Get a specific static item by ID (deprecated - kept for compatibility)
+ */
+export function getStaticItemById(id: string): MediaItem | undefined {
   return undefined;
+}
+
+/**
+ * Check if an item is in the static catalog (deprecated - kept for compatibility)
+ */
+export function isStaticItem(id: string): boolean {
+  return false;
 }
 
 /**
