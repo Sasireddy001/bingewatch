@@ -12,17 +12,20 @@ export async function POST(request: NextRequest) {
 
     // Items to keep (by title)
     const itemsToKeep = ['Fight Club', 'Attack on Titan'].map(s => s.toLowerCase());
-    
-    console.log('[Clear All Except] Keeping items with titles:', itemsToKeep);
 
-    // Get all override blobs
-    const { blobs } = await list({ prefix: 'admin/overrides/', token });
+    // Get all catalog overrides
+    const { blobs: overrideBlobs } = await list({ prefix: 'catalog/overrides/', token });
+    
+    // Get all catalog items
+    const { blobs: itemBlobs } = await list({ prefix: 'catalog/items/', token });
+    
+    const allBlobs = [...overrideBlobs, ...itemBlobs];
     
     let deletedCount = 0;
     const deletedItems: string[] = [];
     const keptItems: string[] = [];
 
-    for (const blob of blobs) {
+    for (const blob of allBlobs) {
       try {
         // Fetch the item data to check title
         const response = await fetch(blob.url);
@@ -35,16 +38,14 @@ export async function POST(request: NextRequest) {
         
         if (shouldKeep) {
           keptItems.push(data.title || blob.pathname);
-          console.log(`[Clear All Except] Keeping: ${data.title}`);
         } else {
           // Delete this blob
           await del([blob.pathname], { token });
           deletedCount++;
           deletedItems.push(data.title || blob.pathname);
-          console.log(`[Clear All Except] Deleted: ${data.title}`);
         }
       } catch (error) {
-        console.error(`Failed to process blob ${blob.pathname}:`, error);
+        // Ignore errors and continue
       }
     }
 
@@ -56,7 +57,6 @@ export async function POST(request: NextRequest) {
       message: `Deleted ${deletedCount} items. Kept ${keptItems.length} items (Fight Club, Attack on Titan).`,
     });
   } catch (error) {
-    console.error('Error clearing items:', error);
     return NextResponse.json({ error: 'Failed to clear items' }, { status: 500 });
   }
 }

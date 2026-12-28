@@ -12,17 +12,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Get all override blobs to find item IDs
-    const { blobs } = await list({ prefix: 'admin/overrides/', token });
+    // Get all catalog overrides to find item IDs
+    const { blobs: overrideBlobs } = await list({ prefix: 'catalog/overrides/', token });
+    const { blobs: itemBlobs } = await list({ prefix: 'catalog/items/', token });
     
-    const itemIds = blobs.map(blob => blob.pathname.replace('admin/overrides/', '').replace('.json', ''));
+    // Combine both sources to get all item IDs
+    const overrideIds = overrideBlobs.map(blob => blob.pathname.replace('catalog/overrides/', '').replace('.json', ''));
+    const itemIds = itemBlobs.map(blob => blob.pathname.replace('catalog/items/', '').replace('.json', ''));
     
-    if (itemIds.length === 0) {
+    // Combine and deduplicate
+    const allItemIds = [...new Set([...overrideIds, ...itemIds])];
+    
+    if (allItemIds.length === 0) {
       return NextResponse.json({ error: 'No items found in catalog' }, { status: 400 });
     }
 
     // Take the first 2 items
-    const heroItems = itemIds.slice(0, 2);
+    const heroItems = allItemIds.slice(0, 2);
 
     // Save to hero blob
     const content = JSON.stringify({ heroItems }, null, 2);

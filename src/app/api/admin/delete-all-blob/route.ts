@@ -10,42 +10,39 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    console.log('[Delete All Blob] Starting to delete all blob data...');
-
-    // Get all override blobs
-    const { blobs } = await list({ prefix: 'admin/overrides/', token });
-    console.log(`[Delete All Blob] Found ${blobs.length} blobs to delete`);
+    // Get all catalog overrides (where item details and image links are stored)
+    const { blobs: overrideBlobs } = await list({ prefix: 'catalog/overrides/', token });
+    
+    // Get all catalog items
+    const { blobs: itemBlobs } = await list({ prefix: 'catalog/items/', token });
+    
+    const allBlobs = [...overrideBlobs, ...itemBlobs];
     
     let deletedCount = 0;
     const deletedBlobs: string[] = [];
     const errors: string[] = [];
 
-    for (const blob of blobs) {
+    for (const blob of allBlobs) {
       try {
         await del([blob.pathname], { token });
         deletedCount++;
         deletedBlobs.push(blob.pathname);
-        console.log(`[Delete All Blob] Deleted: ${blob.pathname}`);
       } catch (error) {
-        console.error(`[Delete All Blob] Failed to delete ${blob.pathname}:`, error);
         errors.push(blob.pathname);
       }
     }
 
-    // Also try to delete hero items blob if it exists
+    // Also delete hero items blob
     try {
       const heroBlobs = await list({ prefix: 'admin/hero-items.json', token });
       if (heroBlobs.blobs.length > 0) {
         await del(['admin/hero-items.json'], { token });
         deletedCount++;
         deletedBlobs.push('admin/hero-items.json');
-        console.log('[Delete All Blob] Deleted hero items blob');
       }
     } catch (error) {
-      console.log('[Delete All Blob] No hero items blob to delete');
+      // Ignore if hero blob doesn't exist
     }
-
-    console.log(`[Delete All Blob] Deleted ${deletedCount} blobs total`);
 
     return NextResponse.json({
       success: true,
@@ -55,7 +52,6 @@ export async function POST(request: NextRequest) {
       message: `Deleted ${deletedCount} blob files. All poster URLs, banner URLs, and exported data have been removed.`,
     });
   } catch (error) {
-    console.error('[Delete All Blob] Error:', error);
     return NextResponse.json({ error: 'Failed to delete blob data' }, { status: 500 });
   }
 }

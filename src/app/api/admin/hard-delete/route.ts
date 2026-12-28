@@ -11,24 +11,24 @@ export async function GET() {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    console.log('[HARD DELETE] Starting immediate hard delete of all blob data...');
-
-    // Get all override blobs
-    const { blobs } = await list({ prefix: 'admin/overrides/', token });
-    console.log(`[HARD DELETE] Found ${blobs.length} blobs to delete`);
+    // Get all catalog overrides (where item details and image links are stored)
+    const { blobs: overrideBlobs } = await list({ prefix: 'catalog/overrides/', token });
+    
+    // Get all catalog items
+    const { blobs: itemBlobs } = await list({ prefix: 'catalog/items/', token });
+    
+    const allBlobs = [...overrideBlobs, ...itemBlobs];
     
     let deletedCount = 0;
     const deletedBlobs: string[] = [];
     const errors: string[] = [];
 
-    for (const blob of blobs) {
+    for (const blob of allBlobs) {
       try {
         await del([blob.pathname], { token });
         deletedCount++;
         deletedBlobs.push(blob.pathname);
-        console.log(`[HARD DELETE] Deleted: ${blob.pathname}`);
       } catch (error) {
-        console.error(`[HARD DELETE] Failed to delete ${blob.pathname}:`, error);
         errors.push(blob.pathname);
       }
     }
@@ -40,23 +40,19 @@ export async function GET() {
         await del(['admin/hero-items.json'], { token });
         deletedCount++;
         deletedBlobs.push('admin/hero-items.json');
-        console.log('[HARD DELETE] Deleted hero items blob');
       }
     } catch (error) {
-      console.log('[HARD DELETE] No hero items blob to delete');
+      // Ignore if hero blob doesn't exist
     }
-
-    console.log(`[HARD DELETE] Hard delete complete. Deleted ${deletedCount} blobs total`);
 
     return NextResponse.json({
       success: true,
       deletedCount,
       deletedBlobs,
       errors,
-      message: `HARD DELETE COMPLETE: Removed ${deletedCount} blob files. All data cleared.`,
+      message: `HARD DELETE COMPLETE: Removed ${deletedCount} blob files. All item data cleared.`,
     });
   } catch (error) {
-    console.error('[HARD DELETE] Error:', error);
     return NextResponse.json({ error: 'Failed to hard delete blob data' }, { status: 500 });
   }
 }
