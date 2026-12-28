@@ -5,17 +5,22 @@ import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { MediaType, MediaStatus } from '@/types/media';
 
 export default function BulkImportPage() {
-  const { addItem } = useMediaStoreV2();
+  const { addItem, items } = useMediaStoreV2();
   const [inputText, setInputText] = useState('');
   const [isImporting, setIsImporting] = useState(false);
-  const [results, setResults] = useState<{ success: number; failed: number; errors: string[] }>({ success: 0, failed: 0, errors: [] });
+  const [results, setResults] = useState<{ success: number; failed: number; skipped: number; errors: string[] }>({ success: 0, failed: 0, skipped: 0, errors: [] });
 
   const handleBulkImport = async () => {
+    if (!inputText.trim()) {
+      alert('Please enter items to import.');
+      return;
+    }
+
     setIsImporting(true);
-    setResults({ success: 0, failed: 0, errors: [] });
+    setResults({ success: 0, failed: 0, skipped: 0, errors: [] });
 
     const lines = inputText.trim().split('\n').filter(line => line.trim());
-    
+
     for (const line of lines) {
       try {
         const parts = line.split(',').map(p => p.trim());
@@ -23,7 +28,28 @@ export default function BulkImportPage() {
         const type = (parts[1] || 'movie') as MediaType;
         const year = parts[2] ? parseInt(parts[2]) : new Date().getFullYear();
 
-        if (!title) continue;
+        if (!title) {
+          setResults(prev => ({
+            ...prev,
+            failed: prev.failed + 1,
+            errors: [...prev.errors, `Skipped empty line`]
+          }));
+          continue;
+        }
+
+        // Check for duplicates
+        const duplicate = items.find(
+          existingItem => existingItem.title.toLowerCase() === title.toLowerCase() && existingItem.type === type
+        );
+
+        if (duplicate) {
+          setResults(prev => ({
+            ...prev,
+            skipped: prev.skipped + 1,
+            errors: [...prev.errors, `Skipped duplicate: ${title} (${type})`]
+          }));
+          continue;
+        }
 
         const newItem = {
           type,
@@ -50,8 +76,8 @@ export default function BulkImportPage() {
         setResults(prev => ({ ...prev, success: prev.success + 1 }));
       } catch (error) {
         console.error('Failed to import:', line, error);
-        setResults(prev => ({ 
-          ...prev, 
+        setResults(prev => ({
+          ...prev,
           failed: prev.failed + 1,
           errors: [...prev.errors, `Failed to import: ${line}`]
         }));
@@ -127,7 +153,7 @@ export default function BulkImportPage() {
         <button
           onClick={() => {
             setInputText('');
-            setResults({ success: 0, failed: 0, errors: [] });
+            setResults({ success: 0, failed: 0, skipped: 0, errors: [] });
           }}
           disabled={isImporting}
           style={{
@@ -144,10 +170,10 @@ export default function BulkImportPage() {
         </button>
       </div>
 
-      {results.success > 0 || results.failed > 0 ? (
+      {results.success > 0 || results.failed > 0 || results.skipped > 0 ? (
         <div style={{ marginTop: '24px', backgroundColor: '#171717', border: '1px solid #262626', borderRadius: '12px', padding: '24px' }}>
           <h2 style={{ color: '#ffffff', marginBottom: '16px' }}>Import Results</h2>
-          <div style={{ display: 'flex', gap: '24px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', gap: '24px', marginBottom: '16px', flexWrap: 'wrap' }}>
             <div style={{ color: '#10b981', fontSize: '16px', fontWeight: '600' }}>
               ✓ {results.success} successful
             </div>
@@ -156,10 +182,15 @@ export default function BulkImportPage() {
                 ✗ {results.failed} failed
               </div>
             )}
+            {results.skipped > 0 && (
+              <div style={{ color: '#f59e0b', fontSize: '16px', fontWeight: '600' }}>
+                ⊘ {results.skipped} skipped (duplicates)
+              </div>
+            )}
           </div>
           {results.errors.length > 0 && (
             <div>
-              <div style={{ color: '#9ca3af', marginBottom: '8px', fontSize: '14px' }}>Errors:</div>
+              <div style={{ color: '#9ca3af', marginBottom: '8px', fontSize: '14px' }}>Details:</div>
               {results.errors.map((error, index) => (
                 <div key={index} style={{ color: '#ef4444', fontSize: '14px', marginBottom: '4px' }}>
                   {error}

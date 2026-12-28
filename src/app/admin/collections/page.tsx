@@ -13,11 +13,27 @@ export default function CollectionsManagement() {
   });
 
   const handleAdd = async () => {
+    if (!formData.name || formData.name.trim() === '') {
+      alert('Please enter a collection name.');
+      return;
+    }
+
+    // Check for duplicate collection names
+    const duplicate = collections.find(
+      existing => existing.name.toLowerCase() === formData.name.toLowerCase()
+    );
+
+    if (duplicate) {
+      alert('A collection with this name already exists.');
+      return;
+    }
+
     try {
       await addCollection(formData);
       setFormData({ name: '', description: '', color: '#8b5cf6', icon: '📁' });
     } catch (error) {
-      alert('Failed to add collection');
+      console.error('Failed to add collection:', error);
+      alert('Failed to add collection. Please try again.');
     }
   };
 
@@ -79,37 +95,44 @@ export default function CollectionsManagement() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-        {collections.map((collection) => (
-          <div
-            key={collection.id}
-            style={{
-              backgroundColor: '#171717',
-              border: '1px solid #262626',
-              borderRadius: '12px',
-              padding: '20px',
-            }}
-          >
-            <div style={{ fontSize: '18px', fontWeight: '600', color: '#ffffff', marginBottom: '8px' }}>
-              {collection.name}
-            </div>
-            <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '12px' }}>
-              {getCollectionItemCount(collection.id)} items
-            </div>
-            <button
-              onClick={() => handleDelete(collection.id)}
+        {collections.length === 0 ? (
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '48px', color: '#9ca3af' }}>
+            <p style={{ fontSize: '16px', marginBottom: '8px' }}>No collections yet</p>
+            <p style={{ fontSize: '14px' }}>Create your first collection above</p>
+          </div>
+        ) : (
+          collections.map((collection) => (
+            <div
+              key={collection.id}
               style={{
-                backgroundColor: '#ef4444',
-                color: '#ffffff',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                cursor: 'pointer',
+                backgroundColor: '#171717',
+                border: '1px solid #262626',
+                borderRadius: '12px',
+                padding: '20px',
               }}
             >
-              Delete
-            </button>
-          </div>
-        ))}
+              <div style={{ fontSize: '18px', fontWeight: '600', color: '#ffffff', marginBottom: '8px' }}>
+                {collection.name}
+              </div>
+              <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '12px' }}>
+                {getCollectionItemCount(collection.id)} items
+              </div>
+              <button
+                onClick={() => handleDelete(collection.id)}
+                style={{
+                  backgroundColor: '#ef4444',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
