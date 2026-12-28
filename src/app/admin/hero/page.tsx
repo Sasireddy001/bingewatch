@@ -10,8 +10,9 @@ export default function HeroManagement() {
   const [isSaving, setIsSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [availableItems, setAvailableItems] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const MAX_HERO_ITEMS = 6;
+  const MAX_HERO_ITEMS = 8;
 
   // Fetch hero items on load
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function HeroManagement() {
   }, [items, heroItemIds, searchQuery]);
 
   const fetchHeroItems = async () => {
+    setIsLoading(true);
     try {
       const response = await fetch('/api/admin/hero');
       if (!response.ok) {
@@ -38,11 +40,14 @@ export default function HeroManagement() {
       const data = await response.json();
       if (data.heroItems && Array.isArray(data.heroItems)) {
         setHeroItemIds(data.heroItems);
+        console.log('[Hero] Loaded hero items:', data.heroItems);
       } else {
         console.warn('Invalid hero items data received');
       }
     } catch (error) {
       console.error('Failed to fetch hero items:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -55,14 +60,20 @@ export default function HeroManagement() {
         body: JSON.stringify({ heroItems: heroItemIds }),
       });
 
-      if (response.ok) {
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update hero section');
+      }
+
+      const data = await response.json();
+      if (data.success) {
         alert('Hero section updated successfully!');
       } else {
-        alert('Failed to update hero section');
+        throw new Error('Failed to update hero section');
       }
     } catch (error) {
       console.error('Failed to save hero items:', error);
-      alert('Failed to update hero section');
+      alert('Failed to update hero section: ' + (error instanceof Error ? error.message : 'Unknown error'));
     } finally {
       setIsSaving(false);
     }
@@ -81,6 +92,14 @@ export default function HeroManagement() {
   };
 
   const heroItems = items.filter(item => heroItemIds.includes(item.id));
+
+  if (isLoading) {
+    return (
+      <div style={{ padding: '24px', color: '#9ca3af' }}>
+        Loading hero section...
+      </div>
+    );
+  }
 
   return (
     <div style={{ padding: '24px' }}>

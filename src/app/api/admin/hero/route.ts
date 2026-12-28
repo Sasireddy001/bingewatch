@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export const dynamic = 'force-dynamic';
 
 const HERO_BLOB_KEY = 'admin/hero-items.json';
-const MAX_HERO_ITEMS = 6;
+const MAX_HERO_ITEMS = 8;
 
 // Get hero items
 export async function GET() {

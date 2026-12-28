@@ -42,7 +42,7 @@ export default function Hero() {
     if (featuredItems.length > 1) {
       const interval = setInterval(() => {
         setActiveIndex((prev) => (prev + 1) % featuredItems.length);
-      }, 12000);
+      }, 5000);
       return () => clearInterval(interval);
     }
   }, [featuredItems.length]);
