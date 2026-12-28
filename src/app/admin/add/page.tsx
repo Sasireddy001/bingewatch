@@ -30,6 +30,8 @@ export default function AddItem() {
     watchHistory: [] as any[],
   });
   const [isSearching, setIsSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [showSearchResults, setShowSearchResults] = useState(false);
   const [isUploadingPoster, setIsUploadingPoster] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
   const [posterPreview, setPosterPreview] = useState('');
@@ -43,65 +45,14 @@ export default function AddItem() {
       if (formData.type === 'anime') {
         // Use Jikan API for Anime
         const results = await searchJikan(formData.title);
-
-        if (results && results.length > 0) {
-          const bestMatch = results[0];
-          const details = await getJikanAnime(bestMatch.mal_id);
-
-          if (details) {
-            setFormData({
-              ...formData,
-              title: details.title || formData.title,
-              description: details.synopsis || '',
-              genres: details.genres?.map((g: any) => g.name) || [],
-              poster: getJikanPosterUrl(details, 'large') || '',
-              banner: getJikanPosterUrl(details, 'large') || '', // Use same image for banner if no separate backdrop
-              releaseYear: details.year || formData.releaseYear,
-              runtime: details.duration ? parseInt(details.duration) || 0 : 0,
-              language: 'Japanese',
-            });
-          }
-        }
+        setSearchResults(results || []);
+        setShowSearchResults(true);
       } else {
         // Use TMDB API for Movies and Series
         const searchType = formData.type === 'series' ? 'tv' : 'movie';
         const results = await searchTMDB(formData.title, searchType);
-
-        if (results && results.length > 0) {
-          const bestMatch = results[0];
-
-          if (formData.type === 'movie') {
-            const details = await getTMDBMovie(bestMatch.id);
-            if (details) {
-              setFormData({
-                ...formData,
-                title: details.title || formData.title,
-                description: details.overview || '',
-                genres: details.genres?.map((g: any) => g.name) || [],
-                poster: getTMDBPosterUrl(details.poster_path) || '',
-                banner: getTMDBBackdropUrl(details.backdrop_path) || '',
-                releaseYear: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : formData.releaseYear,
-                runtime: details.runtime || 0,
-                language: details.original_language || 'English',
-              });
-            }
-          } else if (formData.type === 'series') {
-            const details = await getTMDBTV(bestMatch.id);
-            if (details) {
-              setFormData({
-                ...formData,
-                title: details.name || formData.title,
-                description: details.overview || '',
-                genres: details.genres?.map((g: any) => g.name) || [],
-                poster: getTMDBPosterUrl(details.poster_path) || '',
-                banner: getTMDBBackdropUrl(details.backdrop_path) || '',
-                releaseYear: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : formData.releaseYear,
-                runtime: details.episode_run_time?.[0] || 0,
-                language: details.original_language || 'English',
-              });
-            }
-          }
-        }
+        setSearchResults(results || []);
+        setShowSearchResults(true);
       }
     } catch (error) {
       console.error('Failed to search:', error);
@@ -110,6 +61,65 @@ export default function AddItem() {
       } else {
         alert('Failed to search TMDB. Please ensure NEXT_PUBLIC_TMDB_API_KEY is set in your environment variables, or fill in the form manually.');
       }
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleSelectResult = async (result: any) => {
+    setShowSearchResults(false);
+    setIsSearching(true);
+
+    try {
+      if (formData.type === 'anime') {
+        const details = await getJikanAnime(result.mal_id);
+        if (details) {
+          setFormData({
+            ...formData,
+            title: details.title || formData.title,
+            description: details.synopsis || '',
+            genres: details.genres?.map((g: any) => g.name) || [],
+            poster: getJikanPosterUrl(details, 'large') || '',
+            banner: getJikanPosterUrl(details, 'large') || '',
+            releaseYear: details.year || formData.releaseYear,
+            runtime: details.duration ? parseInt(details.duration) || 0 : 0,
+            language: 'Japanese',
+          });
+        }
+      } else if (formData.type === 'movie') {
+        const details = await getTMDBMovie(result.id);
+        if (details) {
+          setFormData({
+            ...formData,
+            title: details.title || formData.title,
+            description: details.overview || '',
+            genres: details.genres?.map((g: any) => g.name) || [],
+            poster: getTMDBPosterUrl(details.poster_path) || '',
+            banner: getTMDBBackdropUrl(details.backdrop_path) || '',
+            releaseYear: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : formData.releaseYear,
+            runtime: details.runtime || 0,
+            language: details.original_language || 'English',
+          });
+        }
+      } else if (formData.type === 'series') {
+        const details = await getTMDBTV(result.id);
+        if (details) {
+          setFormData({
+            ...formData,
+            title: details.name || formData.title,
+            description: details.overview || '',
+            genres: details.genres?.map((g: any) => g.name) || [],
+            poster: getTMDBPosterUrl(details.poster_path) || '',
+            banner: getTMDBBackdropUrl(details.backdrop_path) || '',
+            releaseYear: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : formData.releaseYear,
+            runtime: details.episode_run_time?.[0] || 0,
+            language: details.original_language || 'English',
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch details:', error);
+      alert('Failed to fetch details. Please fill in the form manually.');
     } finally {
       setIsSearching(false);
     }
@@ -374,6 +384,84 @@ export default function AddItem() {
                 </button>
               )}
             </div>
+
+            {/* Search Results */}
+            {showSearchResults && (
+              <div style={{ marginTop: '16px', backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', padding: '16px', maxHeight: '400px', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff', margin: 0 }}>
+                    Search Results ({searchResults.length})
+                  </h3>
+                  <button
+                    onClick={() => setShowSearchResults(false)}
+                    style={{
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      color: '#9ca3af',
+                      cursor: 'pointer',
+                      fontSize: '20px',
+                      padding: '4px 8px',
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+                {searchResults.length > 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {searchResults.map((result, index) => (
+                      <div
+                        key={index}
+                        onClick={() => handleSelectResult(result)}
+                        style={{
+                          display: 'flex',
+                          gap: '12px',
+                          padding: '12px',
+                          backgroundColor: '#262626',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          transition: 'background-color 0.2s',
+                          border: '1px solid #333',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = '#333';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = '#262626';
+                        }}
+                      >
+                        <img
+                          src={
+                            formData.type === 'anime'
+                              ? result.images?.jpg?.image_url || result.images?.webp?.image_url || ''
+                              : `https://image.tmdb.org/t/p/w92${result.poster_path}`
+                          }
+                          alt={formData.type === 'anime' ? result.title : (result.title || result.name)}
+                          style={{ width: '50px', height: '75px', objectFit: 'cover', borderRadius: '4px', backgroundColor: '#333' }}
+                        />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', marginBottom: '4px' }}>
+                            {formData.type === 'anime' ? result.title : (result.title || result.name)}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '4px' }}>
+                            {formData.type === 'anime'
+                              ? `${result.year || 'N/A'} • ${result.episodes || '?'} episodes`
+                              : `${result.release_date || result.first_air_date || 'N/A'} • ${formData.type === 'movie' ? 'Movie' : 'TV Series'}`
+                            }
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {formData.type === 'anime' ? result.synopsis : (result.overview || '')}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ textAlign: 'center', padding: '24px', color: '#9ca3af' }}>
+                    No results found. Try a different search term.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
