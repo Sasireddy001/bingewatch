@@ -30,17 +30,18 @@ export async function GET() {
         const data = JSON.parse(text);
         console.log('[Hero API] Parsed data:', data);
         return NextResponse.json({ heroItems: data.heroItems || [] });
+      } else {
+        console.log('[Hero API] No hero items blob found, returning empty array');
+        return NextResponse.json({ heroItems: [] });
       }
-    } catch (error) {
-      // If blob doesn't exist, return empty array
-      console.log('[Hero API] No existing hero items found:', error);
+    } catch (listError) {
+      // If list fails, return empty array
+      console.log('[Hero API] List failed, returning empty array:', listError);
+      return NextResponse.json({ heroItems: [] });
     }
-
-    console.log('[Hero API] Returning empty hero items array');
-    return NextResponse.json({ heroItems: [] });
   } catch (error) {
     console.error('[Hero API] Error getting hero items:', error);
-    return NextResponse.json({ error: 'Failed to get hero items' }, { status: 500 });
+    return NextResponse.json({ heroItems: [] });
   }
 }
 

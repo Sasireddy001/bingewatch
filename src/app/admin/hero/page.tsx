@@ -56,20 +56,28 @@ export default function HeroManagement() {
       console.log('[Hero] Fetching hero items from API...');
       const response = await fetch('/api/admin/hero');
       console.log('[Hero] API response status:', response.status);
+      
       if (!response.ok) {
         console.error('Failed to fetch hero items:', response.statusText);
+        const errorText = await response.text();
+        console.error('Error response:', errorText);
         return;
       }
+      
       const data = await response.json();
       console.log('[Hero] API response data:', data);
+      
       if (data.heroItems && Array.isArray(data.heroItems)) {
         setHeroItemIds(data.heroItems);
         console.log('[Hero] Loaded hero item IDs:', data.heroItems);
       } else {
         console.warn('Invalid hero items data received:', data);
+        // If data is empty or invalid, set empty array
+        setHeroItemIds([]);
       }
     } catch (error) {
       console.error('Failed to fetch hero items:', error);
+      setHeroItemIds([]);
     } finally {
       setIsLoading(false);
     }
@@ -86,16 +94,26 @@ export default function HeroManagement() {
       });
 
       console.log('[Hero] Save response status:', response.status);
+      const responseText = await response.text();
+      console.log('[Hero] Save response text:', responseText);
+      
       if (!response.ok) {
-        const errorData = await response.json();
+        let errorData;
+        try {
+          errorData = JSON.parse(responseText);
+        } catch {
+          errorData = { error: responseText };
+        }
         console.error('[Hero] Save error:', errorData);
         throw new Error(errorData.error || 'Failed to update hero section');
       }
 
-      const data = await response.json();
+      const data = JSON.parse(responseText);
       console.log('[Hero] Save response data:', data);
       if (data.success) {
         alert('Hero section updated successfully!');
+        // Re-fetch to verify
+        await fetchHeroItems();
       } else {
         throw new Error('Failed to update hero section');
       }
@@ -316,6 +334,25 @@ export default function HeroManagement() {
           <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
             Add Items to Hero Section
           </h2>
+
+          {/* Debug Info */}
+          <div style={{
+            padding: '12px',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            border: '1px solid rgba(59, 130, 246, 0.3)',
+            borderRadius: '8px',
+            marginBottom: '16px',
+            fontSize: '12px',
+            fontFamily: 'Inter, sans-serif',
+            color: '#60a5fa',
+          }}>
+            <div><strong>Debug Info:</strong></div>
+            <div>Total items in catalog: {items.length}</div>
+            <div>Hero item IDs: {heroItemIds.length} items</div>
+            <div>Hero IDs: {heroItemIds.join(', ') || '(none)'}</div>
+            <div>Catalog loaded: {catalogLoaded ? 'Yes' : 'No'}</div>
+            <div>Available items: {availableItems.length}</div>
+          </div>
 
           <input
             type="text"
