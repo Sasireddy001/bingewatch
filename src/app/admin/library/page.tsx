@@ -69,11 +69,17 @@ export default function MediaLibrary() {
   const handleSaveEdit = async () => {
     if (!editingItem) return;
 
+    // Form validation
+    if (!editForm.title || editForm.title.trim() === '') {
+      alert('Please enter a title.');
+      return;
+    }
+
     // Check for duplicates (excluding current item being edited)
     const currentItem = items.find(item => item.id === editingItem);
     const duplicate = items.find(
-      existingItem => 
-        existingItem.id !== editingItem && 
+      existingItem =>
+        existingItem.id !== editingItem &&
         existingItem.title.toLowerCase() === editForm.title.toLowerCase() &&
         existingItem.type === currentItem?.type
     );
@@ -97,7 +103,8 @@ export default function MediaLibrary() {
       });
       setEditingItem(null);
     } catch (error) {
-      alert('Failed to update item');
+      console.error('Failed to update item:', error);
+      alert('Failed to update item. Please try again.');
     }
   };
 

@@ -30,6 +30,30 @@ export default function GamesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Form validation
+    if (!formData.title || formData.title.trim() === '') {
+      alert('Please enter a game name.');
+      return;
+    }
+
+    if (!formData.description || formData.description.trim() === '') {
+      alert('Please enter a description.');
+      return;
+    }
+
+    // Check for duplicates
+    if (!editingItem) {
+      const duplicate = gameItems.find(
+        existingItem => existingItem.title.toLowerCase() === formData.title.toLowerCase() && existingItem.type === 'game'
+      );
+
+      if (duplicate) {
+        alert(`A game with the title "${formData.title}" already exists in your catalog.`);
+        return;
+      }
+    }
+
     try {
       if (editingItem) {
         await updateItem(editingItem, formData);
@@ -44,7 +68,8 @@ export default function GamesPage() {
       }
       resetForm();
     } catch (error) {
-      alert('Failed to save game item');
+      console.error('Failed to save game item:', error);
+      alert('Failed to save game item. Please try again.');
     }
   };
 

@@ -38,7 +38,10 @@ export default function AddItem() {
   const [bannerPreview, setBannerPreview] = useState('');
 
   const handleSearchTMDB = async () => {
-    if (!formData.title) return;
+    if (!formData.title || formData.title.trim() === '') {
+      alert('Please enter a title to search.');
+      return;
+    }
 
     setIsSearching(true);
     try {
@@ -56,8 +59,10 @@ export default function AddItem() {
       }
     } catch (error) {
       console.error('Failed to search:', error);
+      setSearchResults([]);
+      setShowSearchResults(true);
       if (formData.type === 'anime') {
-        alert('Failed to search Anime via Jikan API. Please fill in the form manually.');
+        alert('Failed to search Anime via Jikan API. The service might be rate-limited. Please try again later or fill in the form manually.');
       } else {
         alert('Failed to search TMDB. Please ensure NEXT_PUBLIC_TMDB_API_KEY is set in your environment variables, or fill in the form manually.');
       }
@@ -128,6 +133,17 @@ export default function AddItem() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Form validation
+    if (!formData.title || formData.title.trim() === '') {
+      alert('Please enter a title.');
+      return;
+    }
+
+    if (!formData.type) {
+      alert('Please select a type.');
+      return;
+    }
+
     // Check for duplicates
     const duplicate = items.find(
       existingItem => existingItem.title.toLowerCase() === formData.title.toLowerCase() && existingItem.type === formData.type
@@ -141,6 +157,7 @@ export default function AddItem() {
     try {
       await addItem(formData);
       alert('Item added successfully!');
+      // Reset form
       setFormData({
         type: 'movie',
         title: '',

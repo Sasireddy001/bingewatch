@@ -32,6 +32,35 @@ export default function MusicPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Form validation
+    if (!formData.title || formData.title.trim() === '') {
+      alert('Please enter a song name.');
+      return;
+    }
+
+    if (!formData.albumName || formData.albumName.trim() === '') {
+      alert('Please enter an album name.');
+      return;
+    }
+
+    if (!formData.artistName || formData.artistName.trim() === '') {
+      alert('Please enter an artist name.');
+      return;
+    }
+
+    // Check for duplicates
+    if (!editingItem) {
+      const duplicate = musicItems.find(
+        existingItem => existingItem.title.toLowerCase() === formData.title.toLowerCase() && existingItem.type === 'music'
+      );
+
+      if (duplicate) {
+        alert(`A music item with the title "${formData.title}" already exists in your catalog.`);
+        return;
+      }
+    }
+
     try {
       if (editingItem) {
         await updateItem(editingItem, formData);
@@ -46,7 +75,8 @@ export default function MusicPage() {
       }
       resetForm();
     } catch (error) {
-      alert('Failed to save music item');
+      console.error('Failed to save music item:', error);
+      alert('Failed to save music item. Please try again.');
     }
   };
 
