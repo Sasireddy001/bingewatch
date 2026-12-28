@@ -102,32 +102,49 @@ export default function GamesPage() {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>
-          Games Management
-        </h1>
-        <button
-          onClick={() => setIsAdding(true)}
-          style={{
-            padding: '12px 24px',
-            backgroundColor: '#8b5cf6',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '8px',
-            fontWeight: '600',
-            fontSize: '14px',
-            fontFamily: 'Inter, sans-serif',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <Plus size={18} />
-          Add Game
-        </button>
-      </div>
+    <>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .form-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .games-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .action-buttons {
+            flex-direction: column !important;
+          }
+          .action-buttons button {
+            width: 100% !important;
+          }
+        }
+      `}</style>
+      <div style={{ padding: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>
+            Games Management
+          </h1>
+          <button
+            onClick={() => setIsAdding(true)}
+            style={{
+              padding: '12px 24px',
+              backgroundColor: '#8b5cf6',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontWeight: '600',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <Plus size={18} />
+            Add Game
+          </button>
+        </div>
 
       {(isAdding || editingItem) && (
         <div style={{
@@ -141,7 +158,7 @@ export default function GamesPage() {
             {editingItem ? 'Edit Game' : 'Add New Game'}
           </h2>
           <form onSubmit={handleSubmit}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '16px' }}>
+            <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '16px' }}>
               <div>
                 <label style={{ display: 'block', color: '#9ca3af', marginBottom: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
                   Game Name *
@@ -343,7 +360,7 @@ export default function GamesPage() {
             <p style={{ fontSize: '14px', marginTop: '8px', fontFamily: 'Inter, sans-serif' }}>Click "Add Game" to add your first game</p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+          <div className="games-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
             {gameItems.map((item) => (
               <div
                 key={item.id}
@@ -369,7 +386,7 @@ export default function GamesPage() {
                   <p style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif' }}>
                     {item.releaseYear}
                   </p>
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div className="action-buttons" style={{ display: 'flex', gap: '8px' }}>
                     <button
                       onClick={() => handleEdit(item)}
                       style={{
@@ -420,5 +437,6 @@ export default function GamesPage() {
         )}
       </div>
     </div>
+    </>
   );
 }
