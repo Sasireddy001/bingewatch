@@ -5,7 +5,14 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const key = searchParams.get('key');
-    const token = searchParams.get('token') || process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '';
+
+    // Get token from header first, then fall back to query param, then env var
+    const authHeader = request.headers.get('authorization');
+    const token = authHeader?.replace('Bearer ', '') ||
+                  searchParams.get('token') ||
+                  process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN ||
+                  process.env.BLOB_READ_WRITE_TOKEN ||
+                  '';
 
     if (!key) {
       return NextResponse.json({ error: 'No key provided' }, { status: 400 });

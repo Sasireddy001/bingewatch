@@ -26,7 +26,11 @@ const API_BASE_URL = '/api/blob';
 
 // Helper to call API routes
 async function apiList(prefix: string, token: string) {
-  const response = await fetch(`${API_BASE_URL}/list?prefix=${encodeURIComponent(prefix)}&token=${encodeURIComponent(token)}`);
+  const response = await fetch(`${API_BASE_URL}/list?prefix=${encodeURIComponent(prefix)}`, {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  });
   if (!response.ok) {
     const error = await response.json();
     throw new Error(error.error || 'Failed to list blobs');
@@ -37,9 +41,12 @@ async function apiList(prefix: string, token: string) {
 
 async function apiPut(key: string, data: Blob, options: { access?: 'public' | 'private'; addRandomSuffix?: boolean; allowOverwrite?: boolean }, token: string) {
   const allowOverwrite = options.allowOverwrite !== false; // default to true
-  const response = await fetch(`${API_BASE_URL}/put?key=${encodeURIComponent(key)}&access=${options.access || 'public'}&allowOverwrite=${allowOverwrite}&token=${encodeURIComponent(token)}`, {
+  const response = await fetch(`${API_BASE_URL}/put?key=${encodeURIComponent(key)}&access=${options.access || 'public'}&allowOverwrite=${allowOverwrite}`, {
     method: 'POST',
     body: data,
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
   });
   if (!response.ok) {
     const error = await response.json();
@@ -49,8 +56,11 @@ async function apiPut(key: string, data: Blob, options: { access?: 'public' | 'p
 }
 
 async function apiDel(key: string, token: string) {
-  const response = await fetch(`${API_BASE_URL}/del?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}`, {
+  const response = await fetch(`${API_BASE_URL}/del?key=${encodeURIComponent(key)}`, {
     method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
   });
   if (!response.ok) {
     const error = await response.json();
@@ -60,7 +70,11 @@ async function apiDel(key: string, token: string) {
 }
 
 async function apiGet(key: string, token: string) {
-  const response = await fetch(`${API_BASE_URL}/get?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}`);
+  const response = await fetch(`${API_BASE_URL}/get?key=${encodeURIComponent(key)}`, {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  });
   if (!response.ok) {
     const error = await response.json();
     throw new Error(error.error || 'Failed to get blob');
