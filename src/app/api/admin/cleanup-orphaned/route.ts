@@ -10,8 +10,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Get all blob items with prefix 'admin/overrides/'
-    const { blobs } = await list({ prefix: 'admin/overrides/', token });
+    // Get all catalog overrides and items
+    const { blobs: overrideBlobs } = await list({ prefix: 'catalog/overrides/', token });
+    const { blobs: itemBlobs } = await list({ prefix: 'catalog/items/', token });
     
     // Get the catalog to check which items exist
     const catalogResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/blob/get?key=admin/catalog.json`, {
@@ -29,8 +30,18 @@ export async function POST(request: NextRequest) {
     const deletedBlobs: string[] = [];
 
     // Check each override blob
-    for (const blob of blobs) {
-      const blobId = blob.pathname.replace('admin/overrides/', '').replace('.json', '');
+    for (const blob of overrideBlobs) {
+      const blobId = blob.pathname.replace('catalog/overrides/', '').replace('.json', '');
+      
+      // If the item doesn't exist in the catalog, it's orphaned
+      if (!existingItemIds.has(blobId)) {
+        orphanedBlobs.push(blob.pathname);
+      }
+    }
+
+    // Check each item blob
+    for (const blob of itemBlobs) {
+      const blobId = blob.pathname.replace('catalog/items/', '').replace('.json', '');
       
       // If the item doesn't exist in the catalog, it's orphaned
       if (!existingItemIds.has(blobId)) {
