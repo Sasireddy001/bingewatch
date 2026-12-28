@@ -1,4 +1,3 @@
-const TMDB_API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || process.env.TMDB_API_KEY || '';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 
 export interface TMDBMovie {
@@ -31,14 +30,9 @@ export interface TMDBTV {
 }
 
 export async function searchTMDB(query: string, type: 'movie' | 'tv' = 'movie') {
-  if (!TMDB_API_KEY) {
-    console.error('TMDB API key not configured. Please add NEXT_PUBLIC_TMDB_API_KEY to your environment variables.');
-    return [];
-  }
-
   try {
     const response = await fetch(
-      `${TMDB_BASE_URL}/search/${type}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}`
+      `/api/external/tmdb-search?query=${encodeURIComponent(query)}&type=${type}`
     );
     const data = await response.json();
     return data.results || [];
@@ -49,15 +43,8 @@ export async function searchTMDB(query: string, type: 'movie' | 'tv' = 'movie') 
 }
 
 export async function getTMDBMovie(id: number) {
-  if (!TMDB_API_KEY) {
-    console.warn('TMDB API key not configured');
-    return null;
-  }
-
   try {
-    const response = await fetch(
-      `${TMDB_BASE_URL}/movie/${id}?api_key=${TMDB_API_KEY}`
-    );
+    const response = await fetch(`/api/external/tmdb-movie?id=${id}`);
     const data = await response.json();
     return data as TMDBMovie;
   } catch (error) {
@@ -67,15 +54,8 @@ export async function getTMDBMovie(id: number) {
 }
 
 export async function getTMDBTV(id: number) {
-  if (!TMDB_API_KEY) {
-    console.warn('TMDB API key not configured');
-    return null;
-  }
-
   try {
-    const response = await fetch(
-      `${TMDB_BASE_URL}/tv/${id}?api_key=${TMDB_API_KEY}`
-    );
+    const response = await fetch(`/api/external/tmdb-tv?id=${id}`);
     const data = await response.json();
     return data as TMDBTV;
   } catch (error) {

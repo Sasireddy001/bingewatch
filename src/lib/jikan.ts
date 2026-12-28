@@ -1,5 +1,3 @@
-const JIKAN_BASE_URL = 'https://api.jikan.moe/v4';
-
 export interface JikanAnime {
   mal_id: number;
   title: string;
@@ -29,7 +27,7 @@ export interface JikanAnime {
 export async function searchJikan(query: string) {
   try {
     const response = await fetch(
-      `${JIKAN_BASE_URL}/anime?q=${encodeURIComponent(query)}&limit=10`
+      `/api/external/jikan-search?query=${encodeURIComponent(query)}`
     );
     const data = await response.json();
     return data.data || [];
@@ -41,7 +39,7 @@ export async function searchJikan(query: string) {
 
 export async function getJikanAnime(id: number) {
   try {
-    const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}/full`);
+    const response = await fetch(`/api/external/jikan-anime?id=${id}`);
     const data = await response.json();
     return data.data as JikanAnime;
   } catch (error) {
@@ -58,12 +56,12 @@ export function getJikanPosterUrl(anime: JikanAnime | null, size: 'small' | 'lar
 
 export function parseJikanDuration(duration: string): number {
   if (!duration) return 0;
-  
+
   const hourMatch = duration.match(/(\d+)\s*hr/);
   const minMatch = duration.match(/(\d+)\s*min/);
-  
+
   const hours = hourMatch ? parseInt(hourMatch[1]) : 0;
   const minutes = minMatch ? parseInt(minMatch[1]) : 0;
-  
+
   return (hours * 60) + minutes;
 }
