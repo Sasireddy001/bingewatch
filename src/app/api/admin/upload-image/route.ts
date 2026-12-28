@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(2, 15);
     const extension = file.name.split('.').pop();
-    const filename = `${type}-${timestamp}-${randomString}.${extension}`;
+    const filename = `images/${type}-${timestamp}-${randomString}.${extension}`;
 
     // Upload to Vercel Blob
     const token = process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '';

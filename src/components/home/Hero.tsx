@@ -3,12 +3,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Play, Award, Heart } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import Button from '@/components/ui/Button';
 import Link from 'next/link';
 
 export default function Hero() {
-  const { items, toggleFavorite } = useMediaStore();
+  const { items, toggleFavorite } = useMediaStoreV2();
   const [activeIndex, setActiveIndex] = useState(0);
   const [heroItemIds, setHeroItemIds] = useState<string[]>([]);
 

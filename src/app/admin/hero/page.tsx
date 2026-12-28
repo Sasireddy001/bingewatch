@@ -31,9 +31,15 @@ export default function HeroManagement() {
   const fetchHeroItems = async () => {
     try {
       const response = await fetch('/api/admin/hero');
+      if (!response.ok) {
+        console.error('Failed to fetch hero items:', response.statusText);
+        return;
+      }
       const data = await response.json();
-      if (data.heroItems) {
+      if (data.heroItems && Array.isArray(data.heroItems)) {
         setHeroItemIds(data.heroItems);
+      } else {
+        console.warn('Invalid hero items data received');
       }
     } catch (error) {
       console.error('Failed to fetch hero items:', error);

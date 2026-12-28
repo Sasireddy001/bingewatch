@@ -131,17 +131,22 @@ export default function AddItem() {
         body: formDataUpload,
       });
 
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
       const data = await response.json();
 
       if (data.success && data.url) {
         setFormData({ ...formData, poster: data.url });
         setPosterPreview(data.url);
       } else {
-        alert('Failed to upload image: ' + (data.error || 'Unknown error'));
+        throw new Error(data.error || 'Invalid response');
       }
     } catch (error) {
       console.error('Failed to upload poster:', error);
-      alert('Failed to upload poster');
+      alert('Failed to upload poster: ' + (error instanceof Error ? error.message : 'Unknown error'));
     } finally {
       setIsUploadingPoster(false);
     }
@@ -162,17 +167,22 @@ export default function AddItem() {
         body: formDataUpload,
       });
 
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
       const data = await response.json();
 
       if (data.success && data.url) {
         setFormData({ ...formData, banner: data.url });
         setBannerPreview(data.url);
       } else {
-        alert('Failed to upload image: ' + (data.error || 'Unknown error'));
+        throw new Error(data.error || 'Invalid response');
       }
     } catch (error) {
       console.error('Failed to upload banner:', error);
-      alert('Failed to upload banner');
+      alert('Failed to upload banner: ' + (error instanceof Error ? error.message : 'Unknown error'));
     } finally {
       setIsUploadingBanner(false);
     }

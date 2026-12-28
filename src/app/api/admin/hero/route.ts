@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { put, list, del } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,13 +13,20 @@ export async function GET() {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Try to get existing hero items
+    // Try to get existing hero items using API route
     try {
-      const { blobs } = await list({ prefix: HERO_BLOB_KEY, token });
-      if (blobs.length > 0) {
-        const response = await fetch(blobs[0].url);
+      const response = await fetch(`/api/blob/get?key=${encodeURIComponent(HERO_BLOB_KEY)}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
         const data = await response.json();
-        return NextResponse.json({ heroItems: data.heroItems || [] });
+        if (data.data) {
+          const parsed = JSON.parse(data.data);
+          return NextResponse.json({ heroItems: parsed.heroItems || [] });
+        }
       }
     } catch (error) {
       // If blob doesn't exist, return empty array
@@ -52,25 +58,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Delete existing hero blob
-    try {
-      const { blobs } = await list({ prefix: HERO_BLOB_KEY, token });
-      for (const blob of blobs) {
-        await del(blob.pathname, { token });
-      }
-    } catch (error) {
-      // Ignore if no existing blob
-    }
-
-    // Save new hero items
+    // Save new hero items using API route
     const content = JSON.stringify({ heroItems }, null, 2);
     const blob = new Blob([content], { type: 'application/json' });
-    await put(HERO_BLOB_KEY, blob, {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      token,
+
+    const response = await fetch(`/api/blob/put?key=${encodeURIComponent(HERO_BLOB_KEY)}&access=public&allowOverwrite=true`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: blob,
     });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to save hero items');
+    }
 
     return NextResponse.json({ success: true, heroItems });
   } catch (error) {
