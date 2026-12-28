@@ -20,7 +20,6 @@ export default function HeroManagement() {
   useEffect(() => {
     loadCatalog().then(() => {
       setCatalogLoaded(true);
-      console.log('[Hero] Catalog loaded, items count:', items.length);
     });
   }, [loadCatalog]);
 
@@ -39,45 +38,25 @@ export default function HeroManagement() {
       return !isInHero && matchesSearch;
     });
     setAvailableItems(filtered);
-    console.log('[Hero] Available items filtered:', filtered.length, 'Total items:', items.length, 'Hero IDs:', heroItemIds);
   }, [items, heroItemIds, searchQuery, catalogLoaded]);
-
-  // Debug: Log hero items when they change (only after catalog is loaded)
-  useEffect(() => {
-    if (!catalogLoaded) return;
-    
-    const heroItems = items.filter(item => heroItemIds.includes(item.id));
-    console.log('[Hero] Hero items filtered:', heroItems.length, heroItems.map(i => ({ id: i.id, title: i.title })));
-    console.log('[Hero] All item IDs:', items.map(i => ({ id: i.id, title: i.title })));
-  }, [heroItemIds, items, catalogLoaded]);
 
   const fetchHeroItems = async () => {
     setIsLoading(true);
     try {
-      console.log('[Hero] Fetching hero items from API...');
       const response = await fetch('/api/admin/hero');
-      console.log('[Hero] API response status:', response.status);
       
       if (!response.ok) {
-        console.error('Failed to fetch hero items:', response.statusText);
-        const errorText = await response.text();
-        console.error('Error response:', errorText);
         return;
       }
       
       const data = await response.json();
-      console.log('[Hero] API response data:', data);
       
       if (data.heroItems && Array.isArray(data.heroItems)) {
         setHeroItemIds(data.heroItems);
-        console.log('[Hero] Loaded hero item IDs:', data.heroItems);
       } else {
-        console.warn('Invalid hero items data received:', data);
-        // If data is empty or invalid, set empty array
         setHeroItemIds([]);
       }
     } catch (error) {
-      console.error('Failed to fetch hero items:', error);
       setHeroItemIds([]);
     } finally {
       setIsLoading(false);
@@ -87,39 +66,25 @@ export default function HeroManagement() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      console.log('[Hero] Saving hero items:', heroItemIds);
       const response = await fetch('/api/admin/hero', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ heroItems: heroItemIds }),
       });
 
-      console.log('[Hero] Save response status:', response.status);
-      const responseText = await response.text();
-      console.log('[Hero] Save response text:', responseText);
-      
       if (!response.ok) {
-        let errorData;
-        try {
-          errorData = JSON.parse(responseText);
-        } catch {
-          errorData = { error: responseText };
-        }
-        console.error('[Hero] Save error:', errorData);
+        const errorData = await response.json();
         throw new Error(errorData.error || 'Failed to update hero section');
       }
 
-      const data = JSON.parse(responseText);
-      console.log('[Hero] Save response data:', data);
+      const data = await response.json();
       if (data.success) {
         alert('Hero section updated successfully!');
-        // Re-fetch to verify
         await fetchHeroItems();
       } else {
         throw new Error('Failed to update hero section');
       }
     } catch (error) {
-      console.error('Failed to save hero items:', error);
       alert('Failed to update hero section: ' + (error instanceof Error ? error.message : 'Unknown error'));
     } finally {
       setIsSaving(false);
@@ -141,24 +106,20 @@ export default function HeroManagement() {
   const handleAutoAdd = async () => {
     setIsAutoAdding(true);
     try {
-      console.log('[Hero] Auto-adding first 2 items to hero...');
       const response = await fetch('/api/admin/auto-add-hero', {
         method: 'POST',
       });
 
       const data = await response.json();
-      console.log('[Hero] Auto-add response:', data);
 
       if (data.success) {
         setHeroItemIds(data.heroItems);
         alert(`Successfully added ${data.heroItems.length} items to hero section!`);
-        // Re-fetch to verify
         await fetchHeroItems();
       } else {
         throw new Error(data.error || 'Failed to auto-add items');
       }
     } catch (error) {
-      console.error('Failed to auto-add items:', error);
       alert('Failed to auto-add items: ' + (error instanceof Error ? error.message : 'Unknown error'));
     } finally {
       setIsAutoAdding(false);
@@ -166,12 +127,6 @@ export default function HeroManagement() {
   };
 
   const heroItems = items.filter(item => heroItemIds.includes(item.id));
-
-  // Also track items that couldn't be found (for debugging)
-  const missingHeroItems = heroItemIds.filter(id => !items.find(item => item.id === id));
-  if (missingHeroItems.length > 0) {
-    console.warn('[Hero] Could not find items with IDs:', missingHeroItems);
-  }
 
   if (isLoading || !catalogLoaded) {
     return (
@@ -251,20 +206,6 @@ export default function HeroManagement() {
           <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
             Current Hero Items ({heroItemIds.length}/{MAX_HERO_ITEMS})
           </h2>
-          {missingHeroItems.length > 0 && (
-            <div style={{
-              padding: '12px',
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '8px',
-              marginBottom: '16px',
-              color: '#ef4444',
-              fontSize: '12px',
-              fontFamily: 'Inter, sans-serif',
-            }}>
-              Warning: {missingHeroItems.length} item(s) could not be found in your library. IDs: {missingHeroItems.join(', ')}
-            </div>
-          )}
           {heroItems.length === 0 ? (
             <div style={{
               padding: '48px',
@@ -381,25 +322,6 @@ export default function HeroManagement() {
           <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
             Add Items to Hero Section
           </h2>
-
-          {/* Debug Info */}
-          <div style={{
-            padding: '12px',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
-            borderRadius: '8px',
-            marginBottom: '16px',
-            fontSize: '12px',
-            fontFamily: 'Inter, sans-serif',
-            color: '#60a5fa',
-          }}>
-            <div><strong>Debug Info:</strong></div>
-            <div>Total items in catalog: {items.length}</div>
-            <div>Hero item IDs: {heroItemIds.length} items</div>
-            <div>Hero IDs: {heroItemIds.join(', ') || '(none)'}</div>
-            <div>Catalog loaded: {catalogLoaded ? 'Yes' : 'No'}</div>
-            <div>Available items: {availableItems.length}</div>
-          </div>
 
           <input
             type="text"

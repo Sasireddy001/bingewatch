@@ -17,29 +17,23 @@ export async function POST(request: NextRequest) {
     
     const itemIds = blobs.map(blob => blob.pathname.replace('admin/overrides/', '').replace('.json', ''));
     
-    console.log('[Auto Add Hero] Found items:', itemIds);
-    
     if (itemIds.length === 0) {
       return NextResponse.json({ error: 'No items found in catalog' }, { status: 400 });
     }
 
     // Take the first 2 items
     const heroItems = itemIds.slice(0, 2);
-    
-    console.log('[Auto Add Hero] Adding items to hero:', heroItems);
 
     // Save to hero blob
     const content = JSON.stringify({ heroItems }, null, 2);
     const blob = new Blob([content], { type: 'application/json' });
 
-    const result = await put(HERO_BLOB_KEY, blob, {
+    await put(HERO_BLOB_KEY, blob, {
       access: 'public',
       addRandomSuffix: false,
       allowOverwrite: true,
       token,
     });
-
-    console.log('[Auto Add Hero] Successfully saved hero items:', result.url);
 
     return NextResponse.json({ 
       success: true, 
@@ -47,7 +41,6 @@ export async function POST(request: NextRequest) {
       message: `Added ${heroItems.length} items to hero section` 
     });
   } catch (error) {
-    console.error('[Auto Add Hero] Error:', error);
     return NextResponse.json({ error: 'Failed to add items to hero: ' + (error instanceof Error ? error.message : 'Unknown error') }, { status: 500 });
   }
 }
