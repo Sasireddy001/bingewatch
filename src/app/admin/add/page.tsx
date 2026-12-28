@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { MediaItem, MediaType, MediaStatus } from '@/types/media';
 import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
+import { searchJikan, getJikanAnime, getJikanPosterUrl } from '@/lib/jikan';
 
 export default function AddItem() {
   const { addItem, isLoading, error, items } = useMediaStoreV2();
@@ -36,50 +37,79 @@ export default function AddItem() {
 
   const handleSearchTMDB = async () => {
     if (!formData.title) return;
-    
+
     setIsSearching(true);
     try {
-      const searchType = formData.type === 'series' ? 'tv' : 'movie';
-      const results = await searchTMDB(formData.title, searchType);
-      
-      if (results && results.length > 0) {
-        const bestMatch = results[0];
-        
-        if (formData.type === 'movie') {
-          const details = await getTMDBMovie(bestMatch.id);
+      if (formData.type === 'anime') {
+        // Use Jikan API for Anime
+        const results = await searchJikan(formData.title);
+
+        if (results && results.length > 0) {
+          const bestMatch = results[0];
+          const details = await getJikanAnime(bestMatch.mal_id);
+
           if (details) {
             setFormData({
               ...formData,
               title: details.title || formData.title,
-              description: details.overview || '',
+              description: details.synopsis || '',
               genres: details.genres?.map((g: any) => g.name) || [],
-              poster: getTMDBPosterUrl(details.poster_path) || '',
-              banner: getTMDBBackdropUrl(details.backdrop_path) || '',
-              releaseYear: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : formData.releaseYear,
-              runtime: details.runtime || 0,
-              language: details.original_language || 'English',
+              poster: getJikanPosterUrl(details, 'large') || '',
+              banner: getJikanPosterUrl(details, 'large') || '', // Use same image for banner if no separate backdrop
+              releaseYear: details.year || formData.releaseYear,
+              runtime: details.duration ? parseInt(details.duration) || 0 : 0,
+              language: 'Japanese',
             });
           }
-        } else if (formData.type === 'series') {
-          const details = await getTMDBTV(bestMatch.id);
-          if (details) {
-            setFormData({
-              ...formData,
-              title: details.name || formData.title,
-              description: details.overview || '',
-              genres: details.genres?.map((g: any) => g.name) || [],
-              poster: getTMDBPosterUrl(details.poster_path) || '',
-              banner: getTMDBBackdropUrl(details.backdrop_path) || '',
-              releaseYear: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : formData.releaseYear,
-              runtime: details.episode_run_time?.[0] || 0,
-              language: details.original_language || 'English',
-            });
+        }
+      } else {
+        // Use TMDB API for Movies and Series
+        const searchType = formData.type === 'series' ? 'tv' : 'movie';
+        const results = await searchTMDB(formData.title, searchType);
+
+        if (results && results.length > 0) {
+          const bestMatch = results[0];
+
+          if (formData.type === 'movie') {
+            const details = await getTMDBMovie(bestMatch.id);
+            if (details) {
+              setFormData({
+                ...formData,
+                title: details.title || formData.title,
+                description: details.overview || '',
+                genres: details.genres?.map((g: any) => g.name) || [],
+                poster: getTMDBPosterUrl(details.poster_path) || '',
+                banner: getTMDBBackdropUrl(details.backdrop_path) || '',
+                releaseYear: details.release_date?.split('-')[0] ? parseInt(details.release_date.split('-')[0]) : formData.releaseYear,
+                runtime: details.runtime || 0,
+                language: details.original_language || 'English',
+              });
+            }
+          } else if (formData.type === 'series') {
+            const details = await getTMDBTV(bestMatch.id);
+            if (details) {
+              setFormData({
+                ...formData,
+                title: details.name || formData.title,
+                description: details.overview || '',
+                genres: details.genres?.map((g: any) => g.name) || [],
+                poster: getTMDBPosterUrl(details.poster_path) || '',
+                banner: getTMDBBackdropUrl(details.backdrop_path) || '',
+                releaseYear: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : formData.releaseYear,
+                runtime: details.episode_run_time?.[0] || 0,
+                language: details.original_language || 'English',
+              });
+            }
           }
         }
       }
     } catch (error) {
-      console.error('Failed to search TMDB:', error);
-      alert('Failed to search TMDB. Please ensure NEXT_PUBLIC_TMDB_API_KEY is set in your environment variables, or fill in the form manually.');
+      console.error('Failed to search:', error);
+      if (formData.type === 'anime') {
+        alert('Failed to search Anime via Jikan API. Please fill in the form manually.');
+      } else {
+        alert('Failed to search TMDB. Please ensure NEXT_PUBLIC_TMDB_API_KEY is set in your environment variables, or fill in the form manually.');
+      }
     } finally {
       setIsSearching(false);
     }
@@ -340,7 +370,7 @@ export default function AddItem() {
                     }
                   }}
                 >
-                  {isSearching ? 'Searching...' : '🔍 Search TMDB'}
+                  {isSearching ? 'Searching...' : '🔍 Search Metadata'}
                 </button>
               )}
             </div>
