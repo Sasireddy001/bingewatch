@@ -5,9 +5,15 @@ export const dynamic = 'force-dynamic';
 
 const MAX_HERO_ITEMS = 8;
 
+const databaseUrl = process.env.SASIHUB_DATABASE_URL_POOLED || process.env.POSTGRES_URL || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
+
 // Get hero items
 export async function GET() {
   try {
+    if (!databaseUrl) {
+      return NextResponse.json({ heroItems: [] });
+    }
+
     // Initialize hero table
     await sql`
       CREATE TABLE IF NOT EXISTS hero_items (
@@ -41,6 +47,10 @@ export async function POST(request: NextRequest) {
 
     if (heroItems.length > MAX_HERO_ITEMS) {
       return NextResponse.json({ error: `Maximum ${MAX_HERO_ITEMS} hero items allowed` }, { status: 400 });
+    }
+
+    if (!databaseUrl) {
+      return NextResponse.json({ error: 'Postgres not configured' }, { status: 500 });
     }
 
     // Initialize hero table
