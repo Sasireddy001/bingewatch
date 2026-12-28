@@ -24,8 +24,6 @@ export default function AddItem() {
     language: 'English',
     runtime: 0,
     director: '',
-    album: '',
-    artist: '',
     tags: [] as string[],
     collections: [] as string[],
     watchHistory: [] as any[],
@@ -120,8 +118,6 @@ export default function AddItem() {
         language: 'English',
         runtime: 0,
         director: '',
-        album: '',
-        artist: '',
         tags: [],
         collections: [],
         watchHistory: [],
@@ -265,8 +261,6 @@ export default function AddItem() {
                 <option value="movie">Movie</option>
                 <option value="anime">Anime</option>
                 <option value="series">Series</option>
-                <option value="game">Game</option>
-                <option value="music">Music</option>
               </select>
             </div>
 
@@ -423,57 +417,6 @@ export default function AddItem() {
                   fontFamily: 'Inter, sans-serif',
                 }}
               />
-            </div>
-          )}
-
-          {/* Conditional fields for Music */}
-          {formData.type === 'music' && (
-            <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px' }}>
-              <div>
-                <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
-                  Album
-                </label>
-                <input
-                  type="text"
-                  value={formData.album}
-                  onChange={(e) => setFormData({ ...formData, album: e.target.value })}
-                  placeholder="Album name"
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    backgroundColor: '#262626',
-                    border: '1px solid #333333',
-                    color: '#ffffff',
-                    borderRadius: '8px',
-                    outline: 'none',
-                    fontSize: '14px',
-                    fontFamily: 'Inter, sans-serif',
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
-                  Artist / Singer
-                </label>
-                <input
-                  type="text"
-                  value={formData.artist}
-                  onChange={(e) => setFormData({ ...formData, artist: e.target.value })}
-                  placeholder="Artist name"
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    backgroundColor: '#262626',
-                    border: '1px solid #333333',
-                    color: '#ffffff',
-                    borderRadius: '8px',
-                    outline: 'none',
-                    fontSize: '14px',
-                    fontFamily: 'Inter, sans-serif',
-                  }}
-                />
-              </div>
             </div>
           )}
         </div>
@@ -847,8 +790,6 @@ export default function AddItem() {
                 language: 'English',
                 runtime: 0,
                 director: '',
-                album: '',
-                artist: '',
                 tags: [],
                 collections: [],
                 watchHistory: [],
