@@ -185,6 +185,10 @@ export interface MediaItem {
   duration?: number;
   externalMusicLinks?: ExternalMusicLink[];
   
+  // Movie/Series/Anime-specific fields for catalog use
+  director?: string;
+  creator?: string; // For anime creators
+  
   createdAt: Date;
   updatedAt: Date;
 }
