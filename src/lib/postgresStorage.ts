@@ -10,7 +10,7 @@
 
 import { sql } from '@vercel/postgres';
 
-const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
+const databaseUrl = process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
 
 if (!databaseUrl) {
   console.warn('[PostgresStorage] Vercel Postgres not configured. Storage operations will fail.');

@@ -13,8 +13,6 @@ import { sql } from '@vercel/postgres';
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
-const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
-
 interface Session {
   token: string;
   email: string;
@@ -24,10 +22,6 @@ interface Session {
 }
 
 async function initializeSessionsTable(): Promise<void> {
-  if (!databaseUrl) {
-    throw new Error('Vercel Postgres not configured');
-  }
-
   try {
     await sql`
       CREATE TABLE IF NOT EXISTS sessions (
@@ -45,10 +39,6 @@ async function initializeSessionsTable(): Promise<void> {
 }
 
 export async function createSession(email: string): Promise<string> {
-  if (!databaseUrl) {
-    throw new Error('Vercel Postgres not configured');
-  }
-
   // Generate a cryptographically random session token
   const token = Array.from(crypto.getRandomValues(new Uint8Array(32)))
     .map(b => b.toString(16).padStart(2, '0'))
@@ -73,10 +63,6 @@ export async function createSession(email: string): Promise<string> {
 }
 
 export async function validateSession(token: string): Promise<{ valid: boolean; email?: string }> {
-  if (!databaseUrl) {
-    return { valid: false };
-  }
-
   try {
     const result = await sql`
       SELECT email, last_activity, expires_at FROM sessions
@@ -118,10 +104,6 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 }
 
 export async function deleteSession(token: string): Promise<void> {
-  if (!databaseUrl) {
-    return;
-  }
-
   try {
     await sql`DELETE FROM sessions WHERE token = ${token}`;
   } catch (error) {
@@ -131,10 +113,6 @@ export async function deleteSession(token: string): Promise<void> {
 
 // Clean up expired sessions (call periodically)
 export async function cleanupExpiredSessions(): Promise<void> {
-  if (!databaseUrl) {
-    return;
-  }
-
   try {
     const now = Date.now();
     await sql`

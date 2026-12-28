@@ -5,11 +5,6 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
-    if (!databaseUrl) {
-      return NextResponse.json({ error: 'Postgres not configured' }, { status: 500 });
-    }
-
     // Initialize sessions table
     await sql`
       CREATE TABLE IF NOT EXISTS sessions (

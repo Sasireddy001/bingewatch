@@ -6,11 +6,6 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
-    const databaseUrl = process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
-    if (!databaseUrl) {
-      return NextResponse.json({ error: 'Postgres not configured' }, { status: 500 });
-    }
-
     // Get all items from Postgres
     const allItems = await listItems();
 
