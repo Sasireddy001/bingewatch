@@ -1,29 +1,29 @@
 import { MediaItem, Collection } from '@/types/media';
-import { 
-  storeItem, 
-  getItem, 
-  listItems, 
-  deleteItem as deleteBlobItem,
-  storeCollection, 
-  getCollection, 
-  listCollections, 
-  deleteCollection as deleteBlobCollection 
-} from '@/lib/blobStorage';
+import {
+  storeItem,
+  getItem,
+  listItems,
+  deleteItem as deletePostgresItem,
+  storeCollection,
+  getCollection,
+  listCollections,
+  deleteCollection as deletePostgresCollection
+} from '@/lib/postgresStorage';
 
 // This file provides backward compatibility for the legacy mediaStore
-// It uses Vercel Blob for all persistence operations
+// It uses Vercel Postgres for all persistence operations
 
-// Load media items from Vercel Blob
+// Load media items from Vercel Postgres
 export async function loadMediaItems(): Promise<MediaItem[]> {
   return await listItems();
 }
 
-// Load collections from Vercel Blob
+// Load collections from Vercel Postgres
 export async function loadCollections(): Promise<Collection[]> {
   return await listCollections();
 }
 
-// Sync media items to Vercel Blob
+// Sync media items to Vercel Postgres
 export async function syncMediaItems(items: MediaItem[]): Promise<void> {
   for (const item of items) {
     try {
@@ -34,12 +34,12 @@ export async function syncMediaItems(items: MediaItem[]): Promise<void> {
   }
 }
 
-// Delete media item from Vercel Blob
+// Delete media item from Vercel Postgres
 export async function deleteMediaItem(id: string): Promise<void> {
-  await deleteBlobItem(id);
+  await deletePostgresItem(id);
 }
 
-// Sync collections to Vercel Blob
+// Sync collections to Vercel Postgres
 export async function syncCollections(collections: Collection[]): Promise<void> {
   for (const collection of collections) {
     try {

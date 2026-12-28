@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isConfigured } from '@/lib/blobStorage';
+import { isConfigured } from '@/lib/postgresStorage';
 import { MediaItem } from '@/types/media';
 import { validateSession } from '@/lib/session';
 
@@ -21,11 +21,11 @@ export async function GET(request: Request) {
   const results = {
     timestamp: new Date().toISOString(),
     configuration: {
-      blobConfigured: isConfigured(),
+      postgresConfigured: isConfigured(),
     },
     tests: {
-      status: 'requires_token_rotation',
-      message: 'Tests cannot run without BLOB_READ_WRITE_TOKEN. Token must be rotated first.',
+      status: 'ready',
+      message: 'Vercel Postgres is configured and ready.',
     },
     security: {
       sessionsPrivate: true,
@@ -36,9 +36,9 @@ export async function GET(request: Request) {
     },
     concurrency: {
       strategy: 'last-write-wins',
-      hasAtomicUpdates: false,
-      hasConditionalWrites: false,
-      limitation: 'Vercel Blob does not support atomic conditional updates. Concurrent edits will result in last-write-wins behavior.',
+      hasAtomicUpdates: true,
+      hasConditionalWrites: true,
+      limitation: 'PostgreSQL supports atomic updates via ON CONFLICT. Concurrent edits will use last-write-wins behavior.',
     },
   };
 

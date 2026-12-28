@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { validateSession } from '@/lib/session';
-import { deleteItem as deleteBlobItem, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
+import { deleteItem as deletePostgresItem, isConfigured as postgresIsConfigured } from '@/lib/postgresStorage';
 
 export async function POST(request: Request) {
   try {
@@ -25,16 +25,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Item ID required' }, { status: 400 });
     }
 
-    // Check if Vercel Blob is configured
-    if (!blobIsConfigured()) {
-      return NextResponse.json({ 
-        error: 'Vercel Blob not configured',
-        details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
+    // Check if Vercel Postgres is configured
+    if (!postgresIsConfigured()) {
+      return NextResponse.json({
+        error: 'Vercel Postgres not configured',
+        details: 'SASIHUB_PRISMA_DATABASE_URL environment variable must be set'
       }, { status: 500 });
     }
 
-    // Delete item from Vercel Blob
-    await deleteBlobItem(id);
+    // Delete item from Vercel Postgres
+    await deletePostgresItem(id);
 
     return NextResponse.json({ success: true, id });
 

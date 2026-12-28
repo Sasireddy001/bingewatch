@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { MediaItem } from '@/types/media';
 import { validateSession } from '@/lib/session';
-import { storeItem, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
+import { storeItem, isConfigured as postgresIsConfigured } from '@/lib/postgresStorage';
 import { resolveCatalog } from '@/lib/catalogResolver';
 
 export async function POST(request: Request) {
@@ -40,21 +40,21 @@ export async function POST(request: Request) {
       }, { status: 409 });
     }
 
-    // Check if Vercel Blob is configured
-    console.log('[AddItem API] Checking blob configuration...');
-    const isConfigured = blobIsConfigured();
-    console.log('[AddItem API] Blob configured:', isConfigured);
+    // Check if Vercel Postgres is configured
+    console.log('[AddItem API] Checking postgres configuration...');
+    const isConfigured = postgresIsConfigured();
+    console.log('[AddItem API] Postgres configured:', isConfigured);
 
     if (!isConfigured) {
-      console.error('[AddItem API] Vercel Blob not configured');
+      console.error('[AddItem API] Vercel Postgres not configured');
       return NextResponse.json({
-        error: 'Vercel Blob not configured',
-        details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
+        error: 'Vercel Postgres not configured',
+        details: 'SASIHUB_PRISMA_DATABASE_URL environment variable must be set'
       }, { status: 500 });
     }
 
-    // Store item in Vercel Blob
-    console.log('[AddItem API] Storing item in blob...');
+    // Store item in Vercel Postgres
+    console.log('[AddItem API] Storing item in postgres...');
     await storeItem(item.id, item);
     console.log('[AddItem API] Item stored successfully');
 

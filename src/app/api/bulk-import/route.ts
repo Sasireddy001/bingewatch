@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { MediaItem } from '@/types/media';
 import { validateSession } from '@/lib/session';
-import { 
-  storeItem, 
-  listItems as listBlobItems,
-  isConfigured as blobIsConfigured 
-} from '@/lib/blobStorage';
+import {
+  storeItem,
+  listItems as listPostgresItems,
+  isConfigured as postgresIsConfigured
+} from '@/lib/postgresStorage';
 
 interface ImportItem {
   title: string;
@@ -62,16 +62,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid items array' }, { status: 400 });
     }
 
-    // Check if Vercel Blob is configured
-    if (!blobIsConfigured()) {
-      return NextResponse.json({ 
-        error: 'Vercel Blob not configured',
-        details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
+    // Check if Vercel Postgres is configured
+    if (!postgresIsConfigured()) {
+      return NextResponse.json({
+        error: 'Vercel Postgres not configured',
+        details: 'SASIHUB_PRISMA_DATABASE_URL environment variable must be set'
       }, { status: 500 });
     }
 
-    // Step 1: Load existing items from Blob for duplicate detection
-    const existingBlobItems = await listBlobItems();
+    // Step 1: Load existing items from Postgres for duplicate detection
+    const existingPostgresItems = await listPostgresItems();
     
     // Step 2: Load showcase items for duplicate detection
     const { showcaseItemsForMigration } = await import('@/store/mediaStore');
@@ -80,8 +80,8 @@ export async function POST(request: Request) {
     // Step 3: Build combined existing items set
     const existingItems = new Map<string, { title: string; releaseYear: number; type: string }>();
     
-    // Add Blob items
-    existingBlobItems.forEach((item: MediaItem) => {
+    // Add Postgres items
+    existingPostgresItems.forEach((item: MediaItem) => {
       const key = `${item.title.toLowerCase()}-${item.releaseYear}-${item.type}`;
       existingItems.set(key, {
         title: item.title,

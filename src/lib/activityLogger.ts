@@ -1,9 +1,9 @@
 /**
  * Activity Logger - Tracks all administrative changes
- * Uses Vercel Blob for persistence
+ * Uses Vercel Postgres for persistence
  */
 
-import { storeActivity, listActivities as listBlobActivities, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
+import { storeActivity, listActivities as listPostgresActivities, isConfigured as postgresIsConfigured } from '@/lib/postgresStorage';
 
 export interface ActivityLogEntry {
   action: string;
@@ -17,8 +17,8 @@ export interface ActivityLogEntry {
 }
 
 export async function logActivity(entry: ActivityLogEntry): Promise<void> {
-  if (!blobIsConfigured()) {
-    console.warn('[ActivityLogger] Vercel Blob not configured, activity not logged');
+  if (!postgresIsConfigured()) {
+    console.warn('[ActivityLogger] Vercel Postgres not configured, activity not logged');
     return;
   }
 
@@ -43,13 +43,13 @@ export async function logActivity(entry: ActivityLogEntry): Promise<void> {
 }
 
 export async function getRecentActivity(limit: number = 50): Promise<any[]> {
-  if (!blobIsConfigured()) {
-    console.warn('[ActivityLogger] Vercel Blob not configured');
+  if (!postgresIsConfigured()) {
+    console.warn('[ActivityLogger] Vercel Postgres not configured');
     return [];
   }
 
   try {
-    return await listBlobActivities(limit);
+    return await listPostgresActivities(limit);
   } catch (error) {
     console.error('[ActivityLogger] Exception fetching activity:', error);
     return [];
@@ -57,12 +57,12 @@ export async function getRecentActivity(limit: number = 50): Promise<any[]> {
 }
 
 export async function getActivityByItem(itemId: string, limit: number = 20): Promise<any[]> {
-  if (!blobIsConfigured()) {
+  if (!postgresIsConfigured()) {
     return [];
   }
 
   try {
-    const activities = await listBlobActivities(200); // Get more to filter
+    const activities = await listPostgresActivities(200); // Get more to filter
     return activities
       .filter(activity => activity.itemId === itemId)
       .slice(0, limit);
