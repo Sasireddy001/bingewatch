@@ -13,7 +13,7 @@ import { sql } from '@vercel/postgres';
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
-const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
+const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
 
 interface Session {
   token: string;
