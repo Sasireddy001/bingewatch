@@ -1,27 +1,27 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 
 export function CatalogLoading() {
-  const items = useMediaStore(state => state.items);
-  
-  // If items are empty, we're still loading from Vercel Blob
+  const items = useMediaStoreV2(state => state.items);
+
+  // If items are empty, we're still loading from Postgres
   // Show a simple loading state
   if (items.length === 0) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         minHeight: '50vh',
         flexDirection: 'column',
         gap: '16px'
       }}>
-        <div style={{ 
-          width: '40px', 
-          height: '40px', 
-          border: '3px solid rgba(168, 85, 247, 0.2)', 
-          borderTopColor: '#a855f7', 
+        <div style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid rgba(168, 85, 247, 0.2)',
+          borderTopColor: '#a855f7',
           borderRadius: '50%',
           animation: 'spin 1s linear infinite'
         }} />

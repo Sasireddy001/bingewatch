@@ -1,38 +1,38 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 
 /**
- * Hook to sync catalog from Vercel Blob in the background
+ * Hook to load catalog from Postgres in the background
  * Does not block UI - loads silently after mount
  * Only runs once per session
  */
 export function useBlobSync() {
-  const syncFromCloud = useMediaStore(state => state.syncFromCloud);
-  const hasSynced = useRef(false);
+  const loadCatalog = useMediaStoreV2(state => state.loadCatalog);
+  const hasLoaded = useRef(false);
 
   useEffect(() => {
-    // Prevent duplicate syncs
-    if (hasSynced.current) {
+    // Prevent duplicate loads
+    if (hasLoaded.current) {
       return;
     }
-    hasSynced.current = true;
+    hasLoaded.current = true;
 
-    // Only sync if we haven't loaded from Blob yet
-    const sync = async () => {
+    // Load catalog from Postgres
+    const load = async () => {
       try {
-        await syncFromCloud();
+        await loadCatalog();
       } catch (error) {
-        // Silent failure - will use showcase data as fallback
+        console.error('[useBlobSync] Error loading catalog:', error);
       }
     };
 
     // Small delay to not block initial render
     const timeoutId = setTimeout(() => {
-      sync();
+      load();
     }, 100);
 
     return () => clearTimeout(timeoutId);
-  }, [syncFromCloud]);
+  }, [loadCatalog]);
 }

@@ -72,26 +72,12 @@ export async function POST(request: Request) {
 
     // Step 1: Load existing items from Postgres for duplicate detection
     const existingPostgresItems = await listPostgresItems();
-    
-    // Step 2: Load showcase items for duplicate detection
-    const { showcaseItemsForMigration } = await import('@/store/mediaStore');
-    const showcaseItems = showcaseItemsForMigration || [];
 
-    // Step 3: Build combined existing items set
+    // Step 2: Build existing items set for duplicate detection
     const existingItems = new Map<string, { title: string; releaseYear: number; type: string }>();
-    
+
     // Add Postgres items
     existingPostgresItems.forEach((item: MediaItem) => {
-      const key = `${item.title.toLowerCase()}-${item.releaseYear}-${item.type}`;
-      existingItems.set(key, {
-        title: item.title,
-        releaseYear: item.releaseYear,
-        type: item.type
-      });
-    });
-
-    // Add showcase items
-    showcaseItems.forEach((item: MediaItem) => {
       const key = `${item.title.toLowerCase()}-${item.releaseYear}-${item.type}`;
       existingItems.set(key, {
         title: item.title,

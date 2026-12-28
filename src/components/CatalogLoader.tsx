@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 
 export function CatalogLoader() {
-  const syncFromCloud = useMediaStore(state => state.syncFromCloud);
+  const loadCatalog = useMediaStoreV2(state => state.loadCatalog);
   const [isLoading, setIsLoading] = useState(true);
   const hasLoaded = useRef(false);
 
@@ -16,19 +16,19 @@ export function CatalogLoader() {
     }
     hasLoaded.current = true;
 
-    // Load from Vercel Blob on mount to get latest data
-    const loadFromBlob = async () => {
+    // Load from Postgres on mount to get latest data
+    const loadFromPostgres = async () => {
       try {
-        await syncFromCloud();
+        await loadCatalog();
       } catch (error) {
-        // Error is already handled in syncFromCloud with fallback to showcase data
+        console.error('[CatalogLoader] Error loading catalog:', error);
       } finally {
         setIsLoading(false);
       }
     };
 
-    loadFromBlob();
-  }, [syncFromCloud]);
+    loadFromPostgres();
+  }, [loadCatalog]);
 
   // Show loading state while fetching
   if (isLoading) {

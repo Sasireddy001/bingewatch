@@ -1,28 +1,27 @@
 'use client';
 
-import { useMediaStore } from '@/store/mediaStore';
+import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { Lightbulb, ArrowRight } from 'lucide-react';
 import MediaCard from '@/components/ui/MediaCard';
 import { useState, useEffect } from 'react';
 
 export function Recommendations({ itemId }: { itemId: string }) {
-  const { getRecommendations, items } = useMediaStore();
+  const { items } = useMediaStoreV2();
   const [recommendations, setRecommendations] = useState<any[]>([]);
 
   useEffect(() => {
-    const recs = getRecommendations(itemId, 5);
+    // Simple recommendation logic: items with same genre or type
+    const currentItem = items.find(item => item.id === itemId);
+    if (!currentItem) return;
+
+    const recs = items
+      .filter(item => item.id !== itemId && item.type === currentItem.type)
+      .slice(0, 5);
+
     setRecommendations(recs);
-  }, [itemId, getRecommendations]);
+  }, [itemId, items]);
 
   if (recommendations.length === 0) {
-    return null;
-  }
-
-  const recommendedItems = recommendations
-    .map((rec) => items.find((item) => item.id === rec.itemId))
-    .filter(Boolean);
-
-  if (recommendedItems.length === 0) {
     return null;
   }
 
@@ -33,7 +32,7 @@ export function Recommendations({ itemId }: { itemId: string }) {
         Recommended for You
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        {recommendedItems.map((item: any) => (
+        {recommendations.map((item: any) => (
           <MediaCard
             key={item.id}
             id={item.id}
