@@ -334,18 +334,24 @@ export default function MusicPage() {
                 onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-4px)'}
                 onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
               >
-                {item.poster && (
+                {item.albumImage && (
                   <img
-                    src={item.poster}
-                    alt={item.title}
+                    src={item.albumImage}
+                    alt={item.albumName}
                     style={{ width: '100%', height: '200px', objectFit: 'cover' }}
                   />
                 )}
                 <div style={{ padding: '16px' }}>
-                  <div style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff', marginBottom: '4px' }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '4px' }}>
+                    {item.albumName}
+                  </div>
+                  <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '4px' }}>
+                    {item.artistName}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#6b7280' }}>
                     {item.releaseYear}
                   </div>
                 </div>

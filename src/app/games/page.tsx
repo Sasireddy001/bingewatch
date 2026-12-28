@@ -201,12 +201,17 @@ export default function GamesPage() {
                   />
                 )}
                 <div style={{ padding: '16px' }}>
-                  <div style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff', marginBottom: '4px' }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '4px' }}>
                     {item.releaseYear}
                   </div>
+                  {item.description && (
+                    <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      {item.description}
+                    </div>
+                  )}
                   {item.personalRating && (
                     <div style={{ fontSize: '14px', color: '#10b981', fontWeight: '600' }}>
                       Rating: {item.personalRating}/10
