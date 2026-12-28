@@ -12,6 +12,7 @@ export default function HeroManagement() {
   const [availableItems, setAvailableItems] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [isAutoAdding, setIsAutoAdding] = useState(false);
 
   const MAX_HERO_ITEMS = 8;
 
@@ -137,6 +138,33 @@ export default function HeroManagement() {
     setHeroItemIds(heroItemIds.filter(id => id !== itemId));
   };
 
+  const handleAutoAdd = async () => {
+    setIsAutoAdding(true);
+    try {
+      console.log('[Hero] Auto-adding first 2 items to hero...');
+      const response = await fetch('/api/admin/auto-add-hero', {
+        method: 'POST',
+      });
+
+      const data = await response.json();
+      console.log('[Hero] Auto-add response:', data);
+
+      if (data.success) {
+        setHeroItemIds(data.heroItems);
+        alert(`Successfully added ${data.heroItems.length} items to hero section!`);
+        // Re-fetch to verify
+        await fetchHeroItems();
+      } else {
+        throw new Error(data.error || 'Failed to auto-add items');
+      }
+    } catch (error) {
+      console.error('Failed to auto-add items:', error);
+      alert('Failed to auto-add items: ' + (error instanceof Error ? error.message : 'Unknown error'));
+    } finally {
+      setIsAutoAdding(false);
+    }
+  };
+
   const heroItems = items.filter(item => heroItemIds.includes(item.id));
 
   // Also track items that couldn't be found (for debugging)
@@ -180,23 +208,42 @@ export default function HeroManagement() {
               Manage items that appear in the hero section on the homepage (max {MAX_HERO_ITEMS} items)
             </p>
           </div>
-          <button
-            onClick={handleSave}
-            disabled={isSaving || heroItemIds.length === 0}
-            style={{
-              padding: '12px 24px',
-              backgroundColor: isSaving || heroItemIds.length === 0 ? '#1e293b' : '#10b981',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              fontWeight: '600',
-              fontSize: '14px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: isSaving || heroItemIds.length === 0 ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {isSaving ? 'Saving...' : 'Save Changes'}
-          </button>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <button
+              onClick={handleAutoAdd}
+              disabled={isAutoAdding}
+              style={{
+                padding: '12px 24px',
+                backgroundColor: isAutoAdding ? '#1e293b' : '#3b82f6',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif',
+                cursor: isAutoAdding ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isAutoAdding ? 'Adding...' : 'Auto-Add First 2 Items'}
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaving || heroItemIds.length === 0}
+              style={{
+                padding: '12px 24px',
+                backgroundColor: isSaving || heroItemIds.length === 0 ? '#1e293b' : '#10b981',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif',
+                cursor: isSaving || heroItemIds.length === 0 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
         </div>
 
         {/* Current Hero Items */}
