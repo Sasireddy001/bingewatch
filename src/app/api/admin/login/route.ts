@@ -6,6 +6,15 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 export async function POST(request: Request) {
   try {
+    // Log all environment variables for debugging
+    console.log('[AdminLogin] Environment check:', {
+      hasAdminEmail: !!process.env.ADMIN_EMAIL,
+      hasAdminPassword: !!process.env.ADMIN_PASSWORD,
+      adminEmailLength: process.env.ADMIN_EMAIL?.length,
+      adminPasswordLength: process.env.ADMIN_PASSWORD?.length,
+      allEnvKeys: Object.keys(process.env).filter(k => k.includes('ADMIN') || k.includes('PASSWORD'))
+    });
+
     // Require admin credentials to be set
     if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
       console.error('[AdminLogin] Credentials not configured:', {
@@ -29,7 +38,9 @@ export async function POST(request: Request) {
       configuredEmail: ADMIN_EMAIL,
       emailMatch: email === ADMIN_EMAIL,
       passwordLength: password.length,
-      configuredPasswordLength: ADMIN_PASSWORD.length
+      configuredPasswordLength: ADMIN_PASSWORD.length,
+      configuredPasswordFirstChars: ADMIN_PASSWORD.substring(0, 3) + '...',
+      providedPasswordFirstChars: password.substring(0, 3) + '...'
     });
 
     if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
