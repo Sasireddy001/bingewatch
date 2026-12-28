@@ -18,7 +18,8 @@ export async function GET(request: Request) {
   }
 
   try {
-    const { blobs } = await list({ prefix: 'audio' });
+    const token = process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '';
+    const { blobs } = await list({ prefix: 'audio', token });
 
     return NextResponse.json({
       success: true,

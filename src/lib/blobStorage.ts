@@ -225,20 +225,8 @@ export async function deleteSession(token: string): Promise<void> {
  */
 async function fetchPrivateData(key: string): Promise<any | null> {
   try {
-    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`, {
-      headers: {
-        'Authorization': `Bearer ${config.token}`,
-      },
-    });
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null;
-      }
-      throw new Error(`Failed to fetch private data: ${response.status}`);
-    }
-
-    return await response.json();
+    const result = await apiGet(key, config.token);
+    return JSON.parse(result.data);
   } catch (error) {
     console.error('[BlobStorage] Error fetching private data:', error);
     return null;
@@ -290,18 +278,8 @@ export async function getItem(id: string): Promise<any | null> {
 
   try {
     const key = generateItemKey(id);
-    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null; // Item doesn't exist
-      }
-      throw new Error(`Failed to fetch item: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data;
+    const result = await apiGet(key, config.token);
+    return JSON.parse(result.data);
   } catch (error) {
     console.error('[BlobStorage] Error retrieving item:', error);
     return null;
@@ -394,18 +372,8 @@ export async function getOverride(id: string): Promise<any | null> {
 
   try {
     const key = generateOverrideKey(id);
-    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null; // Override doesn't exist
-      }
-      throw new Error(`Failed to fetch override: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data;
+    const result = await apiGet(key, config.token);
+    return JSON.parse(result.data);
   } catch (error) {
     console.error('[BlobStorage] Error retrieving override:', error);
     return null;
@@ -596,18 +564,8 @@ export async function getCollection(id: string): Promise<any | null> {
 
   try {
     const key = generateCollectionKey(id);
-    const response = await fetch(`https://${config.storeId}.public.blob.vercel-storage.com/${key}`);
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null; // Collection doesn't exist
-      }
-      throw new Error(`Failed to fetch collection: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data;
+    const result = await apiGet(key, config.token);
+    return JSON.parse(result.data);
   } catch (error) {
     console.error('[BlobStorage] Error retrieving collection:', error);
     return null;

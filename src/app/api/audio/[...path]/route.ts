@@ -23,16 +23,19 @@ export async function GET(
     // Prepend "audio/" to the path for Vercel Blob storage
     const blobPath = `audio/${sanitizedPath}`;
 
-    if (!process.env.BLOB_STORE_ID) {
+    const storeId = process.env.NEXT_PUBLIC_BLOB_STORE_ID || process.env.BLOB_STORE_ID;
+    const token = process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
+
+    if (!storeId) {
       return NextResponse.json({ error: 'BLOB_STORE_ID is missing' }, { status: 500 });
     }
 
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    if (!token) {
       return NextResponse.json({ error: 'BLOB_READ_WRITE_TOKEN is missing' }, { status: 500 });
     }
 
     // Use Vercel Blob's get function to fetch the blob
-    const result = await get(blobPath, { access: 'private' });
+    const result = await get(blobPath, { access: 'public', token });
 
     if (!result || result.statusCode !== 200) {
       return NextResponse.json({ error: 'Failed to fetch blob' }, { status: 404 });
