@@ -69,6 +69,20 @@ export default function MediaLibrary() {
   const handleSaveEdit = async () => {
     if (!editingItem) return;
 
+    // Check for duplicates (excluding current item being edited)
+    const currentItem = items.find(item => item.id === editingItem);
+    const duplicate = items.find(
+      existingItem => 
+        existingItem.id !== editingItem && 
+        existingItem.title.toLowerCase() === editForm.title.toLowerCase() &&
+        existingItem.type === currentItem?.type
+    );
+
+    if (duplicate) {
+      alert(`An item with the title "${editForm.title}" of type "${currentItem?.type}" already exists in your catalog.`);
+      return;
+    }
+
     try {
       await updateItem(editingItem, {
         title: editForm.title,

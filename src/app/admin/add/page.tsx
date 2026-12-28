@@ -6,7 +6,7 @@ import { MediaItem, MediaType, MediaStatus } from '@/types/media';
 import { searchTMDB, getTMDBMovie, getTMDBTV, getTMDBPosterUrl, getTMDBBackdropUrl } from '@/lib/tmdb';
 
 export default function AddItem() {
-  const { addItem, isLoading, error } = useMediaStoreV2();
+  const { addItem, isLoading, error, items } = useMediaStoreV2();
   const [formData, setFormData] = useState({
     type: 'movie' as MediaType,
     title: '',
@@ -89,6 +89,17 @@ export default function AddItem() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Check for duplicates
+    const duplicate = items.find(
+      existingItem => existingItem.title.toLowerCase() === formData.title.toLowerCase() && existingItem.type === formData.type
+    );
+
+    if (duplicate) {
+      alert(`An item with the title "${formData.title}" of type "${formData.type}" already exists in your catalog.`);
+      return;
+    }
+
     try {
       await addItem(formData);
       alert('Item added successfully!');

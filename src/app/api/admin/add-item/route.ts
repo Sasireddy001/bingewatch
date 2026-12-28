@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { MediaItem } from '@/types/media';
 import { validateSession } from '@/lib/session';
 import { storeItem, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
+import { resolveCatalog } from '@/lib/catalogResolver';
 
 export async function POST(request: Request) {
   try {
@@ -21,6 +22,19 @@ export async function POST(request: Request) {
     }
 
     const item = await request.json();
+
+    // Check for duplicates
+    const catalog = await resolveCatalog();
+    const duplicate = catalog.find(
+      existingItem => existingItem.title.toLowerCase() === item.title.toLowerCase() && existingItem.type === item.type
+    );
+
+    if (duplicate) {
+      return NextResponse.json({ 
+        error: 'Duplicate item detected',
+        details: `An item with the title "${item.title}" of type "${item.type}" already exists in your catalog.`
+      }, { status: 409 });
+    }
 
     // Check if Vercel Blob is configured
     if (!blobIsConfigured()) {
