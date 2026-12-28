@@ -2,10 +2,16 @@
 // Production-safe for Vercel serverless architecture
 // Sessions are stored in PostgreSQL
 // NO fallback to localStorage - all operations require Postgres
+//
+// Session Policy:
+// - Maximum session duration: 24 hours
+// - Inactivity timeout: 30 minutes (session expires if no activity for 30 minutes)
+// - Automatic cleanup on each validation
 
 import { sql } from '@vercel/postgres';
 
-const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
+const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
 const databaseUrl = process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
 
@@ -13,6 +19,7 @@ interface Session {
   token: string;
   email: string;
   createdAt: number;
+  lastActivity: number;
   expiresAt: number;
 }
 
@@ -27,6 +34,7 @@ async function initializeSessionsTable(): Promise<void> {
         token TEXT PRIMARY KEY,
         email TEXT NOT NULL,
         created_at BIGINT NOT NULL,
+        last_activity BIGINT NOT NULL,
         expires_at BIGINT NOT NULL
       )
     `;
@@ -47,14 +55,14 @@ export async function createSession(email: string): Promise<string> {
     .join('');
 
   const createdAt = Date.now();
-  const expiresAt = createdAt + SESSION_DURATION;
+  const expiresAt = createdAt + SESSION_MAX_DURATION;
 
   try {
     await initializeSessionsTable();
 
     await sql`
-      INSERT INTO sessions (token, email, created_at, expires_at)
-      VALUES (${token}, ${email}, ${createdAt}, ${expiresAt})
+      INSERT INTO sessions (token, email, created_at, last_activity, expires_at)
+      VALUES (${token}, ${email}, ${createdAt}, ${createdAt}, ${expiresAt})
     `;
   } catch (error) {
     console.error('[Session] Error storing session:', error);
@@ -71,7 +79,7 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 
   try {
     const result = await sql`
-      SELECT email, expires_at FROM sessions
+      SELECT email, last_activity, expires_at FROM sessions
       WHERE token = ${token}
     `;
 
@@ -80,12 +88,27 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
     }
 
     const session = result.rows[0];
+    const now = Date.now();
 
-    // Check if session is expired
-    if (Date.now() > session.expires_at) {
+    // Check if session is expired (max duration)
+    if (now > session.expires_at) {
       await sql`DELETE FROM sessions WHERE token = ${token}`;
       return { valid: false };
     }
+
+    // Check if session has been inactive for too long
+    const inactivityDuration = now - session.last_activity;
+    if (inactivityDuration > INACTIVITY_TIMEOUT) {
+      await sql`DELETE FROM sessions WHERE token = ${token}`;
+      return { valid: false };
+    }
+
+    // Update last activity on successful validation
+    await sql`
+      UPDATE sessions
+      SET last_activity = ${now}
+      WHERE token = ${token}
+    `;
 
     return { valid: true, email: session.email };
   } catch (error) {
@@ -113,9 +136,10 @@ export async function cleanupExpiredSessions(): Promise<void> {
   }
 
   try {
+    const now = Date.now();
     await sql`
       DELETE FROM sessions
-      WHERE expires_at < ${Date.now()}
+      WHERE expires_at < ${now} OR last_activity < ${now - INACTIVITY_TIMEOUT}
     `;
   } catch (error) {
     console.error('[Session] Error cleaning up expired sessions:', error);
