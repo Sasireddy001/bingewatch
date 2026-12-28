@@ -12,7 +12,11 @@ export async function POST(request: Request) {
       hasAdminPassword: !!process.env.ADMIN_PASSWORD,
       adminEmailLength: process.env.ADMIN_EMAIL?.length,
       adminPasswordLength: process.env.ADMIN_PASSWORD?.length,
-      allEnvKeys: Object.keys(process.env).filter(k => k.includes('ADMIN') || k.includes('PASSWORD'))
+      adminEmailValue: process.env.ADMIN_EMAIL,
+      adminPasswordMasked: process.env.ADMIN_PASSWORD ? process.env.ADMIN_PASSWORD.substring(0, 3) + '...' : 'NOT SET',
+      allEnvKeys: Object.keys(process.env).filter(k => k.includes('ADMIN') || k.includes('PASSWORD') || k.includes('PASS')),
+      vercelEnv: process.env.VERCEL_ENV,
+      nodeEnv: process.env.NODE_ENV
     });
 
     // Require admin credentials to be set
