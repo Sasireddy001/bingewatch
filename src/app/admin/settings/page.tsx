@@ -7,6 +7,8 @@ export default function SettingsPage() {
   const [cleanupResult, setCleanupResult] = useState<any>(null);
   const [isClearingImages, setIsClearingImages] = useState(false);
   const [clearImagesResult, setClearImagesResult] = useState<any>(null);
+  const [isClearingAll, setIsClearingAll] = useState(false);
+  const [clearAllResult, setClearAllResult] = useState<any>(null);
 
   const handleCleanupOrphaned = async () => {
     if (!confirm('This will remove blob data for items that no longer exist in your catalog. Continue?')) {
@@ -49,6 +51,28 @@ export default function SettingsPage() {
       setClearImagesResult({ error: 'Failed to clear images' });
     } finally {
       setIsClearingImages(false);
+    }
+  };
+
+  const handleClearAllExcept = async () => {
+    if (!confirm('This will delete ALL items from blob storage EXCEPT Fight Club and Attack on Titan. This action cannot be undone. Continue?')) {
+      return;
+    }
+
+    setIsClearingAll(true);
+    setClearAllResult(null);
+
+    try {
+      const response = await fetch('/api/admin/clear-all-except', {
+        method: 'POST',
+      });
+
+      const data = await response.json();
+      setClearAllResult(data);
+    } catch (error) {
+      setClearAllResult({ error: 'Failed to clear items' });
+    } finally {
+      setIsClearingAll(false);
     }
   };
 
@@ -201,6 +225,84 @@ export default function SettingsPage() {
                 {clearImagesResult.excludedItems && clearImagesResult.excludedItems.length > 0 && (
                   <div style={{ fontSize: '12px', marginTop: '4px' }}>
                     Excluded hero items: {clearImagesResult.excludedItems.join(', ')}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={{ 
+        backgroundColor: '#1a1a1a', 
+        border: '1px solid #333333', 
+        borderRadius: '12px', 
+        padding: '20px', 
+        marginBottom: '24px' 
+      }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
+          Complete Data Clear
+        </h2>
+
+        <div style={{ marginBottom: '20px' }}>
+          <p style={{ color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif', fontSize: '14px' }}>
+            Delete ALL items from blob storage EXCEPT Fight Club and Attack on Titan. This will remove all movies, series, anime, games, and music data except those two items.
+          </p>
+          <button
+            onClick={handleClearAllExcept}
+            disabled={isClearingAll}
+            style={{
+              padding: '12px 24px',
+              backgroundColor: isClearingAll ? '#1e293b' : '#dc2626',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontWeight: '600',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: isClearingAll ? 'not-allowed' : 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              if (!isClearingAll) {
+                e.currentTarget.style.backgroundColor = '#b91c1c';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!isClearingAll) {
+                e.currentTarget.style.backgroundColor = '#dc2626';
+              }
+            }}
+          >
+            {isClearingAll ? 'Clearing...' : 'Clear All Except Fight Club & Attack on Titan'}
+          </button>
+        </div>
+
+        {clearAllResult && (
+          <div style={{
+            padding: '16px',
+            backgroundColor: clearAllResult.error ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+            border: clearAllResult.error ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+            borderRadius: '8px',
+            color: clearAllResult.error ? '#ef4444' : '#10b981',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
+          }}>
+            {clearAllResult.error ? (
+              <div>Error: {clearAllResult.error}</div>
+            ) : (
+              <div>
+                <div style={{ fontWeight: '600', marginBottom: '8px' }}>
+                  {clearAllResult.message}
+                </div>
+                {clearAllResult.deletedItems && clearAllResult.deletedItems.length > 0 && (
+                  <div style={{ fontSize: '12px', marginTop: '8px' }}>
+                    Deleted: {clearAllResult.deletedItems.join(', ')}
+                  </div>
+                )}
+                {clearAllResult.keptItems && clearAllResult.keptItems.length > 0 && (
+                  <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                    Kept: {clearAllResult.keptItems.join(', ')}
                   </div>
                 )}
               </div>

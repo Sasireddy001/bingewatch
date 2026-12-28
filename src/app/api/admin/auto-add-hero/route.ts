@@ -12,16 +12,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Get the catalog to find the first 2 items
-    const catalogResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/blob/get?key=admin/catalog.json`);
-    let catalog: any = {};
+    // Get all override blobs to find item IDs
+    const { blobs } = await list({ prefix: 'admin/overrides/', token });
     
-    if (catalogResponse.ok) {
-      const data = await catalogResponse.json();
-      catalog = data.data || {};
-    }
-
-    const itemIds = Object.keys(catalog);
+    const itemIds = blobs.map(blob => blob.pathname.replace('admin/overrides/', '').replace('.json', ''));
+    
+    console.log('[Auto Add Hero] Found items:', itemIds);
     
     if (itemIds.length === 0) {
       return NextResponse.json({ error: 'No items found in catalog' }, { status: 400 });
@@ -52,6 +48,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Auto Add Hero] Error:', error);
-    return NextResponse.json({ error: 'Failed to add items to hero' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to add items to hero: ' + (error instanceof Error ? error.message : 'Unknown error') }, { status: 500 });
   }
 }
