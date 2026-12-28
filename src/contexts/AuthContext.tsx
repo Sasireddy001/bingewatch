@@ -7,6 +7,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password?: string) => Promise<boolean>;
   logout: () => void;
+  logoutAllDevices: () => Promise<void>;
   sessionToken: string | null;
 }
 
@@ -39,37 +40,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isMounted]);
 
   const login = async (email: string, password?: string): Promise<boolean> => {
-    // Temporary: Use hardcoded credentials directly due to network issues
-    // TODO: Re-enable API-based authentication once network is stable
-    const ADMIN_EMAIL = 'sasidharmopuru@gmail.com';
-    const ADMIN_PASSWORD = 'Sasi@1223';
-    
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      const token = 'admin-token-' + Date.now();
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('adminSessionToken', token);
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('adminSessionToken', data.token);
+        }
+        setSessionToken(data.token);
+        setIsAdmin(true);
+        return true;
       }
-      setSessionToken(token);
-      setIsAdmin(true);
-      return true;
+
+      return false;
+    } catch (error) {
+      console.error('[AuthContext] Login error:', error);
+      return false;
     }
-    
-    return false;
   };
 
   const logout = async () => {
-    const sessionToken = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
-    if (sessionToken) {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('adminSessionToken') : null;
+    if (token) {
       try {
         await fetch('/api/admin/logout', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${sessionToken}`,
+            'Authorization': `Bearer ${token}`,
           },
         });
       } catch (error) {
-
+        console.error('[AuthContext] Logout error:', error);
       }
     }
     if (typeof window !== 'undefined') {
@@ -79,8 +89,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAdmin(false);
   };
 
+  const logoutAllDevices = async () => {
+    try {
+      await fetch('/api/admin/cleanup-sessions', {
+        method: 'POST',
+      });
+    } catch (error) {
+      console.error('[AuthContext] Logout all devices error:', error);
+    }
+    // Also logout from current device
+    await logout();
+  };
+
   return (
-    <AuthContext.Provider value={{ isAdmin, isLoading, login, logout, sessionToken }}>
+    <AuthContext.Provider value={{ isAdmin, isLoading, login, logout, logoutAllDevices, sessionToken }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,54 +1,56 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+import { LogOut, ShieldAlert } from 'lucide-react';
 
 export default function SettingsPage() {
-  const [isCleaning, setIsCleaning] = useState(false);
-  const [cleanupResult, setCleanupResult] = useState<any>(null);
-  const [isSeeding, setIsSeeding] = useState(false);
-  const [seedResult, setSeedResult] = useState<any>(null);
+  const { logout, logoutAllDevices } = useAuth();
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLoggingOutAll, setIsLoggingOutAll] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState<string | null>(null);
 
-  const handleCleanupOrphaned = async () => {
-    if (!confirm('This will remove blob data for items that no longer exist in your catalog. Continue?')) {
+  const handleLogout = async () => {
+    if (!confirm('Are you sure you want to log out from this device?')) {
       return;
     }
 
-    setIsCleaning(true);
-    setCleanupResult(null);
+    setIsLoggingOut(true);
+    setLogoutMessage(null);
 
     try {
-      const response = await fetch('/api/admin/cleanup-orphaned', {
-        method: 'POST',
-      });
-
-      const data = await response.json();
-      setCleanupResult(data);
+      await logout();
+      setLogoutMessage('Logged out successfully');
+      setTimeout(() => {
+        router.push('/');
+      }, 1000);
     } catch (error) {
-      setCleanupResult({ error: 'Failed to cleanup orphaned data' });
+      setLogoutMessage('Failed to log out');
     } finally {
-      setIsCleaning(false);
+      setIsLoggingOut(false);
     }
   };
 
-  const handleSeedCatalog = async () => {
-    if (!confirm('This will add Fight Club and Attack on Titan to your blob storage. Continue?')) {
+  const handleLogoutAllDevices = async () => {
+    if (!confirm('This will log you out from ALL devices including this one. Continue?')) {
       return;
     }
 
-    setIsSeeding(true);
-    setSeedResult(null);
+    setIsLoggingOutAll(true);
+    setLogoutMessage(null);
 
     try {
-      const response = await fetch('/api/admin/seed-catalog', {
-        method: 'POST',
-      });
-
-      const data = await response.json();
-      setSeedResult(data);
+      await logoutAllDevices();
+      setLogoutMessage('Logged out from all devices successfully');
+      setTimeout(() => {
+        router.push('/');
+      }, 1000);
     } catch (error) {
-      setSeedResult({ error: 'Failed to seed catalog' });
+      setLogoutMessage('Failed to log out from all devices');
     } finally {
-      setIsSeeding(false);
+      setIsLoggingOutAll(false);
     }
   };
 
@@ -58,150 +60,117 @@ export default function SettingsPage() {
         Settings
       </h1>
 
-      <div style={{ 
-        backgroundColor: '#1a1a1a', 
-        border: '1px solid #333333', 
-        borderRadius: '12px', 
-        padding: '20px', 
-        marginBottom: '24px' 
+      <div style={{
+        backgroundColor: '#1a1a1a',
+        border: '1px solid #333333',
+        borderRadius: '12px',
+        padding: '20px',
+        marginBottom: '24px'
       }}>
         <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
-          Data Management
+          Session Management
         </h2>
 
         <div style={{ marginBottom: '20px' }}>
           <p style={{ color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif', fontSize: '14px' }}>
-            Remove blob data for items that no longer exist in your catalog.
+            Manage your admin sessions across devices.
           </p>
-          <button
-            onClick={handleCleanupOrphaned}
-            disabled={isCleaning}
-            style={{
-              padding: '12px 24px',
-              backgroundColor: isCleaning ? '#1e293b' : '#ef4444',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              fontWeight: '600',
-              fontSize: '14px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: isCleaning ? 'not-allowed' : 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              if (!isCleaning) {
-                e.currentTarget.style.backgroundColor = '#dc2626';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!isCleaning) {
-                e.currentTarget.style.backgroundColor = '#ef4444';
-              }
-            }}
-          >
-            {isCleaning ? 'Cleaning...' : 'Cleanup Orphaned Data'}
-          </button>
+
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut || isLoggingOutAll}
+              style={{
+                padding: '12px 24px',
+                backgroundColor: isLoggingOut ? '#1e293b' : '#3b82f6',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif',
+                cursor: isLoggingOut || isLoggingOutAll ? 'not-allowed' : 'pointer',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoggingOut && !isLoggingOutAll) {
+                  e.currentTarget.style.backgroundColor = '#2563eb';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isLoggingOut && !isLoggingOutAll) {
+                  e.currentTarget.style.backgroundColor = '#3b82f6';
+                }
+              }}
+            >
+              <LogOut size={16} />
+              {isLoggingOut ? 'Logging Out...' : 'Log Out This Device'}
+            </button>
+
+            <button
+              onClick={handleLogoutAllDevices}
+              disabled={isLoggingOut || isLoggingOutAll}
+              style={{
+                padding: '12px 24px',
+                backgroundColor: isLoggingOutAll ? '#1e293b' : '#ef4444',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '14px',
+                fontFamily: 'Inter, sans-serif',
+                cursor: isLoggingOut || isLoggingOutAll ? 'not-allowed' : 'pointer',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoggingOut && !isLoggingOutAll) {
+                  e.currentTarget.style.backgroundColor = '#dc2626';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isLoggingOut && !isLoggingOutAll) {
+                  e.currentTarget.style.backgroundColor = '#ef4444';
+                }
+              }}
+            >
+              <ShieldAlert size={16} />
+              {isLoggingOutAll ? 'Logging Out...' : 'Log Out All Devices'}
+            </button>
+          </div>
         </div>
 
-        {cleanupResult && (
+        {logoutMessage && (
           <div style={{
             padding: '16px',
-            backgroundColor: cleanupResult.error ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-            border: cleanupResult.error ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+            backgroundColor: logoutMessage.includes('Failed') ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+            border: logoutMessage.includes('Failed') ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
             borderRadius: '8px',
-            color: cleanupResult.error ? '#ef4444' : '#10b981',
+            color: logoutMessage.includes('Failed') ? '#ef4444' : '#10b981',
             fontSize: '14px',
             fontFamily: 'Inter, sans-serif',
           }}>
-            {cleanupResult.error ? (
-              <div>Error: {cleanupResult.error}</div>
-            ) : (
-              <div>
-                <div style={{ fontWeight: '600', marginBottom: '8px' }}>
-                  {cleanupResult.message}
-                </div>
-                {cleanupResult.deletedBlobs && cleanupResult.deletedBlobs.length > 0 && (
-                  <div style={{ fontSize: '12px', marginTop: '8px' }}>
-                    Deleted: {cleanupResult.deletedBlobs.join(', ')}
-                  </div>
-                )}
-              </div>
-            )}
+            {logoutMessage}
           </div>
         )}
-      </div>
 
-      <div style={{ 
-        backgroundColor: '#1a1a1a', 
-        border: '1px solid #333333', 
-        borderRadius: '12px', 
-        padding: '20px', 
-        marginBottom: '24px' 
-      }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
-          Seed Catalog
-        </h2>
-
-        <div style={{ marginBottom: '20px' }}>
-          <p style={{ color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif', fontSize: '14px' }}>
-            Add Fight Club and Attack on Titan to your blob storage from the hardcoded catalog.
-          </p>
-          <button
-            onClick={handleSeedCatalog}
-            disabled={isSeeding}
-            style={{
-              padding: '12px 24px',
-              backgroundColor: isSeeding ? '#1e293b' : '#10b981',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              fontWeight: '600',
-              fontSize: '14px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: isSeeding ? 'not-allowed' : 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              if (!isSeeding) {
-                e.currentTarget.style.backgroundColor = '#059669';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!isSeeding) {
-                e.currentTarget.style.backgroundColor = '#10b981';
-              }
-            }}
-          >
-            {isSeeding ? 'Seeding...' : 'Seed Catalog Data'}
-          </button>
+        <div style={{
+          marginTop: '16px',
+          padding: '12px',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          border: '1px solid rgba(59, 130, 246, 0.2)',
+          borderRadius: '8px',
+          fontSize: '12px',
+          fontFamily: 'Inter, sans-serif',
+          color: '#60a5fa',
+        }}>
+          <strong>Note:</strong> Sessions automatically expire after 30 minutes of inactivity for security.
         </div>
-
-        {seedResult && (
-          <div style={{
-            padding: '16px',
-            backgroundColor: seedResult.error ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-            border: seedResult.error ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
-            borderRadius: '8px',
-            color: seedResult.error ? '#ef4444' : '#10b981',
-            fontSize: '14px',
-            fontFamily: 'Inter, sans-serif',
-          }}>
-            {seedResult.error ? (
-              <div>Error: {seedResult.error}</div>
-            ) : (
-              <div>
-                <div style={{ fontWeight: '600', marginBottom: '8px' }}>
-                  {seedResult.message}
-                </div>
-                {seedResult.seededItems && seedResult.seededItems.length > 0 && (
-                  <div style={{ fontSize: '12px', marginTop: '8px' }}>
-                    Seeded: {seedResult.seededItems.join(', ')}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );
