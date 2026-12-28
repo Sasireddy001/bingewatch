@@ -93,186 +93,222 @@ export default function MusicPage() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
-        Music
-      </h1>
-      <p style={{ color: '#9ca3af', marginBottom: '24px', fontFamily: 'Inter, sans-serif' }}>
-        {music.length} music tracks
-      </p>
+    <>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .filter-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .filter-card {
+            padding: '16px' !important;
+          }
+          .clear-filters-btn {
+            width: '100%' !important;
+          }
+        }
+      `}</style>
+      <div style={{ padding: '24px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
+          Music
+        </h1>
+        <p style={{ color: '#9ca3af', marginBottom: '24px', fontFamily: 'Inter, sans-serif' }}>
+          {music.length} music tracks
+        </p>
 
-      {/* Search and Filters */}
-      <div style={{ 
-        backgroundColor: '#1a1a1a', 
-        border: '1px solid #333333', 
-        borderRadius: '12px', 
-        padding: '20px', 
-        marginBottom: '24px' 
-      }}>
-        <input
-          type="text"
-          placeholder="Search music..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '12px',
-            marginBottom: '16px',
-            backgroundColor: '#262626',
-            border: '1px solid #333333',
-            color: '#ffffff',
-            borderRadius: '8px',
-            outline: 'none',
-            fontSize: '14px',
-            fontFamily: 'Inter, sans-serif',
-          }}
-        />
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-          {/* Sort */}
-          <div>
-            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
-              Sort By
-            </label>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                backgroundColor: '#262626',
-                border: '1px solid #333333',
-                color: '#ffffff',
-                borderRadius: '8px',
-                outline: 'none',
-                fontSize: '14px',
-                fontFamily: 'Inter, sans-serif',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="year-desc">Year (Newest First)</option>
-              <option value="year-asc">Year (Oldest First)</option>
-              <option value="title-asc">Title (A-Z)</option>
-              <option value="title-desc">Title (Z-A)</option>
-              <option value="album-asc">Album (A-Z)</option>
-              <option value="album-desc">Album (Z-A)</option>
-            </select>
-          </div>
-
-          {/* Language Filter */}
-          <div>
-            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
-              Language
-            </label>
-            <select
-              value={filterLanguage}
-              onChange={(e) => setFilterLanguage(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                backgroundColor: '#262626',
-                border: '1px solid #333333',
-                color: '#ffffff',
-                borderRadius: '8px',
-                outline: 'none',
-                fontSize: '14px',
-                fontFamily: 'Inter, sans-serif',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">All Languages</option>
-              {uniqueLanguages.map(lang => (
-                <option key={lang} value={lang}>{lang}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Artist/Singer Filter */}
-          <div>
-            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
-              Artist / Singer
-            </label>
-            <select
-              value={filterArtist}
-              onChange={(e) => setFilterArtist(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                backgroundColor: '#262626',
-                border: '1px solid #333333',
-                color: '#ffffff',
-                borderRadius: '8px',
-                outline: 'none',
-                fontSize: '14px',
-                fontFamily: 'Inter, sans-serif',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">All Artists</option>
-              {uniqueArtists.map(artist => (
-                <option key={artist} value={artist}>{artist}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Album Filter */}
-          <div>
-            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
-              Album
-            </label>
-            <select
-              value={filterAlbum}
-              onChange={(e) => setFilterAlbum(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                backgroundColor: '#262626',
-                border: '1px solid #333333',
-                color: '#ffffff',
-                borderRadius: '8px',
-                outline: 'none',
-                fontSize: '14px',
-                fontFamily: 'Inter, sans-serif',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">All Albums</option>
-              {uniqueAlbums.map(album => (
-                <option key={album} value={album}>{album}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Clear Filters Button */}
-        {(filterLanguage || filterArtist || filterAlbum || sortBy !== 'year-desc') && (
-          <button
-            onClick={() => {
-              setFilterLanguage('');
-              setFilterArtist('');
-              setFilterAlbum('');
-              setSortBy('year-desc');
-            }}
+        {/* Search and Filters */}
+        <div className="filter-card" style={{ 
+          backgroundColor: '#1a1a1a', 
+          border: '1px solid #333333', 
+          borderRadius: '12px', 
+          padding: '20px', 
+          marginBottom: '24px' 
+        }}>
+          <input
+            type="text"
+            placeholder="Search music..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             style={{
-              marginTop: '16px',
-              padding: '10px 20px',
+              width: '100%',
+              padding: '12px 16px',
+              marginBottom: '16px',
               backgroundColor: '#262626',
               border: '1px solid #333333',
               color: '#ffffff',
               borderRadius: '8px',
-              cursor: 'pointer',
+              outline: 'none',
               fontSize: '14px',
-              fontWeight: '600',
               fontFamily: 'Inter, sans-serif',
-              transition: 'background-color 0.2s',
+              transition: 'border-color 0.2s',
             }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#333333'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#262626'}
-          >
-            Clear Filters
-          </button>
-        )}
-      </div>
+            onFocus={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
+            onBlur={(e) => e.currentTarget.style.borderColor = '#333333'}
+          />
+
+          <div className="filter-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+            {/* Sort */}
+            <div>
+              <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '13px', fontFamily: 'Inter, sans-serif', letterSpacing: '0.5px' }}>
+                SORT BY
+              </label>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  backgroundColor: '#262626',
+                  border: '1px solid #333333',
+                  color: '#ffffff',
+                  borderRadius: '6px',
+                  outline: 'none',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.2s',
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
+                onBlur={(e) => e.currentTarget.style.borderColor = '#333333'}
+              >
+                <option value="year-desc">Year (Newest First)</option>
+                <option value="year-asc">Year (Oldest First)</option>
+                <option value="title-asc">Title (A-Z)</option>
+                <option value="title-desc">Title (Z-A)</option>
+                <option value="album-asc">Album (A-Z)</option>
+                <option value="album-desc">Album (Z-A)</option>
+              </select>
+            </div>
+
+            {/* Language Filter */}
+            <div>
+              <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '13px', fontFamily: 'Inter, sans-serif', letterSpacing: '0.5px' }}>
+                LANGUAGE
+              </label>
+              <select
+                value={filterLanguage}
+                onChange={(e) => setFilterLanguage(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  backgroundColor: '#262626',
+                  border: '1px solid #333333',
+                  color: '#ffffff',
+                  borderRadius: '6px',
+                  outline: 'none',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.2s',
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
+                onBlur={(e) => e.currentTarget.style.borderColor = '#333333'}
+              >
+                <option value="">All Languages</option>
+                {uniqueLanguages.map(lang => (
+                  <option key={lang} value={lang}>{lang}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Artist/Singer Filter */}
+            <div>
+              <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '13px', fontFamily: 'Inter, sans-serif', letterSpacing: '0.5px' }}>
+                ARTIST / SINGER
+              </label>
+              <select
+                value={filterArtist}
+                onChange={(e) => setFilterArtist(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  backgroundColor: '#262626',
+                  border: '1px solid #333333',
+                  color: '#ffffff',
+                  borderRadius: '6px',
+                  outline: 'none',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.2s',
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
+                onBlur={(e) => e.currentTarget.style.borderColor = '#333333'}
+              >
+                <option value="">All Artists</option>
+                {uniqueArtists.map(artist => (
+                  <option key={artist} value={artist}>{artist}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Album Filter */}
+            <div>
+              <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontSize: '13px', fontFamily: 'Inter, sans-serif', letterSpacing: '0.5px' }}>
+                ALBUM
+              </label>
+              <select
+                value={filterAlbum}
+                onChange={(e) => setFilterAlbum(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  backgroundColor: '#262626',
+                  border: '1px solid #333333',
+                  color: '#ffffff',
+                  borderRadius: '6px',
+                  outline: 'none',
+                  fontSize: '14px',
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.2s',
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
+                onBlur={(e) => e.currentTarget.style.borderColor = '#333333'}
+              >
+                <option value="">All Albums</option>
+                {uniqueAlbums.map(album => (
+                  <option key={album} value={album}>{album}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Clear Filters Button */}
+          {(filterLanguage || filterArtist || filterAlbum || sortBy !== 'year-desc') && (
+            <button
+              className="clear-filters-btn"
+              onClick={() => {
+                setFilterLanguage('');
+                setFilterArtist('');
+                setFilterAlbum('');
+                setSortBy('year-desc');
+              }}
+              style={{
+                marginTop: '16px',
+                padding: '10px 24px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: '600',
+                fontFamily: 'Inter, sans-serif',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#333333';
+                e.currentTarget.style.borderColor = '#3b82f6';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#262626';
+                e.currentTarget.style.borderColor = '#333333';
+              }}
+            >
+              Clear Filters
+            </button>
+          )}
+        </div>
 
       {music.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '64px 24px', color: '#9ca3af' }}>
@@ -319,5 +355,6 @@ export default function MusicPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

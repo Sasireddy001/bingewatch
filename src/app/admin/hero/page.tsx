@@ -11,12 +11,16 @@ export default function HeroManagement() {
   const [searchQuery, setSearchQuery] = useState('');
   const [availableItems, setAvailableItems] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
 
   const MAX_HERO_ITEMS = 8;
 
   // Load catalog on mount
   useEffect(() => {
-    loadCatalog();
+    loadCatalog().then(() => {
+      setCatalogLoaded(true);
+      console.log('[Hero] Catalog loaded, items count:', items.length);
+    });
   }, [loadCatalog]);
 
   // Fetch hero items on load
@@ -24,21 +28,27 @@ export default function HeroManagement() {
     fetchHeroItems();
   }, []);
 
-  // Update available items when search query or items change
+  // Update available items when search query or items change (only after catalog is loaded)
   useEffect(() => {
+    if (!catalogLoaded) return;
+    
     const filtered = items.filter(item => {
       const isInHero = heroItemIds.includes(item.id);
       const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
       return !isInHero && matchesSearch;
     });
     setAvailableItems(filtered);
-  }, [items, heroItemIds, searchQuery]);
+    console.log('[Hero] Available items filtered:', filtered.length, 'Total items:', items.length, 'Hero IDs:', heroItemIds);
+  }, [items, heroItemIds, searchQuery, catalogLoaded]);
 
-  // Debug: Log hero items when they change
+  // Debug: Log hero items when they change (only after catalog is loaded)
   useEffect(() => {
+    if (!catalogLoaded) return;
+    
     const heroItems = items.filter(item => heroItemIds.includes(item.id));
     console.log('[Hero] Hero items filtered:', heroItems.length, heroItems.map(i => ({ id: i.id, title: i.title })));
-  }, [heroItemIds, items]);
+    console.log('[Hero] All item IDs:', items.map(i => ({ id: i.id, title: i.title })));
+  }, [heroItemIds, items, catalogLoaded]);
 
   const fetchHeroItems = async () => {
     setIsLoading(true);
@@ -117,10 +127,10 @@ export default function HeroManagement() {
     console.warn('[Hero] Could not find items with IDs:', missingHeroItems);
   }
 
-  if (isLoading) {
+  if (isLoading || !catalogLoaded) {
     return (
       <div style={{ padding: '24px', color: '#9ca3af' }}>
-        Loading hero section...
+        {isLoading ? 'Loading hero section...' : 'Loading catalog...'}
       </div>
     );
   }
