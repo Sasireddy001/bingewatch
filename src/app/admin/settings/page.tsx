@@ -9,6 +9,8 @@ export default function SettingsPage() {
   const [clearImagesResult, setClearImagesResult] = useState<any>(null);
   const [isClearingAll, setIsClearingAll] = useState(false);
   const [clearAllResult, setClearAllResult] = useState<any>(null);
+  const [isDeletingAllBlob, setIsDeletingAllBlob] = useState(false);
+  const [deleteAllBlobResult, setDeleteAllBlobResult] = useState<any>(null);
 
   const handleCleanupOrphaned = async () => {
     if (!confirm('This will remove blob data for items that no longer exist in your catalog. Continue?')) {
@@ -73,6 +75,28 @@ export default function SettingsPage() {
       setClearAllResult({ error: 'Failed to clear items' });
     } finally {
       setIsClearingAll(false);
+    }
+  };
+
+  const handleDeleteAllBlob = async () => {
+    if (!confirm('This will delete ALL blob data including all poster URLs, banner URLs, and exported data. This will completely clear blob storage. This action cannot be undone. Continue?')) {
+      return;
+    }
+
+    setIsDeletingAllBlob(true);
+    setDeleteAllBlobResult(null);
+
+    try {
+      const response = await fetch('/api/admin/delete-all-blob', {
+        method: 'POST',
+      });
+
+      const data = await response.json();
+      setDeleteAllBlobResult(data);
+    } catch (error) {
+      setDeleteAllBlobResult({ error: 'Failed to delete blob data' });
+    } finally {
+      setIsDeletingAllBlob(false);
     }
   };
 
@@ -303,6 +327,84 @@ export default function SettingsPage() {
                 {clearAllResult.keptItems && clearAllResult.keptItems.length > 0 && (
                   <div style={{ fontSize: '12px', marginTop: '4px' }}>
                     Kept: {clearAllResult.keptItems.join(', ')}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={{ 
+        backgroundColor: '#1a1a1a', 
+        border: '1px solid #333333', 
+        borderRadius: '12px', 
+        padding: '20px', 
+        marginBottom: '24px' 
+      }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
+          ⚠️ Nuclear Option - Delete All Blob Data
+        </h2>
+
+        <div style={{ marginBottom: '20px' }}>
+          <p style={{ color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif', fontSize: '14px' }}>
+            <strong style={{ color: '#ef4444' }}>WARNING:</strong> This will delete ALL blob data including all poster URLs, banner URLs, and exported data. This will completely clear blob storage and the site will fall back to hardcoded data. This action cannot be undone.
+          </p>
+          <button
+            onClick={handleDeleteAllBlob}
+            disabled={isDeletingAllBlob}
+            style={{
+              padding: '12px 24px',
+              backgroundColor: isDeletingAllBlob ? '#1e293b' : '#991b1b',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontWeight: '600',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: isDeletingAllBlob ? 'not-allowed' : 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              if (!isDeletingAllBlob) {
+                e.currentTarget.style.backgroundColor = '#7f1d1d';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!isDeletingAllBlob) {
+                e.currentTarget.style.backgroundColor = '#991b1b';
+              }
+            }}
+          >
+            {isDeletingAllBlob ? 'Deleting...' : '🗑️ Delete All Blob Data'}
+          </button>
+        </div>
+
+        {deleteAllBlobResult && (
+          <div style={{
+            padding: '16px',
+            backgroundColor: deleteAllBlobResult.error ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+            border: deleteAllBlobResult.error ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+            borderRadius: '8px',
+            color: deleteAllBlobResult.error ? '#ef4444' : '#10b981',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
+          }}>
+            {deleteAllBlobResult.error ? (
+              <div>Error: {deleteAllBlobResult.error}</div>
+            ) : (
+              <div>
+                <div style={{ fontWeight: '600', marginBottom: '8px' }}>
+                  {deleteAllBlobResult.message}
+                </div>
+                {deleteAllBlobResult.deletedBlobs && deleteAllBlobResult.deletedBlobs.length > 0 && (
+                  <div style={{ fontSize: '12px', marginTop: '8px' }}>
+                    Deleted {deleteAllBlobResult.deletedBlobs.length} blob files
+                  </div>
+                )}
+                {deleteAllBlobResult.errors && deleteAllBlobResult.errors.length > 0 && (
+                  <div style={{ fontSize: '12px', marginTop: '4px', color: '#fbbf24' }}>
+                    Errors: {deleteAllBlobResult.errors.length} files failed to delete
                   </div>
                 )}
               </div>
