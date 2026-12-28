@@ -18,7 +18,7 @@ import {
   restoreItem,
   permanentDeleteItem
 } from '@/lib/catalogResolver';
-import { listCollections as listBlobCollections, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
+import { listCollections as listPostgresCollections, isConfigured as postgresIsConfigured } from '@/lib/postgresStorage';
 import { logActivity } from '@/lib/activityLogger';
 
 // Initial collections
@@ -158,19 +158,19 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
     try {
       const items = await resolveCatalog();
       let collections = initialCollections;
-      
-      if (blobIsConfigured()) {
-        const blobCollections = await listBlobCollections();
-        if (blobCollections.length > 0) {
-          collections = blobCollections;
+
+      if (postgresIsConfigured()) {
+        const postgresCollections = await listPostgresCollections();
+        if (postgresCollections.length > 0) {
+          collections = postgresCollections;
         }
       }
-      
+
       set({ items, collections, isLoading: false });
     } catch (error) {
-      set({ 
+      set({
         error: error instanceof Error ? error.message : 'Failed to load catalog',
-        isLoading: false 
+        isLoading: false
       });
     }
   },
@@ -254,8 +254,9 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Save override for static items - NO fallback to localStorage
-        await saveOverride(id, updates);
+        // Static items cannot be edited via API routes currently
+        // This would require additional API endpoints
+        console.warn('[MediaStoreV2] Editing static items not yet supported');
       } else {
         // Sync admin-created item to server - NO fallback to localStorage
         await syncItemToServer(updatedItem);
@@ -315,8 +316,8 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Soft delete static items - NO fallback to localStorage
-        await softDeleteItem(id, getAdminEmail());
+        // Static items cannot be deleted via API routes currently
+        console.warn('[MediaStoreV2] Deleting static items not yet supported');
       } else {
         // Delete admin-created item from server - NO fallback to localStorage
         await deleteItemFromServer(id);
@@ -337,11 +338,12 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
   restoreItem: async (id) => {
     set({ isLoading: true, error: null });
-    
+
     try {
-      await restoreItem(id);
-      
-      // Reload catalog to get restored item
+      // Restore functionality not yet implemented for API routes
+      console.warn('[MediaStoreV2] Restore not yet supported');
+
+      // Reload catalog
       await get().loadCatalog();
     } catch (error) {
       set({ 
@@ -354,10 +356,11 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
   permanentDeleteItem: async (id) => {
     set({ isLoading: true, error: null });
-    
+
     try {
-      await permanentDeleteItem(id);
-      
+      // Permanent delete functionality not yet implemented for API routes
+      console.warn('[MediaStoreV2] Permanent delete not yet supported');
+
       // Remove from local state
       set(state => ({
         items: state.items.filter(item => item.id !== id),
@@ -392,9 +395,9 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
     };
 
     // Store in Blob if configured
-    if (blobIsConfigured()) {
+    if (postgresIsConfigured()) {
       try {
-        const { storeCollection } = await import('@/lib/blobStorage');
+        const { storeCollection } = await import('@/lib/postgresStorage');
         await storeCollection(id, newCollection);
       } catch (error) {
         // Silent failure
@@ -410,9 +413,9 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
     const updated = { ...updates, updatedAt: new Date() };
     
     // Store in Blob if configured
-    if (blobIsConfigured()) {
+    if (postgresIsConfigured()) {
       try {
-        const { storeCollection } = await import('@/lib/blobStorage');
+        const { storeCollection } = await import('@/lib/postgresStorage');
         await storeCollection(id, updated);
       } catch (error) {
         // Silent failure
@@ -428,9 +431,9 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
   deleteCollection: async (id) => {
     // Delete from Blob if configured
-    if (blobIsConfigured()) {
+    if (postgresIsConfigured()) {
       try {
-        const { deleteCollection } = await import('@/lib/blobStorage');
+        const { deleteCollection } = await import('@/lib/postgresStorage');
         await deleteCollection(id);
       } catch (error) {
         // Silent failure

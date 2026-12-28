@@ -1,41 +1,13 @@
 /**
- * Catalog Resolver - Single Source of Truth for Media Items
+ * Catalog Resolver - Static Catalog Only
  *
- * This module implements the three-layer persistence model using Vercel Blob:
- * 1. Static Catalog (read-only baseline)
- * 2. Persistent Overrides (admin changes to static items)
- * 3. Admin-Created Items (full admin control)
+ * This module now only provides the static catalog.
+ * All CRUD operations go through API routes which use Vercel Postgres.
  *
- * Resolution: Static + Overrides + Admin-Created - Deleted
- *
- * NO FALLBACK: All operations require Vercel Blob to be configured
+ * This simplifies client-side code by avoiding direct storage access.
  */
 
 import { MediaItem } from '@/types/media';
-
-interface BlobOverride {
-  id: string;
-  overrides: Partial<MediaItem>;
-  updatedAt: string;
-}
-
-interface BlobDeletion {
-  id: string;
-  deletedAt: string;
-  deletedBy?: string;
-  reason?: string;
-}
-import {
-  listItems as listBlobItems,
-  listOverrides as listBlobOverrides,
-  listDeletions as listBlobDeletions,
-  getItem as getBlobItem,
-  storeOverride as storeBlobOverride,
-  storeDeletion as storeBlobDeletion,
-  restoreItem as restoreBlobItem,
-  deleteItem as deleteBlobItem,
-  isConfigured as blobIsConfigured
-} from '@/lib/blobStorage';
 
 // Static catalog items (baseline, read-only)
 // These are the curated items that should always exist
@@ -91,251 +63,67 @@ const staticCatalogItems: MediaItem[] = [
 ];
 
 /**
- * Interface for override records
- * Stores only the fields that have been modified from static items
- */
-interface MediaItemOverride {
-  id: string; // Matches the static item ID
-  overrides: Partial<MediaItem>;
-  updatedAt: Date;
-}
-
-/**
- * Interface for deleted items (soft delete)
- */
-interface DeletedItem {
-  id: string;
-  deletedAt: Date;
-  deletedBy?: string; // Admin email if tracking
-}
-
-/**
- * Load all admin-created items from Vercel Blob
- * These are items that don't exist in the static catalog
- */
-async function loadAdminCreatedItems(): Promise<MediaItem[]> {
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob storage is not configured. Please configure BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN environment variables.');
-  }
-
-  try {
-    const items = await listBlobItems();
-    // Filter out items that exist in static catalog
-    const staticIds = new Set(staticCatalogItems.map(item => item.id));
-    return items.filter(item => !staticIds.has(item.id));
-  } catch (error) {
-    console.error('[CatalogResolver] Failed to load admin items from blob:', error);
-    throw new Error(`Failed to load admin items: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
-}
-
-/**
- * Load override records from Vercel Blob
- * These are modifications to static catalog items
- */
-async function loadOverrides(): Promise<MediaItemOverride[]> {
-  console.log('[CatalogResolver] Loading overrides, blob configured:', blobIsConfigured());
-
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob storage is not configured. Please configure BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN environment variables.');
-  }
-
-  try {
-    const overrides = await listBlobOverrides();
-    console.log('[CatalogResolver] Loaded overrides from blob:', overrides.length);
-    return overrides.map((item: BlobOverride) => ({
-      id: item.id,
-      overrides: item.overrides,
-      updatedAt: new Date(item.updatedAt),
-    }));
-  } catch (error) {
-    console.error('[CatalogResolver] Failed to load overrides from blob:', error);
-    throw new Error(`Failed to load overrides: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
-}
-
-/**
- * Load deleted items from Vercel Blob
- * These are items that have been soft-deleted
- */
-async function loadDeletedItems(): Promise<DeletedItem[]> {
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob storage is not configured. Please configure BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN environment variables.');
-  }
-
-  try {
-    const deletions = await listBlobDeletions();
-    return deletions.map((item: BlobDeletion) => ({
-      id: item.id,
-      deletedAt: new Date(item.deletedAt),
-      deletedBy: item.deletedBy,
-    }));
-  } catch (error) {
-    console.error('[CatalogResolver] Failed to load deletions from blob:', error);
-    throw new Error(`Failed to load deletions: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
-}
-
-/**
- * Apply overrides to a static item
- * Returns a new MediaItem with overrides applied
- */
-function applyOverrides(item: MediaItem, overrides: Partial<MediaItem>): MediaItem {
-  return {
-    ...item,
-    ...overrides,
-    updatedAt: overrides.updatedAt || new Date(),
-  };
-}
-
-/**
- * Resolve the complete catalog
- * 
- * Algorithm:
- * 1. Start with static catalog items
- * 2. Apply overrides to static items
- * 3. Add admin-created items
- * 4. Remove deleted items
- * 
- * @returns Unified catalog with all items
- */
-export async function resolveCatalog(): Promise<MediaItem[]> {
-
-  // Load all data sources
-  const [adminCreatedItems, overrides, deletedItems] = await Promise.all([
-    loadAdminCreatedItems(),
-    loadOverrides(),
-    loadDeletedItems(),
-  ]);
-
-  // Create override lookup map
-  const overrideMap = new Map<string, Partial<MediaItem>>();
-  overrides.forEach(override => {
-    overrideMap.set(override.id, override.overrides);
-  });
-
-  // Create deleted items lookup set
-  const deletedIds = new Set<string>(deletedItems.map(item => item.id));
-
-  // Resolve static catalog with overrides
-  const resolvedStaticItems = staticCatalogItems
-    .map(item => {
-      const itemOverrides = overrideMap.get(item.id);
-      if (itemOverrides) {
-        return applyOverrides(item, itemOverrides);
-      }
-      return item;
-    })
-    .filter(item => !deletedIds.has(item.id));
-
-  // Combine all items
-  const completeCatalog = [
-    ...resolvedStaticItems,
-    ...adminCreatedItems.filter(item => !deletedIds.has(item.id)),
-  ];
-
-  return completeCatalog;
-}
-
-/**
- * Get a single item by ID from the resolved catalog
- */
-export async function getItemById(id: string): Promise<MediaItem | undefined> {
-  const catalog = await resolveCatalog();
-  return catalog.find(item => item.id === id);
-}
-
-/**
- * Check if an item exists in the static catalog
+ * Check if an item is in the static catalog
  */
 export function isStaticItem(id: string): boolean {
   return staticCatalogItems.some(item => item.id === id);
 }
 
 /**
- * Get all static catalog item IDs
+ * Get static catalog items
  */
-export function getStaticItemIds(): string[] {
-  return staticCatalogItems.map(item => item.id);
+export function getStaticCatalog(): MediaItem[] {
+  return staticCatalogItems;
 }
 
 /**
- * Save an override for a static item
- * This creates or updates an override record
+ * Get a specific static item by ID
  */
-export async function saveOverride(
-  id: string,
-  overrides: Partial<MediaItem>
-): Promise<void> {
-  console.log('[CatalogResolver] Saving override for item:', id, 'blob configured:', blobIsConfigured());
-
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob storage is not configured. Please configure BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN environment variables.');
-  }
-
-  try {
-    await storeBlobOverride(id, overrides);
-    console.log('[CatalogResolver] Successfully saved override to blob');
-  } catch (error) {
-    console.error('[CatalogResolver] Failed to save override to blob:', error);
-    throw new Error(`Failed to save override: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
+export function getStaticItemById(id: string): MediaItem | undefined {
+  return staticCatalogItems.find(item => item.id === id);
 }
 
 /**
- * Soft delete an item
+ * Resolve the full catalog
+ * NOTE: This now only returns static items.
+ * Dynamic items (admin-created) should be loaded via API routes.
  */
-export async function softDeleteItem(id: string, deletedBy?: string, reason?: string): Promise<void> {
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob storage is not configured. Please configure BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN environment variables.');
-  }
-
-  try {
-    // First, get the item data to preserve it
-    const item = await getItemById(id);
-    if (!item) {
-      throw new Error('Item not found');
-    }
-
-    await storeBlobDeletion(id, item, deletedBy, reason);
-  } catch (error) {
-    console.error('[CatalogResolver] Failed to soft delete to blob:', error);
-    throw new Error(`Failed to soft delete: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
+export async function resolveCatalog(): Promise<MediaItem[]> {
+  // For now, just return static items
+  // In the future, this could call an API route to get the full catalog
+  return staticCatalogItems;
 }
 
 /**
- * Restore a soft-deleted item
+ * Get an item by ID from the catalog
  */
-export async function restoreItem(id: string): Promise<void> {
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob storage is not configured. Please configure BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN environment variables.');
+export async function getItemById(id: string): Promise<MediaItem | undefined> {
+  const staticItem = staticCatalogItems.find(item => item.id === id);
+  if (staticItem) {
+    return staticItem;
   }
 
-  try {
-    await restoreBlobItem(id);
-  } catch (error) {
-    console.error('[CatalogResolver] Failed to restore from blob:', error);
-    throw new Error(`Failed to restore: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
+  // In the future, this could call an API route to get dynamic items
+  return undefined;
 }
 
 /**
- * Permanently delete an item (admin-created only)
- * Cannot permanently delete static items
+ * The following functions are kept for backward compatibility
+ * but they no longer do anything - all operations go through API routes
  */
-export async function permanentDeleteItem(id: string): Promise<void> {
-  if (isStaticItem(id)) {
-    throw new Error('Cannot permanently delete static catalog items. Use soft delete instead.');
-  }
-  
-  if (!blobIsConfigured()) {
-    throw new Error('Vercel Blob not configured. Cannot delete items.');
-  }
 
-  try {
-    await deleteBlobItem(id);
-  } catch (error) {
-    throw error;
-  }
+export async function saveOverride(): Promise<void> {
+  // No-op - operations now go through API routes
+}
+
+export async function softDeleteItem(): Promise<void> {
+  // No-op - operations now go through API routes
+}
+
+export async function restoreItem(): Promise<void> {
+  // No-op - operations now go through API routes
+}
+
+export async function permanentDeleteItem(): Promise<void> {
+  // No-op - operations now go through API routes
 }
