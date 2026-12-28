@@ -6,6 +6,7 @@ export async function POST(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const key = searchParams.get('key');
     const access = searchParams.get('access') || 'public';
+    const allowOverwrite = searchParams.get('allowOverwrite') !== 'false'; // default to true
     const token = searchParams.get('token') || process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '';
 
     if (!key) {
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
     const result = await put(key, blob, {
       access: access as 'public' | 'private',
       addRandomSuffix: false,
+      allowOverwrite,
       token,
     });
 

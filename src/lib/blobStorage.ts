@@ -35,8 +35,9 @@ async function apiList(prefix: string, token: string) {
   return data.blobs;
 }
 
-async function apiPut(key: string, data: Blob, options: { access?: 'public' | 'private'; addRandomSuffix?: boolean }, token: string) {
-  const response = await fetch(`${API_BASE_URL}/put?key=${encodeURIComponent(key)}&access=${options.access || 'public'}&token=${encodeURIComponent(token)}`, {
+async function apiPut(key: string, data: Blob, options: { access?: 'public' | 'private'; addRandomSuffix?: boolean; allowOverwrite?: boolean }, token: string) {
+  const allowOverwrite = options.allowOverwrite !== false; // default to true
+  const response = await fetch(`${API_BASE_URL}/put?key=${encodeURIComponent(key)}&access=${options.access || 'public'}&allowOverwrite=${allowOverwrite}&token=${encodeURIComponent(token)}`, {
     method: 'POST',
     body: data,
   });
@@ -151,6 +152,7 @@ export async function storeSession(token: string, email: string): Promise<void> 
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
@@ -253,6 +255,7 @@ export async function storeItem(id: string, data: any): Promise<void> {
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
@@ -356,6 +359,7 @@ export async function storeOverride(id: string, override: any): Promise<void> {
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
@@ -460,6 +464,7 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
@@ -556,6 +561,7 @@ export async function storeCollection(id: string, data: any): Promise<void> {
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
@@ -655,6 +661,7 @@ export async function storeActivity(id: string, data: any): Promise<void> {
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
@@ -720,6 +727,7 @@ export async function createBackup(): Promise<string> {
     await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
+      allowOverwrite: true,
     }, config.token);
 
 
