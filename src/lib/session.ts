@@ -13,8 +13,13 @@ import { sql } from '@vercel/postgres';
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
-// Use pooled connection string directly - bypasses POSTGRES_URL issues
-const databaseUrl = process.env.SASIHUB_DATABASE_URL_POOLED || process.env.POSTGRES_URL || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
+// Set POSTGRES_URL to pooled connection string if not set
+// This is required by @vercel/postgres library
+if (!process.env.POSTGRES_URL && process.env.SASIHUB_DATABASE_URL_POOLED) {
+  process.env.POSTGRES_URL = process.env.SASIHUB_DATABASE_URL_POOLED;
+}
+
+const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
 
 interface Session {
   token: string;
