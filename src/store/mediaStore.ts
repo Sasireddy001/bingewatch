@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { validateMediaArtwork } from '@/lib/artworkValidation';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
 import { generateAutoTags } from '@/lib/tagGenerator';
 import { autoCategorize, suggestCategory } from '@/lib/categoryEngine';
@@ -5705,14 +5704,7 @@ const rawShowcaseItems: MediaItem[] = [
   },
 ];
 
-const validatedShowcaseItems = rawShowcaseItems.map(item => {
-  const validation = validateMediaArtwork(item.poster, item.banner, item.title);
-  return {
-    ...item,
-    poster: validation.poster.url,
-    banner: validation.backdrop.url,
-  };
-}) as MediaItem[];
+const validatedShowcaseItems = rawShowcaseItems as MediaItem[];
 
 // Export for migration
 export const showcaseItemsForMigration = validatedShowcaseItems;
