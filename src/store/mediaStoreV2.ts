@@ -9,44 +9,17 @@
 
 import { create } from 'zustand';
 import { MediaItem, MediaType, MediaStatus, Collection, WatchHistoryEntry } from '@/types/media';
-import { 
-  resolveCatalog, 
-  getItemById, 
-  isStaticItem, 
-  saveOverride, 
-  softDeleteItem, 
-  restoreItem, 
-  permanentDeleteItem 
+import {
+  resolveCatalog,
+  getItemById,
+  isStaticItem,
+  saveOverride,
+  softDeleteItem,
+  restoreItem,
+  permanentDeleteItem
 } from '@/lib/catalogResolver';
 import { listCollections as listBlobCollections, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
 import { logActivity } from '@/lib/activityLogger';
-
-// localStorage keys for admin-created items
-const LOCALSTORAGE_ADMIN_ITEMS_KEY = 'catalog_admin_items';
-
-// localStorage helpers for admin items
-function saveAdminItemsToLocalStorage(items: MediaItem[]): void {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(LOCALSTORAGE_ADMIN_ITEMS_KEY, JSON.stringify(items));
-    } catch (error) {
-      console.warn('[MediaStoreV2] Failed to save admin items to localStorage:', error);
-    }
-  }
-}
-
-function loadAdminItemsFromLocalStorage(): MediaItem[] {
-  if (typeof window !== 'undefined') {
-    try {
-      const data = localStorage.getItem(LOCALSTORAGE_ADMIN_ITEMS_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch (error) {
-      console.warn('[MediaStoreV2] Failed to load admin items from localStorage:', error);
-      return [];
-    }
-  }
-  return [];
-}
 
 // Initial collections
 const initialCollections: Collection[] = [
@@ -222,18 +195,9 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       console.log('[MediaStoreV2] Adding item:', newItem);
 
-      // Sync to server (will fail gracefully if not configured)
-      try {
-        await syncItemToServer(newItem);
-        console.log('[MediaStoreV2] Server sync successful');
-      } catch (error) {
-        console.error('[MediaStoreV2] Server sync failed:', error);
-        console.warn('[MediaStoreV2] Falling back to localStorage');
-        // Save to localStorage as fallback
-        const localAdminItems = loadAdminItemsFromLocalStorage();
-        localAdminItems.push(newItem);
-        saveAdminItemsToLocalStorage(localAdminItems);
-      }
+      // Sync to server - NO fallback to localStorage
+      await syncItemToServer(newItem);
+      console.log('[MediaStoreV2] Server sync successful');
 
       // Log activity
       try {
@@ -255,11 +219,12 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
       set({ isLoading: false });
     } catch (error) {
       console.error('[MediaStoreV2] Failed to add item:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to add item';
       set({
-        error: error instanceof Error ? error.message : 'Failed to add item',
+        error: errorMessage,
         isLoading: false
       });
-      throw error;
+      throw new Error(errorMessage);
     }
   },
 
@@ -289,22 +254,11 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Save override for static items (now handles localStorage fallback internally)
+        // Save override for static items - NO fallback to localStorage
         await saveOverride(id, updates);
       } else {
-        // Sync admin-created item to server
-        try {
-          await syncItemToServer(updatedItem);
-        } catch (error) {
-          // If server sync fails, update localStorage
-          console.warn('[mediaStoreV2] Server sync failed, updating localStorage:', error);
-          const localAdminItems = loadAdminItemsFromLocalStorage();
-          const index = localAdminItems.findIndex(item => item.id === id);
-          if (index !== -1) {
-            localAdminItems[index] = updatedItem;
-            saveAdminItemsToLocalStorage(localAdminItems);
-          }
-        }
+        // Sync admin-created item to server - NO fallback to localStorage
+        await syncItemToServer(updatedItem);
       }
 
       // Log activity
@@ -326,11 +280,10 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         });
       }
 
-      // Update local state
-      set(state => ({
-        items: state.items.map(item => item.id === id ? updatedItem : item),
-        isLoading: false,
-      }));
+      // Reload catalog to get updated item
+      await get().loadCatalog();
+
+      set({ isLoading: false });
     } catch (error) {
       set({ 
         error: error instanceof Error ? error.message : 'Failed to update item',
@@ -362,26 +315,17 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
       // Check if it's a static item
       if (isStaticItem(id)) {
-        // Soft delete static items (now handles localStorage fallback internally)
+        // Soft delete static items - NO fallback to localStorage
         await softDeleteItem(id, getAdminEmail());
       } else {
-        // Delete admin-created item from server
-        try {
-          await deleteItemFromServer(id);
-        } catch (error) {
-          // If server sync fails, update localStorage
-          console.warn('[mediaStoreV2] Server sync failed, updating localStorage:', error);
-          const localAdminItems = loadAdminItemsFromLocalStorage();
-          const updatedItems = localAdminItems.filter(item => item.id !== id);
-          saveAdminItemsToLocalStorage(updatedItems);
-        }
+        // Delete admin-created item from server - NO fallback to localStorage
+        await deleteItemFromServer(id);
       }
 
-      // Remove from local state
-      set(state => ({
-        items: state.items.filter(item => item.id !== id),
-        isLoading: false,
-      }));
+      // Reload catalog to reflect deletion
+      await get().loadCatalog();
+
+      set({ isLoading: false });
     } catch (error) {
       set({ 
         error: error instanceof Error ? error.message : 'Failed to delete item',
