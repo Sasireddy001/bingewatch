@@ -5,6 +5,8 @@ import { useState } from 'react';
 export default function SettingsPage() {
   const [isCleaning, setIsCleaning] = useState(false);
   const [cleanupResult, setCleanupResult] = useState<any>(null);
+  const [isClearingImages, setIsClearingImages] = useState(false);
+  const [clearImagesResult, setClearImagesResult] = useState<any>(null);
 
   const handleCleanupOrphaned = async () => {
     if (!confirm('This will remove blob data for items that no longer exist in your catalog. Continue?')) {
@@ -25,6 +27,28 @@ export default function SettingsPage() {
       setCleanupResult({ error: 'Failed to cleanup orphaned data' });
     } finally {
       setIsCleaning(false);
+    }
+  };
+
+  const handleClearImages = async () => {
+    if (!confirm('This will delete all poster and backdrop URLs from items except the 2 hero items. This action cannot be undone. Continue?')) {
+      return;
+    }
+
+    setIsClearingImages(true);
+    setClearImagesResult(null);
+
+    try {
+      const response = await fetch('/api/admin/clear-images', {
+        method: 'POST',
+      });
+
+      const data = await response.json();
+      setClearImagesResult(data);
+    } catch (error) {
+      setClearImagesResult({ error: 'Failed to clear images' });
+    } finally {
+      setIsClearingImages(false);
     }
   };
 
@@ -99,6 +123,84 @@ export default function SettingsPage() {
                 {cleanupResult.deletedBlobs && cleanupResult.deletedBlobs.length > 0 && (
                   <div style={{ fontSize: '12px', marginTop: '8px' }}>
                     Deleted: {cleanupResult.deletedBlobs.join(', ')}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={{ 
+        backgroundColor: '#1a1a1a', 
+        border: '1px solid #333333', 
+        borderRadius: '12px', 
+        padding: '20px', 
+        marginBottom: '24px' 
+      }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
+          Image Management
+        </h2>
+
+        <div style={{ marginBottom: '20px' }}>
+          <p style={{ color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif', fontSize: '14px' }}>
+            Delete all poster and backdrop URLs from items except the 2 hero items. This will clear images from all non-hero items.
+          </p>
+          <button
+            onClick={handleClearImages}
+            disabled={isClearingImages}
+            style={{
+              padding: '12px 24px',
+              backgroundColor: isClearingImages ? '#1e293b' : '#f59e0b',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontWeight: '600',
+              fontSize: '14px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: isClearingImages ? 'not-allowed' : 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              if (!isClearingImages) {
+                e.currentTarget.style.backgroundColor = '#d97706';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!isClearingImages) {
+                e.currentTarget.style.backgroundColor = '#f59e0b';
+              }
+            }}
+          >
+            {isClearingImages ? 'Clearing...' : 'Clear All Images (Except Hero)'}
+          </button>
+        </div>
+
+        {clearImagesResult && (
+          <div style={{
+            padding: '16px',
+            backgroundColor: clearImagesResult.error ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+            border: clearImagesResult.error ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+            borderRadius: '8px',
+            color: clearImagesResult.error ? '#ef4444' : '#10b981',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
+          }}>
+            {clearImagesResult.error ? (
+              <div>Error: {clearImagesResult.error}</div>
+            ) : (
+              <div>
+                <div style={{ fontWeight: '600', marginBottom: '8px' }}>
+                  {clearImagesResult.message}
+                </div>
+                {clearImagesResult.clearedItems && clearImagesResult.clearedItems.length > 0 && (
+                  <div style={{ fontSize: '12px', marginTop: '8px' }}>
+                    Cleared images from: {clearImagesResult.clearedItems.join(', ')}
+                  </div>
+                )}
+                {clearImagesResult.excludedItems && clearImagesResult.excludedItems.length > 0 && (
+                  <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                    Excluded hero items: {clearImagesResult.excludedItems.join(', ')}
                   </div>
                 )}
               </div>
