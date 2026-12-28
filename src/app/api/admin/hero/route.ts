@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { put, list } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,29 +14,27 @@ export async function GET() {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Try to get existing hero items using API route
-    try {
-      const response = await fetch(`/api/blob/get?key=${encodeURIComponent(HERO_BLOB_KEY)}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+    console.log('[Hero API] Fetching hero items with key:', HERO_BLOB_KEY);
 
-      if (response.ok) {
+    // Try to get existing hero items using list
+    try {
+      const { blobs } = await list({ prefix: HERO_BLOB_KEY, token });
+      console.log('[Hero API] Found blobs:', blobs.length);
+
+      if (blobs.length > 0) {
+        const response = await fetch(blobs[0].url);
         const data = await response.json();
-        if (data.data) {
-          const parsed = JSON.parse(data.data);
-          return NextResponse.json({ heroItems: parsed.heroItems || [] });
-        }
+        console.log('[Hero API] Parsed data:', data);
+        return NextResponse.json({ heroItems: data.heroItems || [] });
       }
     } catch (error) {
       // If blob doesn't exist, return empty array
-      console.log('[Hero] No existing hero items found');
+      console.log('[Hero API] No existing hero items found:', error);
     }
 
     return NextResponse.json({ heroItems: [] });
   } catch (error) {
-    console.error('[Hero] Error getting hero items:', error);
+    console.error('[Hero API] Error getting hero items:', error);
     return NextResponse.json({ error: 'Failed to get hero items' }, { status: 500 });
   }
 }
@@ -58,26 +57,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
     }
 
-    // Save new hero items using API route
+    console.log('[Hero API] Saving hero items:', heroItems);
+
+    // Save new hero items using put
     const content = JSON.stringify({ heroItems }, null, 2);
     const blob = new Blob([content], { type: 'application/json' });
 
-    const response = await fetch(`/api/blob/put?key=${encodeURIComponent(HERO_BLOB_KEY)}&access=public&allowOverwrite=true`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-      body: blob,
+    await put(HERO_BLOB_KEY, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      token,
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Failed to save hero items');
-    }
-
+    console.log('[Hero API] Successfully saved hero items');
     return NextResponse.json({ success: true, heroItems });
   } catch (error) {
-    console.error('[Hero] Error updating hero items:', error);
+    console.error('[Hero API] Error updating hero items:', error);
     return NextResponse.json({ error: 'Failed to update hero items' }, { status: 500 });
   }
 }

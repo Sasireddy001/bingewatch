@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 
 export default function MasterpiecesManagement() {
@@ -13,6 +13,15 @@ export default function MasterpiecesManagement() {
      (item.personalRating && item.personalRating >= 9)) &&
     (!searchQuery || item.title.toLowerCase().includes(searchQuery.toLowerCase()))
   );
+
+  // Debug logging
+  useEffect(() => {
+    console.log('[Masterpieces Admin] Total items:', items.length);
+    console.log('[Masterpieces Admin] Items with Masterpiece tag:', items.filter(i => i.tags?.includes('Masterpiece')).map(i => ({ id: i.id, title: i.title })));
+    console.log('[Masterpieces Admin] Items in Masterpieces collection:', items.filter(i => i.collections?.includes('Masterpieces')).map(i => ({ id: i.id, title: i.title })));
+    console.log('[Masterpieces Admin] Items with rating >= 9:', items.filter(i => i.personalRating && i.personalRating >= 9).map(i => ({ id: i.id, title: i.title, rating: i.personalRating })));
+    console.log('[Masterpieces Admin] Masterpiece items found:', masterpieceItems.length);
+  }, [items]);
 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this item?')) {
@@ -42,8 +51,11 @@ export default function MasterpiecesManagement() {
       <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px' }}>
         Masterpieces
       </h1>
+      <p style={{ color: '#9ca3af', marginBottom: '16px' }}>
+        Total items in library: {items.length}
+      </p>
       <p style={{ color: '#9ca3af', marginBottom: '24px' }}>
-        {masterpieceItems.length} masterpiece items
+        Masterpiece items: {masterpieceItems.length}
       </p>
 
       <input
@@ -54,7 +66,7 @@ export default function MasterpiecesManagement() {
         style={{
           width: '100%',
           padding: '12px',
-          marginBottom: '24px',
+          marginBottom: '16px',
           backgroundColor: '#262626',
           border: '1px solid #333333',
           color: '#ffffff',
@@ -62,6 +74,20 @@ export default function MasterpiecesManagement() {
           outline: 'none',
         }}
       />
+
+      {/* Debug section */}
+      <div style={{ marginBottom: '24px', padding: '16px', backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px' }}>
+        <h3 style={{ color: '#ffffff', marginBottom: '12px', fontSize: '14px' }}>Debug Info</h3>
+        <div style={{ color: '#9ca3af', fontSize: '12px', marginBottom: '8px' }}>
+          Items with "Masterpiece" tag: {items.filter(i => i.tags?.includes('Masterpiece')).length}
+        </div>
+        <div style={{ color: '#9ca3af', fontSize: '12px', marginBottom: '8px' }}>
+          Items in "Masterpieces" collection: {items.filter(i => i.collections?.includes('Masterpieces')).length}
+        </div>
+        <div style={{ color: '#9ca3af', fontSize: '12px' }}>
+          Items with rating ≥ 9: {items.filter(i => i.personalRating && i.personalRating >= 9).length}
+        </div>
+      </div>
 
       {masterpieceItems.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '64px 24px', color: '#9ca3af' }}>
