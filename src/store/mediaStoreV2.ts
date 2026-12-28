@@ -208,11 +208,11 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
 
   addItem: async (item) => {
     set({ isLoading: true, error: null });
-    
+
     try {
       // Generate ID
       const id = `${item.type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      
+
       const newItem: MediaItem = {
         ...item,
         id,
@@ -220,35 +220,44 @@ export const useMediaStoreV2 = create<MediaStoreV2>()((set, get) => ({
         updatedAt: new Date(),
       };
 
+      console.log('[MediaStoreV2] Adding item:', newItem);
+
       // Sync to server (will fail gracefully if not configured)
       try {
         await syncItemToServer(newItem);
+        console.log('[MediaStoreV2] Server sync successful');
       } catch (error) {
-        console.warn('[MediaStoreV2] Server sync failed, using localStorage:', error);
+        console.error('[MediaStoreV2] Server sync failed:', error);
+        console.warn('[MediaStoreV2] Falling back to localStorage');
         // Save to localStorage as fallback
         const localAdminItems = loadAdminItemsFromLocalStorage();
         localAdminItems.push(newItem);
         saveAdminItemsToLocalStorage(localAdminItems);
       }
-      
+
       // Log activity
-      await logActivity({
-        action: 'item_added',
-        itemId: id,
-        itemType: item.type,
-        newValues: newItem,
-        performedBy: getAdminEmail(),
-      });
-      
-      // Add to local state
-      set(state => ({
-        items: [...state.items, newItem],
-        isLoading: false,
-      }));
+      try {
+        await logActivity({
+          action: 'item_added',
+          itemId: id,
+          itemType: item.type,
+          newValues: newItem,
+          performedBy: getAdminEmail(),
+        });
+      } catch (error) {
+        console.warn('[MediaStoreV2] Failed to log activity:', error);
+      }
+
+      // Reload catalog from server to ensure consistency
+      console.log('[MediaStoreV2] Reloading catalog after adding item');
+      await get().loadCatalog();
+
+      set({ isLoading: false });
     } catch (error) {
-      set({ 
+      console.error('[MediaStoreV2] Failed to add item:', error);
+      set({
         error: error instanceof Error ? error.message : 'Failed to add item',
-        isLoading: false 
+        isLoading: false
       });
       throw error;
     }

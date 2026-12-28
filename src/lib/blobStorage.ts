@@ -88,8 +88,8 @@ interface BlobStorageConfig {
 }
 
 const config: BlobStorageConfig = {
-  storeId: process.env.NEXT_PUBLIC_BLOB_STORE_ID || process.env.BLOB_BLOB_STORE_ID || process.env.BLOB_STORE_ID || '',
-  token: process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '',
+  storeId: process.env.BLOB_STORE_ID || process.env.NEXT_PUBLIC_BLOB_STORE_ID || process.env.BLOB_BLOB_STORE_ID || '',
+  token: process.env.BLOB_READ_WRITE_TOKEN || process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_BLOB_READ_WRITE_TOKEN || '',
 };
 
 if (!config.storeId || !config.token) {
@@ -237,28 +237,36 @@ async function fetchPrivateData(key: string): Promise<any | null> {
  * Store an item in Blob storage with version check for concurrency safety
  */
 export async function storeItem(id: string, data: any): Promise<void> {
+  console.log('[BlobStorage] storeItem called for id:', id);
+  console.log('[BlobStorage] config available:', !!config.storeId && !!config.token);
+
   if (!config.storeId || !config.token) {
+    console.error('[BlobStorage] Cannot store item - blob not configured');
     throw new Error('Vercel Blob not configured');
   }
 
   try {
     const key = generateItemKey(id);
-    
+    console.log('[BlobStorage] Storing item at key:', key);
+
     // Add version timestamp for concurrency tracking
     const dataWithVersion = {
       ...data,
       _version: Date.now(),
       _updatedAt: new Date().toISOString(),
     };
-    
+
     const content = JSON.stringify(dataWithVersion);
     const blob = new Blob([content], { type: 'application/json' });
 
-    await apiPut(key, blob, {
+    console.log('[BlobStorage] Calling apiPut with token length:', config.token.length);
+    const result = await apiPut(key, blob, {
       access: 'public',
       addRandomSuffix: false,
       allowOverwrite: true,
     }, config.token);
+
+    console.log('[BlobStorage] Successfully stored item:', result);
 
 
   } catch (error) {
@@ -741,6 +749,14 @@ export async function listBackups(): Promise<any[]> {
  */
 export function isConfigured(): boolean {
   const configured = !!(config.storeId && config.token);
-  console.log('[BlobStorage] isConfigured:', configured, 'storeId:', config.storeId ? 'set' : 'not set', 'token:', config.token ? 'set' : 'not set');
+  console.log('[BlobStorage] isConfigured:', configured);
+  console.log('[BlobStorage] storeId:', config.storeId ? 'set' : 'not set');
+  console.log('[BlobStorage] token:', config.token ? 'set (length: ' + config.token.length + ')' : 'not set');
+  console.log('[BlobStorage] env vars available:', {
+    BLOB_STORE_ID: !!process.env.BLOB_STORE_ID,
+    NEXT_PUBLIC_BLOB_STORE_ID: !!process.env.NEXT_PUBLIC_BLOB_STORE_ID,
+    BLOB_READ_WRITE_TOKEN: !!process.env.BLOB_READ_WRITE_TOKEN,
+    NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN: !!process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN,
+  });
   return configured;
 }

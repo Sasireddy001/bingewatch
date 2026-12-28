@@ -5,6 +5,8 @@ import { storeItem, isConfigured as blobIsConfigured } from '@/lib/blobStorage';
 import { resolveCatalog } from '@/lib/catalogResolver';
 
 export async function POST(request: Request) {
+  console.log('[AddItem API] Request received');
+
   try {
     // Server-side authentication check using session validation
     const authHeader = request.headers.get('authorization');
@@ -15,13 +17,14 @@ export async function POST(request: Request) {
 
     const token = authHeader.substring(7);
     const sessionValidation = await validateSession(token);
-    
+
     if (!sessionValidation.valid) {
       console.error('[AddItem] Unauthorized access attempt - invalid or expired session');
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const item = await request.json();
+    console.log('[AddItem API] Adding item:', item.title, 'type:', item.type, 'id:', item.id);
 
     // Check for duplicates
     const catalog = await resolveCatalog();
@@ -30,28 +33,36 @@ export async function POST(request: Request) {
     );
 
     if (duplicate) {
-      return NextResponse.json({ 
+      console.log('[AddItem API] Duplicate detected:', duplicate.title);
+      return NextResponse.json({
         error: 'Duplicate item detected',
         details: `An item with the title "${item.title}" of type "${item.type}" already exists in your catalog.`
       }, { status: 409 });
     }
 
     // Check if Vercel Blob is configured
-    if (!blobIsConfigured()) {
-      return NextResponse.json({ 
+    console.log('[AddItem API] Checking blob configuration...');
+    const isConfigured = blobIsConfigured();
+    console.log('[AddItem API] Blob configured:', isConfigured);
+
+    if (!isConfigured) {
+      console.error('[AddItem API] Vercel Blob not configured');
+      return NextResponse.json({
         error: 'Vercel Blob not configured',
         details: 'BLOB_STORE_ID and BLOB_READ_WRITE_TOKEN must be set'
       }, { status: 500 });
     }
 
     // Store item in Vercel Blob
+    console.log('[AddItem API] Storing item in blob...');
     await storeItem(item.id, item);
+    console.log('[AddItem API] Item stored successfully');
 
     return NextResponse.json({ success: true, item });
 
   } catch (error) {
-    console.error('[AddItem] Unexpected error:', error);
-    return NextResponse.json({ 
+    console.error('[AddItem API] Unexpected error:', error);
+    return NextResponse.json({
       error: 'Unexpected error during item addition',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 });
