@@ -16,7 +16,13 @@ export default function MediaLibrary() {
     personalRating: 0,
     personalReview: '',
     status: 'planned' as MediaStatus,
+    poster: '',
+    banner: '',
   });
+  const [isUploadingPoster, setIsUploadingPoster] = useState(false);
+  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [posterPreview, setPosterPreview] = useState('');
+  const [bannerPreview, setBannerPreview] = useState('');
 
   const filteredItems = useMemo(() => {
     let filtered = [...items];
@@ -53,12 +59,16 @@ export default function MediaLibrary() {
       personalRating: item.personalRating || 0,
       personalReview: item.personalReview || '',
       status: item.status || 'planned',
+      poster: item.poster || '',
+      banner: item.banner || '',
     });
+    setPosterPreview(item.poster || '');
+    setBannerPreview(item.banner || '');
   };
 
   const handleSaveEdit = async () => {
     if (!editingItem) return;
-    
+
     try {
       await updateItem(editingItem, {
         title: editForm.title,
@@ -68,6 +78,8 @@ export default function MediaLibrary() {
         personalRating: editForm.personalRating,
         personalReview: editForm.personalReview,
         status: editForm.status,
+        poster: editForm.poster,
+        banner: editForm.banner,
       });
       setEditingItem(null);
     } catch (error) {
@@ -85,7 +97,73 @@ export default function MediaLibrary() {
       personalRating: 0,
       personalReview: '',
       status: 'planned',
+      poster: '',
+      banner: '',
     });
+    setPosterPreview('');
+    setBannerPreview('');
+  };
+
+  const handlePosterUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPoster(true);
+    try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+      formDataUpload.append('type', 'poster');
+
+      const response = await fetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setEditForm({ ...editForm, poster: data.url });
+        setPosterPreview(data.url);
+      } else {
+        alert('Failed to upload image: ' + (data.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Failed to upload poster:', error);
+      alert('Failed to upload poster');
+    } finally {
+      setIsUploadingPoster(false);
+    }
+  };
+
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingBanner(true);
+    try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+      formDataUpload.append('type', 'banner');
+
+      const response = await fetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setEditForm({ ...editForm, banner: data.url });
+        setBannerPreview(data.url);
+      } else {
+        alert('Failed to upload image: ' + (data.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Failed to upload banner:', error);
+      alert('Failed to upload banner');
+    } finally {
+      setIsUploadingBanner(false);
+    }
   };
 
   if (isLoading) {
@@ -338,6 +416,114 @@ export default function MediaLibrary() {
                   <option value="completed">Completed</option>
                   <option value="dropped">Dropped</option>
                 </select>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+                    Poster
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePosterUpload}
+                    disabled={isUploadingPoster}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      backgroundColor: '#262626',
+                      border: '1px solid #333333',
+                      color: '#ffffff',
+                      borderRadius: '8px',
+                      outline: 'none',
+                      cursor: isUploadingPoster ? 'not-allowed' : 'pointer',
+                    }}
+                  />
+                  {isUploadingPoster && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px' }}>Uploading...</div>}
+                  {posterPreview && (
+                    <img
+                      src={posterPreview}
+                      alt="Poster preview"
+                      style={{
+                        width: '100%',
+                        maxHeight: '200px',
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        marginTop: '8px',
+                        border: '1px solid #333333',
+                      }}
+                    />
+                  )}
+                  <input
+                    type="text"
+                    value={editForm.poster}
+                    onChange={(e) => setEditForm({ ...editForm, poster: e.target.value })}
+                    placeholder="Or paste image URL"
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      backgroundColor: '#262626',
+                      border: '1px solid #333333',
+                      color: '#ffffff',
+                      borderRadius: '8px',
+                      outline: 'none',
+                      marginTop: posterPreview ? '8px' : '0',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+                    Banner
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBannerUpload}
+                    disabled={isUploadingBanner}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      backgroundColor: '#262626',
+                      border: '1px solid #333333',
+                      color: '#ffffff',
+                      borderRadius: '8px',
+                      outline: 'none',
+                      cursor: isUploadingBanner ? 'not-allowed' : 'pointer',
+                    }}
+                  />
+                  {isUploadingBanner && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px' }}>Uploading...</div>}
+                  {bannerPreview && (
+                    <img
+                      src={bannerPreview}
+                      alt="Banner preview"
+                      style={{
+                        width: '100%',
+                        maxHeight: '200px',
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        marginTop: '8px',
+                        border: '1px solid #333333',
+                      }}
+                    />
+                  )}
+                  <input
+                    type="text"
+                    value={editForm.banner}
+                    onChange={(e) => setEditForm({ ...editForm, banner: e.target.value })}
+                    placeholder="Or paste image URL"
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      backgroundColor: '#262626',
+                      border: '1px solid #333333',
+                      color: '#ffffff',
+                      borderRadius: '8px',
+                      outline: 'none',
+                      marginTop: bannerPreview ? '8px' : '0',
+                    }}
+                  />
+                </div>
               </div>
 
               <div>

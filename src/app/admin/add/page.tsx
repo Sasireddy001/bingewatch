@@ -28,6 +28,10 @@ export default function AddItem() {
     watchHistory: [] as any[],
   });
   const [isSearching, setIsSearching] = useState(false);
+  const [isUploadingPoster, setIsUploadingPoster] = useState(false);
+  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [posterPreview, setPosterPreview] = useState('');
+  const [bannerPreview, setBannerPreview] = useState('');
 
   const handleSearchTMDB = async () => {
     if (!formData.title) return;
@@ -105,8 +109,72 @@ export default function AddItem() {
         collections: [],
         watchHistory: [],
       });
+      setPosterPreview('');
+      setBannerPreview('');
     } catch (error) {
       alert('Failed to add item');
+    }
+  };
+
+  const handlePosterUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPoster(true);
+    try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+      formDataUpload.append('type', 'poster');
+
+      const response = await fetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setFormData({ ...formData, poster: data.url });
+        setPosterPreview(data.url);
+      } else {
+        alert('Failed to upload image: ' + (data.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Failed to upload poster:', error);
+      alert('Failed to upload poster');
+    } finally {
+      setIsUploadingPoster(false);
+    }
+  };
+
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingBanner(true);
+    try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+      formDataUpload.append('type', 'banner');
+
+      const response = await fetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setFormData({ ...formData, banner: data.url });
+        setBannerPreview(data.url);
+      } else {
+        alert('Failed to upload image: ' + (data.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Failed to upload banner:', error);
+      alert('Failed to upload banner');
+    } finally {
+      setIsUploadingBanner(false);
     }
   };
 
@@ -205,46 +273,112 @@ export default function AddItem() {
           </div>
         </div>
 
-        <div>
-          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
-            Poster URL
-          </label>
-          <input
-            type="text"
-            value={formData.poster}
-            onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
-            placeholder="https://example.com/poster.jpg"
-            style={{
-              width: '100%',
-              padding: '12px',
-              backgroundColor: '#262626',
-              border: '1px solid #333333',
-              color: '#ffffff',
-              borderRadius: '8px',
-              outline: 'none',
-            }}
-          />
-        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Poster
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handlePosterUpload}
+              disabled={isUploadingPoster}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+                cursor: isUploadingPoster ? 'not-allowed' : 'pointer',
+              }}
+            />
+            {isUploadingPoster && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px' }}>Uploading...</div>}
+            {posterPreview && (
+              <img
+                src={posterPreview}
+                alt="Poster preview"
+                style={{
+                  width: '100%',
+                  maxHeight: '200px',
+                  objectFit: 'cover',
+                  borderRadius: '8px',
+                  marginTop: '8px',
+                  border: '1px solid #333333',
+                }}
+              />
+            )}
+            <input
+              type="text"
+              value={formData.poster}
+              onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
+              placeholder="Or paste image URL"
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+                marginTop: posterPreview ? '8px' : '0',
+              }}
+            />
+          </div>
 
-        <div>
-          <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
-            Banner URL
-          </label>
-          <input
-            type="text"
-            value={formData.banner}
-            onChange={(e) => setFormData({ ...formData, banner: e.target.value })}
-            placeholder="https://example.com/banner.jpg"
-            style={{
-              width: '100%',
-              padding: '12px',
-              backgroundColor: '#262626',
-              border: '1px solid #333333',
-              color: '#ffffff',
-              borderRadius: '8px',
-              outline: 'none',
-            }}
-          />
+          <div>
+            <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+              Banner
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleBannerUpload}
+              disabled={isUploadingBanner}
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+                cursor: isUploadingBanner ? 'not-allowed' : 'pointer',
+              }}
+            />
+            {isUploadingBanner && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px' }}>Uploading...</div>}
+            {bannerPreview && (
+              <img
+                src={bannerPreview}
+                alt="Banner preview"
+                style={{
+                  width: '100%',
+                  maxHeight: '200px',
+                  objectFit: 'cover',
+                  borderRadius: '8px',
+                  marginTop: '8px',
+                  border: '1px solid #333333',
+                }}
+              />
+            )}
+            <input
+              type="text"
+              value={formData.banner}
+              onChange={(e) => setFormData({ ...formData, banner: e.target.value })}
+              placeholder="Or paste image URL"
+              style={{
+                width: '100%',
+                padding: '12px',
+                backgroundColor: '#262626',
+                border: '1px solid #333333',
+                color: '#ffffff',
+                borderRadius: '8px',
+                outline: 'none',
+                marginTop: bannerPreview ? '8px' : '0',
+              }}
+            />
+          </div>
         </div>
 
         <div>
