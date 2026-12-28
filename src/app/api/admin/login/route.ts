@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createSession, cleanupExpiredSessions } from '@/lib/session';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_AUTH_PASSWORD || process.env.ADMIN_PASSWORD;
+const ADMIN_PASSWORD = process.env.ADMIN_AUTH_PASSWORD;
 
 export async function POST(request: Request) {
   try {

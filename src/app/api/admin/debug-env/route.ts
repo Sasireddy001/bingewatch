@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     vercelEnv: process.env.VERCEL_ENV,
     nodeEnv: process.env.NODE_ENV,
     adminVariables: adminVars,
-    allEnvKeys: Object.keys(process.env).filter(k => k.includes('ADMIN') || k.includes('PASSWORD') || k.includes('PASS'))
+    allEnvKeys: Object.keys(process.env).filter(k => k.includes('ADMIN') || k.includes('PASSWORD') || k.includes('PASS')),
+    recommended: 'Use ADMIN_AUTH_PASSWORD instead of ADMIN_PASSWORD'
   });
 }
