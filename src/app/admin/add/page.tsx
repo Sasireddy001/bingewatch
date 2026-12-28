@@ -79,7 +79,7 @@ export default function AddItem() {
       }
     } catch (error) {
       console.error('Failed to search TMDB:', error);
-      alert('Failed to search TMDB. Please fill in the form manually.');
+      alert('Failed to search TMDB. Please ensure NEXT_PUBLIC_TMDB_API_KEY is set in your environment variables, or fill in the form manually.');
     } finally {
       setIsSearching(false);
     }
