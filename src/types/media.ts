@@ -188,7 +188,9 @@ export interface MediaItem {
   // Movie/Series/Anime-specific fields for catalog use
   director?: string;
   creator?: string; // For anime creators
-  
+  numberOfSeasons?: number; // For series
+  numberOfEpisodes?: number; // For series and anime
+
   createdAt: Date;
   updatedAt: Date;
 }

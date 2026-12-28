@@ -77,6 +77,10 @@ export default function SeriesPage() {
           return a.title.localeCompare(b.title);
         case 'title-desc':
           return b.title.localeCompare(a.title);
+        case 'episodes-desc':
+          return (b.numberOfEpisodes || 0) - (a.numberOfEpisodes || 0);
+        case 'episodes-asc':
+          return (a.numberOfEpisodes || 0) - (b.numberOfEpisodes || 0);
         default:
           return 0;
       }
@@ -173,6 +177,8 @@ export default function SeriesPage() {
               >
                 <option value="year-desc">Year (Newest First)</option>
                 <option value="year-asc">Year (Oldest First)</option>
+                <option value="episodes-desc">Episodes (Most First)</option>
+                <option value="episodes-asc">Episodes (Fewest First)</option>
                 <option value="rating-desc">Rating (Highest First)</option>
                 <option value="rating-asc">Rating (Lowest First)</option>
                 <option value="title-asc">Title (A-Z)</option>
