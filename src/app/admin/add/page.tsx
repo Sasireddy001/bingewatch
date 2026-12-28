@@ -28,6 +28,8 @@ export default function AddItem() {
     tags: [] as string[],
     collections: [] as string[],
     watchHistory: [] as any[],
+    numberOfSeasons: 0,
+    numberOfEpisodes: 0,
   });
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -89,6 +91,7 @@ export default function AddItem() {
             releaseYear: details.year || formData.releaseYear,
             runtime: details.duration ? parseInt(details.duration) || 0 : 0,
             language: 'Japanese',
+            numberOfEpisodes: details.episodes || 0,
           });
         }
       } else if (formData.type === 'movie') {
@@ -119,6 +122,8 @@ export default function AddItem() {
             releaseYear: details.first_air_date?.split('-')[0] ? parseInt(details.first_air_date.split('-')[0]) : formData.releaseYear,
             runtime: details.episode_run_time?.[0] || 0,
             language: details.original_language || 'English',
+            numberOfSeasons: details.number_of_seasons || 0,
+            numberOfEpisodes: details.number_of_episodes || 0,
           });
         }
       }
@@ -178,6 +183,8 @@ export default function AddItem() {
         tags: [],
         collections: [],
         watchHistory: [],
+        numberOfSeasons: 0,
+        numberOfEpisodes: 0,
       });
       setPosterPreview('');
       setBannerPreview('');
@@ -527,6 +534,58 @@ export default function AddItem() {
                 }}
               />
             </div>
+
+            {(formData.type === 'series' || formData.type === 'anime') && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                {formData.type === 'series' && (
+                  <div>
+                    <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
+                      Number of Seasons
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.numberOfSeasons}
+                      onChange={(e) => setFormData({ ...formData, numberOfSeasons: parseInt(e.target.value) || 0 })}
+                      placeholder="1"
+                      style={{
+                        width: '100%',
+                        padding: '12px',
+                        backgroundColor: '#262626',
+                        border: '1px solid #333333',
+                        color: '#ffffff',
+                        borderRadius: '8px',
+                        outline: 'none',
+                        fontSize: '14px',
+                        fontFamily: 'Inter, sans-serif',
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
+                    Number of Episodes
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.numberOfEpisodes}
+                    onChange={(e) => setFormData({ ...formData, numberOfEpisodes: parseInt(e.target.value) || 0 })}
+                    placeholder="10"
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      backgroundColor: '#262626',
+                      border: '1px solid #333333',
+                      color: '#ffffff',
+                      borderRadius: '8px',
+                      outline: 'none',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Conditional fields for Movies/Series/Anime */}
@@ -928,6 +987,8 @@ export default function AddItem() {
                 tags: [],
                 collections: [],
                 watchHistory: [],
+                numberOfSeasons: 0,
+                numberOfEpisodes: 0,
               });
               setPosterPreview('');
               setBannerPreview('');

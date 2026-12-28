@@ -26,6 +26,22 @@ export async function GET(request: NextRequest) {
     }
 
     const data = await response.json();
+
+    // Filter results to ensure they match the correct media type
+    // TMDB sometimes returns movies in TV search results (e.g., "Game of Thrones: Last Watch")
+    // The search/tv endpoint should only return TV shows, but we filter to be safe
+    if (data.results && type === 'tv') {
+      data.results = data.results.filter((item: any) => {
+        // Filter out movies and keep only TV shows
+        return item.media_type !== 'movie';
+      });
+    } else if (data.results && type === 'movie') {
+      data.results = data.results.filter((item: any) => {
+        // Filter out TV shows and keep only movies
+        return item.media_type !== 'tv';
+      });
+    }
+
     return NextResponse.json(data);
   } catch (error) {
     console.error('TMDB search API error:', error);
