@@ -430,7 +430,7 @@ export default function MediaLibrary() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
                     Poster
                   </label>
                   <input
@@ -447,9 +447,11 @@ export default function MediaLibrary() {
                       borderRadius: '8px',
                       outline: 'none',
                       cursor: isUploadingPoster ? 'not-allowed' : 'pointer',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
                     }}
                   />
-                  {isUploadingPoster && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px' }}>Uploading...</div>}
+                  {isUploadingPoster && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Uploading...</div>}
                   {posterPreview && (
                     <img
                       src={posterPreview}
@@ -478,12 +480,14 @@ export default function MediaLibrary() {
                       borderRadius: '8px',
                       outline: 'none',
                       marginTop: posterPreview ? '8px' : '0',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
+                  <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
                     Banner
                   </label>
                   <input
@@ -500,9 +504,11 @@ export default function MediaLibrary() {
                       borderRadius: '8px',
                       outline: 'none',
                       cursor: isUploadingBanner ? 'not-allowed' : 'pointer',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
                     }}
                   />
-                  {isUploadingBanner && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px' }}>Uploading...</div>}
+                  {isUploadingBanner && <div style={{ color: '#a3a3a3', marginTop: '8px', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>Uploading...</div>}
                   {bannerPreview && (
                     <img
                       src={bannerPreview}
@@ -531,6 +537,8 @@ export default function MediaLibrary() {
                       borderRadius: '8px',
                       outline: 'none',
                       marginTop: bannerPreview ? '8px' : '0',
+                      fontSize: '14px',
+                      fontFamily: 'Inter, sans-serif',
                     }}
                   />
                 </div>

@@ -105,10 +105,10 @@ export default function HeroManagement() {
     <div style={{ padding: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '8px' }}>
+          <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '8px', fontFamily: 'Inter, sans-serif' }}>
             Hero Section Management
           </h1>
-          <p style={{ color: '#9ca3af', fontSize: '14px' }}>
+          <p style={{ color: '#9ca3af', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
             Manage items that appear in the hero section on the homepage (max {MAX_HERO_ITEMS} items)
           </p>
         </div>
@@ -123,6 +123,7 @@ export default function HeroManagement() {
             borderRadius: '8px',
             fontWeight: '600',
             fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
             cursor: isSaving || heroItemIds.length === 0 ? 'not-allowed' : 'pointer',
           }}
         >
@@ -132,7 +133,7 @@ export default function HeroManagement() {
 
       {/* Current Hero Items */}
       <div style={{ marginBottom: '32px' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
           Current Hero Items ({heroItemIds.length}/{MAX_HERO_ITEMS})
         </h2>
         {heroItems.length === 0 ? (
@@ -143,11 +144,13 @@ export default function HeroManagement() {
             borderRadius: '12px',
             textAlign: 'center',
             color: '#9ca3af',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
           }}>
             No items in hero section. Add items from the list below.
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
             {heroItems.map((item, index) => (
               <div
                 key={item.id}
@@ -157,6 +160,13 @@ export default function HeroManagement() {
                   borderRadius: '12px',
                   overflow: 'hidden',
                   position: 'relative',
+                  transition: 'border-color 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#3b82f6';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#262626';
                 }}
               >
                 <div style={{ position: 'absolute', top: '8px', left: '8px', zIndex: 10 }}>
@@ -167,6 +177,7 @@ export default function HeroManagement() {
                     color: '#ffffff',
                     fontSize: '12px',
                     fontWeight: '600',
+                    fontFamily: 'Inter, sans-serif',
                   }}>
                     #{index + 1}
                   </div>
@@ -187,6 +198,13 @@ export default function HeroManagement() {
                     justifyContent: 'center',
                     cursor: 'pointer',
                     zIndex: 10,
+                    transition: 'background-color 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 1)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.9)';
                   }}
                 >
                   <X style={{ width: '16px', height: '16px', color: '#ffffff' }} />
@@ -195,12 +213,12 @@ export default function HeroManagement() {
                   <img
                     src={item.poster}
                     alt={item.title}
-                    style={{ width: '100%', height: '150px', objectFit: 'cover' }}
+                    style={{ width: '100%', height: '160px', objectFit: 'cover' }}
                   />
                 ) : (
                   <div style={{
                     width: '100%',
-                    height: '150px',
+                    height: '160px',
                     backgroundColor: '#262626',
                     display: 'flex',
                     alignItems: 'center',
@@ -210,16 +228,16 @@ export default function HeroManagement() {
                   </div>
                 )}
                 <div style={{ padding: '12px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', marginBottom: '4px', fontFamily: 'Inter, sans-serif', lineHeight: '1.4' }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '6px', fontFamily: 'Inter, sans-serif' }}>
                     {item.type} • {item.releaseYear}
                   </div>
                   {item.personalRating && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <Star style={{ width: '12px', height: '12px', color: '#fbbf24', fill: '#fbbf24' }} />
-                      <span style={{ fontSize: '12px', color: '#9ca3af' }}>{item.personalRating}/10</span>
+                      <span style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'Inter, sans-serif' }}>{item.personalRating}/10</span>
                     </div>
                   )}
                 </div>
@@ -231,7 +249,7 @@ export default function HeroManagement() {
 
       {/* Add Items */}
       <div>
-        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
           Add Items to Hero Section
         </h2>
 
@@ -242,13 +260,15 @@ export default function HeroManagement() {
           onChange={(e) => setSearchQuery(e.target.value)}
           style={{
             width: '100%',
-            padding: '12px',
+            padding: '12px 16px',
             marginBottom: '16px',
             backgroundColor: '#262626',
             border: '1px solid #333333',
             color: '#ffffff',
             borderRadius: '8px',
             outline: 'none',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
           }}
         />
 
@@ -259,11 +279,13 @@ export default function HeroManagement() {
             borderRadius: '12px',
             textAlign: 'center',
             color: '#9ca3af',
+            fontSize: '14px',
+            fontFamily: 'Inter, sans-serif',
           }}>
             {searchQuery ? 'No items match your search' : 'All items are already in the hero section'}
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
             {availableItems.slice(0, 20).map((item) => (
               <div
                 key={item.id}
@@ -272,18 +294,25 @@ export default function HeroManagement() {
                   border: '1px solid #262626',
                   borderRadius: '12px',
                   overflow: 'hidden',
+                  transition: 'border-color 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#3b82f6';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#262626';
                 }}
               >
                 {item.poster ? (
                   <img
                     src={item.poster}
                     alt={item.title}
-                    style={{ width: '100%', height: '150px', objectFit: 'cover' }}
+                    style={{ width: '100%', height: '160px', objectFit: 'cover' }}
                   />
                 ) : (
                   <div style={{
                     width: '100%',
-                    height: '150px',
+                    height: '160px',
                     backgroundColor: '#262626',
                     display: 'flex',
                     alignItems: 'center',
@@ -293,10 +322,10 @@ export default function HeroManagement() {
                   </div>
                 )}
                 <div style={{ padding: '12px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', marginBottom: '4px', fontFamily: 'Inter, sans-serif', lineHeight: '1.4' }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '12px', fontFamily: 'Inter, sans-serif' }}>
                     {item.type} • {item.releaseYear}
                   </div>
                   <button
@@ -304,18 +333,30 @@ export default function HeroManagement() {
                     disabled={heroItemIds.length >= MAX_HERO_ITEMS}
                     style={{
                       width: '100%',
-                      padding: '8px',
+                      padding: '10px',
                       backgroundColor: heroItemIds.length >= MAX_HERO_ITEMS ? '#1e293b' : '#3b82f6',
                       color: '#ffffff',
                       border: 'none',
                       borderRadius: '6px',
                       fontWeight: '600',
                       fontSize: '13px',
+                      fontFamily: 'Inter, sans-serif',
                       cursor: heroItemIds.length >= MAX_HERO_ITEMS ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '4px',
+                      gap: '6px',
+                      transition: 'background-color 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (heroItemIds.length < MAX_HERO_ITEMS) {
+                        e.currentTarget.style.backgroundColor = '#2563eb';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (heroItemIds.length < MAX_HERO_ITEMS) {
+                        e.currentTarget.style.backgroundColor = '#3b82f6';
+                      }
                     }}
                   >
                     <Plus style={{ width: '14px', height: '14px' }} />
