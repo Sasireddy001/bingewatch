@@ -185,11 +185,25 @@ export default function MediaLibrary() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '8px' }}>
-        Media Library
-      </h1>
-      <p style={{ color: '#9ca3af', marginBottom: '24px' }}>
+    <>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .library-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .edit-form-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .image-upload-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+      <div style={{ padding: '24px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '8px' }}>
+          Media Library
+        </h1>
+        <p style={{ color: '#9ca3af', marginBottom: '24px' }}>
         {filteredItems.length} items
       </p>
 
@@ -215,7 +229,7 @@ export default function MediaLibrary() {
           No items found
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+        <div className="library-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
           {filteredItems.map((item) => (
             <div
               key={item.id}
@@ -339,7 +353,7 @@ export default function MediaLibrary() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div className="edit-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
                     Release Year
@@ -428,7 +442,7 @@ export default function MediaLibrary() {
                 </select>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div className="image-upload-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
                     Poster
@@ -602,5 +616,6 @@ export default function MediaLibrary() {
         </div>
       )}
     </div>
+    </>
   );
 }

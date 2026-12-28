@@ -189,10 +189,21 @@ export default function AddItem() {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
-      <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px' }}>
-        Add New Item
-      </h1>
+    <>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .form-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .image-upload-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+      <div style={{ padding: '24px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', marginBottom: '16px' }}>
+          Add New Item
+        </h1>
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '800px' }}>
         <div>
@@ -236,7 +247,7 @@ export default function AddItem() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+        <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
               Type
@@ -283,7 +294,7 @@ export default function AddItem() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+        <div className="image-upload-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600', fontFamily: 'Inter, sans-serif' }}>
               Poster
@@ -440,7 +451,7 @@ export default function AddItem() {
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+        <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
               Category
@@ -482,7 +493,7 @@ export default function AddItem() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+        <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', color: '#ffffff', marginBottom: '8px', fontWeight: '600' }}>
               Runtime (minutes)
@@ -621,5 +632,6 @@ export default function AddItem() {
         </button>
       </form>
     </div>
+    </>
   );
 }
