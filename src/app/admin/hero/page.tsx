@@ -5,7 +5,7 @@ import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 import { X, Plus, GripVertical, Star, Image as ImageIcon } from 'lucide-react';
 
 export default function HeroManagement() {
-  const { items } = useMediaStoreV2();
+  const { items, loadCatalog } = useMediaStoreV2();
   const [heroItemIds, setHeroItemIds] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -13,6 +13,11 @@ export default function HeroManagement() {
   const [isLoading, setIsLoading] = useState(false);
 
   const MAX_HERO_ITEMS = 8;
+
+  // Load catalog on mount
+  useEffect(() => {
+    loadCatalog();
+  }, [loadCatalog]);
 
   // Fetch hero items on load
   useEffect(() => {

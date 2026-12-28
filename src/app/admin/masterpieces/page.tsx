@@ -4,8 +4,13 @@ import { useState, useEffect } from 'react';
 import { useMediaStoreV2 } from '@/store/mediaStoreV2';
 
 export default function MasterpiecesManagement() {
-  const { items, deleteItem, updateItem } = useMediaStoreV2();
+  const { items, deleteItem, updateItem, loadCatalog } = useMediaStoreV2();
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Load catalog on mount
+  useEffect(() => {
+    loadCatalog();
+  }, [loadCatalog]);
 
   const masterpieceItems = items.filter(item =>
     ((item.tags && item.tags.includes('Masterpiece')) ||
@@ -20,7 +25,6 @@ export default function MasterpiecesManagement() {
     console.log('[Masterpieces Admin] Items with Masterpiece tag:', items.filter(i => i.tags?.includes('Masterpiece')).map(i => ({ id: i.id, title: i.title })));
     console.log('[Masterpieces Admin] Items in Masterpieces collection:', items.filter(i => i.collections?.includes('Masterpieces')).map(i => ({ id: i.id, title: i.title })));
     console.log('[Masterpieces Admin] Items with rating >= 9:', items.filter(i => i.personalRating && i.personalRating >= 9).map(i => ({ id: i.id, title: i.title, rating: i.personalRating })));
-    console.log('[Masterpieces Admin] Masterpiece items found:', masterpieceItems.length);
   }, [items]);
 
   const handleDelete = async (id: string) => {
