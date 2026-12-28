@@ -43,18 +43,20 @@ export default function HeroManagement() {
   const fetchHeroItems = async () => {
     setIsLoading(true);
     try {
+      console.log('[Hero] Fetching hero items from API...');
       const response = await fetch('/api/admin/hero');
+      console.log('[Hero] API response status:', response.status);
       if (!response.ok) {
         console.error('Failed to fetch hero items:', response.statusText);
         return;
       }
       const data = await response.json();
+      console.log('[Hero] API response data:', data);
       if (data.heroItems && Array.isArray(data.heroItems)) {
         setHeroItemIds(data.heroItems);
         console.log('[Hero] Loaded hero item IDs:', data.heroItems);
-        console.log('[Hero] Available items:', items.map(i => ({ id: i.id, title: i.title })));
       } else {
-        console.warn('Invalid hero items data received');
+        console.warn('Invalid hero items data received:', data);
       }
     } catch (error) {
       console.error('Failed to fetch hero items:', error);
@@ -66,18 +68,22 @@ export default function HeroManagement() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
+      console.log('[Hero] Saving hero items:', heroItemIds);
       const response = await fetch('/api/admin/hero', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ heroItems: heroItemIds }),
       });
 
+      console.log('[Hero] Save response status:', response.status);
       if (!response.ok) {
         const errorData = await response.json();
+        console.error('[Hero] Save error:', errorData);
         throw new Error(errorData.error || 'Failed to update hero section');
       }
 
       const data = await response.json();
+      console.log('[Hero] Save response data:', data);
       if (data.success) {
         alert('Hero section updated successfully!');
       } else {
