@@ -29,6 +29,12 @@ export default function HeroManagement() {
     setAvailableItems(filtered);
   }, [items, heroItemIds, searchQuery]);
 
+  // Debug: Log hero items when they change
+  useEffect(() => {
+    const heroItems = items.filter(item => heroItemIds.includes(item.id));
+    console.log('[Hero] Hero items filtered:', heroItems.length, heroItems.map(i => ({ id: i.id, title: i.title })));
+  }, [heroItemIds, items]);
+
   const fetchHeroItems = async () => {
     setIsLoading(true);
     try {
@@ -40,7 +46,8 @@ export default function HeroManagement() {
       const data = await response.json();
       if (data.heroItems && Array.isArray(data.heroItems)) {
         setHeroItemIds(data.heroItems);
-        console.log('[Hero] Loaded hero items:', data.heroItems);
+        console.log('[Hero] Loaded hero item IDs:', data.heroItems);
+        console.log('[Hero] Available items:', items.map(i => ({ id: i.id, title: i.title })));
       } else {
         console.warn('Invalid hero items data received');
       }
@@ -92,6 +99,12 @@ export default function HeroManagement() {
   };
 
   const heroItems = items.filter(item => heroItemIds.includes(item.id));
+
+  // Also track items that couldn't be found (for debugging)
+  const missingHeroItems = heroItemIds.filter(id => !items.find(item => item.id === id));
+  if (missingHeroItems.length > 0) {
+    console.warn('[Hero] Could not find items with IDs:', missingHeroItems);
+  }
 
   if (isLoading) {
     return (
@@ -152,6 +165,20 @@ export default function HeroManagement() {
           <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#ffffff', marginBottom: '16px', fontFamily: 'Inter, sans-serif' }}>
             Current Hero Items ({heroItemIds.length}/{MAX_HERO_ITEMS})
           </h2>
+          {missingHeroItems.length > 0 && (
+            <div style={{
+              padding: '12px',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              borderRadius: '8px',
+              marginBottom: '16px',
+              color: '#ef4444',
+              fontSize: '12px',
+              fontFamily: 'Inter, sans-serif',
+            }}>
+              Warning: {missingHeroItems.length} item(s) could not be found in your library. IDs: {missingHeroItems.join(', ')}
+            </div>
+          )}
           {heroItems.length === 0 ? (
             <div style={{
               padding: '48px',
