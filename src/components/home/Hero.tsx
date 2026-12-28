@@ -10,12 +10,33 @@ import Link from 'next/link';
 export default function Hero() {
   const { items, toggleFavorite } = useMediaStore();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [heroItemIds, setHeroItemIds] = useState<string[]>([]);
 
-  // Use actual items from store, filter for high-rated items (exclude music and games)
-  const featuredItems = items
-    .filter(item => item.type !== 'music' && item.type !== 'game' && item.personalRating && item.personalRating >= 9)
-    .sort((a, b) => (b.personalRating || 0) - (a.personalRating || 0))
-    .slice(0, 4);
+  // Fetch hero item IDs from API
+  useEffect(() => {
+    fetch('/api/admin/hero')
+      .then(res => res.json())
+      .then(data => {
+        if (data.heroItems) {
+          setHeroItemIds(data.heroItems);
+        }
+      })
+      .catch(error => {
+        console.error('Failed to fetch hero items:', error);
+      });
+  }, []);
+
+  // Use managed hero items if available, otherwise fallback to auto-selection
+  let featuredItems;
+  if (heroItemIds.length > 0) {
+    featuredItems = items.filter(item => heroItemIds.includes(item.id));
+  } else {
+    // Fallback to auto-selection (exclude music and games, rating >= 9)
+    featuredItems = items
+      .filter(item => item.type !== 'music' && item.type !== 'game' && item.personalRating && item.personalRating >= 9)
+      .sort((a, b) => (b.personalRating || 0) - (a.personalRating || 0))
+      .slice(0, 4);
+  }
 
   useEffect(() => {
     if (featuredItems.length > 1) {

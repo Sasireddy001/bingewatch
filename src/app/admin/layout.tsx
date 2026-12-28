@@ -9,6 +9,7 @@ const navItems = [
   { label: 'Overview', href: '/admin/overview' },
   { label: 'Media Library', href: '/admin/library' },
   { label: 'Add Item', href: '/admin/add' },
+  { label: 'Hero Section', href: '/admin/hero' },
   { label: 'Bulk Import', href: '/admin/bulk-import' },
   { label: 'Collections', href: '/admin/collections' },
   { label: 'Favorites', href: '/admin/favorites' },

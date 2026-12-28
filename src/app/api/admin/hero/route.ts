@@ -1,0 +1,80 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { put, list, del } from '@vercel/blob';
+
+export const dynamic = 'force-dynamic';
+
+const HERO_BLOB_KEY = 'admin/hero-items.json';
+const MAX_HERO_ITEMS = 6;
+
+// Get hero items
+export async function GET() {
+  try {
+    const token = process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '';
+    if (!token) {
+      return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
+    }
+
+    // Try to get existing hero items
+    try {
+      const { blobs } = await list({ prefix: HERO_BLOB_KEY, token });
+      if (blobs.length > 0) {
+        const response = await fetch(blobs[0].url);
+        const data = await response.json();
+        return NextResponse.json({ heroItems: data.heroItems || [] });
+      }
+    } catch (error) {
+      // If blob doesn't exist, return empty array
+      console.log('[Hero] No existing hero items found');
+    }
+
+    return NextResponse.json({ heroItems: [] });
+  } catch (error) {
+    console.error('[Hero] Error getting hero items:', error);
+    return NextResponse.json({ error: 'Failed to get hero items' }, { status: 500 });
+  }
+}
+
+// Update hero items
+export async function POST(request: NextRequest) {
+  try {
+    const { heroItems } = await request.json();
+
+    if (!Array.isArray(heroItems)) {
+      return NextResponse.json({ error: 'heroItems must be an array' }, { status: 400 });
+    }
+
+    if (heroItems.length > MAX_HERO_ITEMS) {
+      return NextResponse.json({ error: `Maximum ${MAX_HERO_ITEMS} hero items allowed` }, { status: 400 });
+    }
+
+    const token = process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || '';
+    if (!token) {
+      return NextResponse.json({ error: 'Blob storage not configured' }, { status: 500 });
+    }
+
+    // Delete existing hero blob
+    try {
+      const { blobs } = await list({ prefix: HERO_BLOB_KEY, token });
+      for (const blob of blobs) {
+        await del(blob.pathname, { token });
+      }
+    } catch (error) {
+      // Ignore if no existing blob
+    }
+
+    // Save new hero items
+    const content = JSON.stringify({ heroItems }, null, 2);
+    const blob = new Blob([content], { type: 'application/json' });
+    await put(HERO_BLOB_KEY, blob, {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      token,
+    });
+
+    return NextResponse.json({ success: true, heroItems });
+  } catch (error) {
+    console.error('[Hero] Error updating hero items:', error);
+    return NextResponse.json({ error: 'Failed to update hero items' }, { status: 500 });
+  }
+}
