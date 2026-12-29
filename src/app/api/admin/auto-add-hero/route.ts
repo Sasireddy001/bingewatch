@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { listItems } from '@/lib/postgresStorage';
-import { createClient } from '@vercel/postgres';
+import { neon } from '@neondatabase/serverless';
 
 export const dynamic = 'force-dynamic';
 
 const databaseUrl = process.env.SASI_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
+const sql = databaseUrl ? neon(databaseUrl) : null;
+
 export async function POST(request: NextRequest) {
   try {
-    if (!databaseUrl) {
+    if (!databaseUrl || !sql) {
       return NextResponse.json({ error: 'Postgres not configured' }, { status: 500 });
     }
 
@@ -22,11 +24,8 @@ export async function POST(request: NextRequest) {
     // Take the first 2 items
     const heroItems = allItems.slice(0, 2).map(item => item.id);
 
-    const client = createClient({ connectionString: databaseUrl });
-    await client.connect();
-
     // Initialize hero table
-    await client.sql`
+    await sql`
       CREATE TABLE IF NOT EXISTS hero_items (
         id TEXT PRIMARY KEY,
         hero_items JSONB NOT NULL,
@@ -35,14 +34,13 @@ export async function POST(request: NextRequest) {
     `;
 
     // Save to hero table
-    await client.sql`
+    await sql`
       INSERT INTO hero_items (id, hero_items)
       VALUES ('hero-config', ${JSON.stringify(heroItems)})
       ON CONFLICT (id) DO UPDATE SET
         hero_items = EXCLUDED.hero_items,
         updated_at = CURRENT_TIMESTAMP
     `;
-    await client.end();
 
     return NextResponse.json({
       success: true,

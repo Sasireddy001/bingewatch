@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@vercel/postgres';
+import { neon } from '@neondatabase/serverless';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,18 +7,17 @@ const MAX_HERO_ITEMS = 8;
 
 const databaseUrl = process.env.SASI_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
+const sql = databaseUrl ? neon(databaseUrl) : null;
+
 // Get hero items
 export async function GET() {
   try {
-    if (!databaseUrl) {
+    if (!databaseUrl || !sql) {
       return NextResponse.json({ heroItems: [] });
     }
 
-    const client = createClient({ connectionString: databaseUrl });
-    await client.connect();
-
     // Initialize hero table
-    await client.sql`
+    await sql`
       CREATE TABLE IF NOT EXISTS hero_items (
         id TEXT PRIMARY KEY,
         hero_items JSONB NOT NULL,
@@ -26,11 +25,10 @@ export async function GET() {
       )
     `;
 
-    const result = await client.sql`SELECT hero_items FROM hero_items WHERE id = 'hero-config'`;
-    await client.end();
+    const result = await sql`SELECT hero_items FROM hero_items WHERE id = 'hero-config'`;
 
-    if (result.rows.length > 0) {
-      return NextResponse.json({ heroItems: result.rows[0].hero_items });
+    if (result.length > 0) {
+      return NextResponse.json({ heroItems: result[0].hero_items });
     } else {
       return NextResponse.json({ heroItems: [] });
     }
@@ -53,15 +51,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Maximum ${MAX_HERO_ITEMS} hero items allowed` }, { status: 400 });
     }
 
-    if (!databaseUrl) {
+    if (!databaseUrl || !sql) {
       return NextResponse.json({ error: 'Postgres not configured' }, { status: 500 });
     }
 
-    const client = createClient({ connectionString: databaseUrl });
-    await client.connect();
-
     // Initialize hero table
-    await client.sql`
+    await sql`
       CREATE TABLE IF NOT EXISTS hero_items (
         id TEXT PRIMARY KEY,
         hero_items JSONB NOT NULL,
@@ -70,14 +65,13 @@ export async function POST(request: NextRequest) {
     `;
 
     // Save hero items
-    await client.sql`
+    await sql`
       INSERT INTO hero_items (id, hero_items)
       VALUES ('hero-config', ${JSON.stringify(heroItems)})
       ON CONFLICT (id) DO UPDATE SET
         hero_items = EXCLUDED.hero_items,
         updated_at = CURRENT_TIMESTAMP
     `;
-    await client.end();
 
     return NextResponse.json({ success: true, heroItems });
   } catch (error) {
