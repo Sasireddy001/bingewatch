@@ -10,7 +10,13 @@
 
 import { sql } from '@vercel/postgres';
 
-const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
+// Set POSTGRES_URL from SASIHUB_DATABASE_URL if not set
+// This is required by @vercel/postgres library
+if (!process.env.POSTGRES_URL && process.env.SASIHUB_DATABASE_URL) {
+  process.env.POSTGRES_URL = process.env.SASIHUB_DATABASE_URL;
+}
+
+const databaseUrl = process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
 export function isConfigured(): boolean {
   return !!databaseUrl;
