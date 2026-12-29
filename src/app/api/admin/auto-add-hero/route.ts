@@ -4,7 +4,7 @@ import { createClient } from '@vercel/postgres';
 
 export const dynamic = 'force-dynamic';
 
-const databaseUrl = process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
+const databaseUrl = process.env.SASIHUB_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
 export async function POST(request: NextRequest) {
   try {
