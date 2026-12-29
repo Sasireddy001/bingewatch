@@ -5,12 +5,6 @@ export const dynamic = 'force-dynamic';
 
 const MAX_HERO_ITEMS = 8;
 
-// Set POSTGRES_URL to pooled connection string if not set
-// This is required by @vercel/postgres library
-if (!process.env.POSTGRES_URL && process.env.SASIHUB_DATABASE_URL_POOLED) {
-  process.env.POSTGRES_URL = process.env.SASIHUB_DATABASE_URL_POOLED;
-}
-
 const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
 
 // Get hero items

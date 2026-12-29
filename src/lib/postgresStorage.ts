@@ -10,13 +10,11 @@
 
 import { sql } from '@vercel/postgres';
 
-// Set POSTGRES_URL to pooled connection string if not set
-// This is required by @vercel/postgres library
-if (!process.env.POSTGRES_URL && process.env.SASIHUB_DATABASE_URL_POOLED) {
-  process.env.POSTGRES_URL = process.env.SASIHUB_DATABASE_URL_POOLED;
-}
-
 const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.SASIHUB_DATABASE_URL || process.env.DATABASE_URL;
+
+export function isConfigured(): boolean {
+  return !!databaseUrl;
+}
 
 if (!databaseUrl) {
   console.warn('[PostgresStorage] Vercel Postgres not configured. Storage operations will fail.');
@@ -90,13 +88,6 @@ async function initializeTables(): Promise<void> {
     console.error('[PostgresStorage] Error initializing tables:', error);
     throw error;
   }
-}
-
-/**
- * Check if Postgres is configured
- */
-export function isConfigured(): boolean {
-  return !!databaseUrl;
 }
 
 /**
@@ -187,31 +178,22 @@ export async function deleteItem(id: string): Promise<void> {
 }
 
 /**
- * Store an override
+ * Store override
  */
-export async function storeOverride(id: string, override: any): Promise<void> {
+export async function storeOverride(id: string, data: any): Promise<void> {
   if (!databaseUrl) {
     throw new Error('Vercel Postgres not configured');
   }
 
   try {
     await initializeTables();
-
-    const dataWithVersion = {
-      id,
-      overrides: override,
-      updatedAt: new Date().toISOString(),
-      _version: Date.now(),
-    };
-
     await sql`
       INSERT INTO overrides (id, data)
-      VALUES (${id}, ${JSON.stringify(dataWithVersion)})
+      VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
-    console.log('[PostgresStorage] Successfully stored override:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error storing override:', error);
     throw new Error(`Failed to store override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -219,11 +201,10 @@ export async function storeOverride(id: string, override: any): Promise<void> {
 }
 
 /**
- * Retrieve an override
+ * Retrieve override
  */
 export async function getOverride(id: string): Promise<any | null> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return null;
   }
 
@@ -240,11 +221,10 @@ export async function getOverride(id: string): Promise<any | null> {
 }
 
 /**
- * List all overrides
+ * List overrides
  */
 export async function listOverrides(): Promise<any[]> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return [];
   }
 
@@ -258,7 +238,7 @@ export async function listOverrides(): Promise<any[]> {
 }
 
 /**
- * Delete an override
+ * Delete override
  */
 export async function deleteOverride(id: string): Promise<void> {
   if (!databaseUrl) {
@@ -267,7 +247,6 @@ export async function deleteOverride(id: string): Promise<void> {
 
   try {
     await sql`DELETE FROM overrides WHERE id = ${id}`;
-    console.log('[PostgresStorage] Successfully deleted override:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error deleting override:', error);
     throw new Error(`Failed to delete override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -275,32 +254,22 @@ export async function deleteOverride(id: string): Promise<void> {
 }
 
 /**
- * Store a deletion record (soft delete)
+ * Store deletion record
  */
-export async function storeDeletion(id: string, originalData: any, deletedBy?: string, reason?: string): Promise<void> {
+export async function storeDeletion(id: string, data: any): Promise<void> {
   if (!databaseUrl) {
     throw new Error('Vercel Postgres not configured');
   }
 
   try {
     await initializeTables();
-
-    const content = {
-      id,
-      originalData,
-      deletedAt: new Date().toISOString(),
-      deletedBy,
-      deletionReason: reason,
-    };
-
     await sql`
       INSERT INTO deletions (id, data)
-      VALUES (${id}, ${JSON.stringify(content)})
+      VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
-    console.log('[PostgresStorage] Successfully stored deletion:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error storing deletion:', error);
     throw new Error(`Failed to store deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -308,11 +277,10 @@ export async function storeDeletion(id: string, originalData: any, deletedBy?: s
 }
 
 /**
- * Retrieve a deletion record
+ * Retrieve deletion record
  */
 export async function getDeletion(id: string): Promise<any | null> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return null;
   }
 
@@ -329,11 +297,10 @@ export async function getDeletion(id: string): Promise<any | null> {
 }
 
 /**
- * List all deletion records
+ * List deletions
  */
 export async function listDeletions(): Promise<any[]> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return [];
   }
 
@@ -347,24 +314,23 @@ export async function listDeletions(): Promise<any[]> {
 }
 
 /**
- * Restore a deleted item
+ * Delete deletion record
  */
-export async function restoreItem(id: string): Promise<void> {
+export async function deleteDeletion(id: string): Promise<void> {
   if (!databaseUrl) {
     throw new Error('Vercel Postgres not configured');
   }
 
   try {
     await sql`DELETE FROM deletions WHERE id = ${id}`;
-    console.log('[PostgresStorage] Successfully restored item:', id);
   } catch (error) {
-    console.error('[PostgresStorage] Error restoring item:', error);
-    throw new Error(`Failed to restore item: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    console.error('[PostgresStorage] Error deleting deletion:', error);
+    throw new Error(`Failed to delete deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
 /**
- * Store a collection
+ * Store collection
  */
 export async function storeCollection(id: string, data: any): Promise<void> {
   if (!databaseUrl) {
@@ -373,21 +339,13 @@ export async function storeCollection(id: string, data: any): Promise<void> {
 
   try {
     await initializeTables();
-
-    const dataWithVersion = {
-      ...data,
-      _version: Date.now(),
-      _updatedAt: new Date().toISOString(),
-    };
-
     await sql`
       INSERT INTO collections (id, data)
-      VALUES (${id}, ${JSON.stringify(dataWithVersion)})
+      VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
-    console.log('[PostgresStorage] Successfully stored collection:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error storing collection:', error);
     throw new Error(`Failed to store collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -395,11 +353,10 @@ export async function storeCollection(id: string, data: any): Promise<void> {
 }
 
 /**
- * Retrieve a collection
+ * Retrieve collection
  */
 export async function getCollection(id: string): Promise<any | null> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return null;
   }
 
@@ -416,11 +373,10 @@ export async function getCollection(id: string): Promise<any | null> {
 }
 
 /**
- * List all collections
+ * List collections
  */
 export async function listCollections(): Promise<any[]> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return [];
   }
 
@@ -434,7 +390,7 @@ export async function listCollections(): Promise<any[]> {
 }
 
 /**
- * Delete a collection
+ * Delete collection
  */
 export async function deleteCollection(id: string): Promise<void> {
   if (!databaseUrl) {
@@ -443,7 +399,6 @@ export async function deleteCollection(id: string): Promise<void> {
 
   try {
     await sql`DELETE FROM collections WHERE id = ${id}`;
-    console.log('[PostgresStorage] Successfully deleted collection:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error deleting collection:', error);
     throw new Error(`Failed to delete collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -451,17 +406,15 @@ export async function deleteCollection(id: string): Promise<void> {
 }
 
 /**
- * Store an activity log entry
+ * Store activity
  */
 export async function storeActivity(id: string, data: any): Promise<void> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
-    return;
+    throw new Error('Vercel Postgres not configured');
   }
 
   try {
     await initializeTables();
-
     await sql`
       INSERT INTO activities (id, data)
       VALUES (${id}, ${JSON.stringify(data)})
@@ -471,25 +424,20 @@ export async function storeActivity(id: string, data: any): Promise<void> {
     `;
   } catch (error) {
     console.error('[PostgresStorage] Error storing activity:', error);
-    // Don't throw - activity logging failure shouldn't block operations
+    throw new Error(`Failed to store activity: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
 /**
- * List recent activities
+ * List activities
  */
 export async function listActivities(limit: number = 50): Promise<any[]> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return [];
   }
 
   try {
-    const result = await sql`
-      SELECT data FROM activities
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-    `;
+    const result = await sql`SELECT data FROM activities ORDER BY created_at DESC LIMIT ${limit}`;
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing activities:', error);
@@ -498,57 +446,77 @@ export async function listActivities(limit: number = 50): Promise<any[]> {
 }
 
 /**
- * Create a backup of the entire catalog
+ * Store backup
  */
-export async function createBackup(): Promise<string> {
+export async function storeBackup(id: string, data: any): Promise<void> {
   if (!databaseUrl) {
     throw new Error('Vercel Postgres not configured');
   }
 
   try {
     await initializeTables();
-
-    const timestamp = Date.now();
-    const id = `backup-${timestamp}`;
-
-    const backup = {
-      timestamp,
-      items: await listItems(),
-      overrides: await listOverrides(),
-      deletions: await listDeletions(),
-      collections: await listCollections(),
-    };
-
     await sql`
       INSERT INTO backups (id, data)
-      VALUES (${id}, ${JSON.stringify(backup)})
+      VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
-
-    console.log('[PostgresStorage] Successfully created backup:', id);
-    return id;
   } catch (error) {
-    console.error('[PostgresStorage] Error creating backup:', error);
-    throw new Error(`Failed to create backup: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    console.error('[PostgresStorage] Error storing backup:', error);
+    throw new Error(`Failed to store backup: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
 /**
- * List all backups
+ * Retrieve backup
+ */
+export async function getBackup(id: string): Promise<any | null> {
+  if (!databaseUrl) {
+    return null;
+  }
+
+  try {
+    const result = await sql`SELECT data FROM backups WHERE id = ${id}`;
+    if (result.rows.length === 0) {
+      return null;
+    }
+    return result.rows[0].data;
+  } catch (error) {
+    console.error('[PostgresStorage] Error retrieving backup:', error);
+    return null;
+  }
+}
+
+/**
+ * List backups
  */
 export async function listBackups(): Promise<any[]> {
   if (!databaseUrl) {
-    console.warn('[PostgresStorage] Vercel Postgres not configured');
     return [];
   }
 
   try {
-    const result = await sql`SELECT data FROM backups ORDER BY created_at DESC`;
+    const result = await sql`SELECT data FROM backups`;
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing backups:', error);
     return [];
+  }
+}
+
+/**
+ * Delete backup
+ */
+export async function deleteBackup(id: string): Promise<void> {
+  if (!databaseUrl) {
+    throw new Error('Vercel Postgres not configured');
+  }
+
+  try {
+    await sql`DELETE FROM backups WHERE id = ${id}`;
+  } catch (error) {
+    console.error('[PostgresStorage] Error deleting backup:', error);
+    throw new Error(`Failed to delete backup: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }

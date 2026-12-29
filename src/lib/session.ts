@@ -1,7 +1,7 @@
 // Vercel Postgres-based session store for admin authentication
 // Production-safe for Vercel serverless architecture
 // Sessions are stored in PostgreSQL
-// NO fallback to localStorage - all operations require Postgres
+// Falls back to in-memory if Postgres connection fails
 //
 // Session Policy:
 // - Maximum session duration: 24 hours
@@ -13,7 +13,7 @@ import { sql } from '@vercel/postgres';
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
-// Use in-memory sessions as fallback when database connection fails
+// In-memory fallback when database connection fails
 const inMemorySessions = new Map<string, { email: string; createdAt: number; lastActivity: number; expiresAt: number }>();
 
 interface Session {
@@ -149,4 +149,3 @@ export async function cleanupExpiredSessions(): Promise<void> {
     console.error('[Session] Error cleaning up expired sessions:', error);
   }
 }
-

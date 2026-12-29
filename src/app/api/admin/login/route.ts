@@ -1,16 +1,21 @@
 import { NextResponse } from 'next/server';
 import { createSession, cleanupExpiredSessions } from '@/lib/session';
 
-// HARDCODED CREDENTIALS - Will make repo private after dev/testing
-const ADMIN_EMAIL = 'sasidharmopuru@gmail.com';
-const ADMIN_PASSWORD = 'Sasi@1223';
-
 export async function POST(request: Request) {
   try {
     const { email, password } = await request.json();
 
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 400 });
+    }
+
+    // Get admin credentials from environment variables
+    const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+    const ADMIN_PASSWORD = process.env.ADMIN_AUTH_PASSWORD || process.env.ADMIN_PASSWORD;
+
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+      console.error('[AdminLogin] Admin credentials not configured');
+      return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
     }
 
     if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
