@@ -13,7 +13,7 @@ import { neon } from '@neondatabase/serverless';
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
-const databaseUrl = process.env.SASI_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
+const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.SASI_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL;
 
 // Create Neon SQL client (HTTP-based, no connection management needed)
 const sql = databaseUrl ? neon(databaseUrl) : null;
