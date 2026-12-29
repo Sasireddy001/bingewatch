@@ -8,9 +8,9 @@
  * Only for server-side API routes - never import in client components.
  */
 
-import { sql } from '@vercel/postgres';
+import { createClient } from '@vercel/postgres';
 
-const databaseUrl = process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
+const databaseUrl = process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
 export function isConfigured(): boolean {
   return !!databaseUrl;
@@ -28,8 +28,10 @@ async function initializeTables(): Promise<void> {
     throw new Error('Vercel Postgres not configured');
   }
 
+  const client = createClient({ connectionString: databaseUrl });
   try {
-    await sql`
+    await client.connect();
+    await client.sql`
       CREATE TABLE IF NOT EXISTS media_items (
         id TEXT PRIMARY KEY,
         data JSONB NOT NULL,
@@ -38,7 +40,7 @@ async function initializeTables(): Promise<void> {
       )
     `;
 
-    await sql`
+    await client.sql`
       CREATE TABLE IF NOT EXISTS overrides (
         id TEXT PRIMARY KEY,
         data JSONB NOT NULL,
@@ -47,7 +49,7 @@ async function initializeTables(): Promise<void> {
       )
     `;
 
-    await sql`
+    await client.sql`
       CREATE TABLE IF NOT EXISTS deletions (
         id TEXT PRIMARY KEY,
         data JSONB NOT NULL,
@@ -56,7 +58,7 @@ async function initializeTables(): Promise<void> {
       )
     `;
 
-    await sql`
+    await client.sql`
       CREATE TABLE IF NOT EXISTS collections (
         id TEXT PRIMARY KEY,
         data JSONB NOT NULL,
@@ -65,7 +67,7 @@ async function initializeTables(): Promise<void> {
       )
     `;
 
-    await sql`
+    await client.sql`
       CREATE TABLE IF NOT EXISTS activities (
         id TEXT PRIMARY KEY,
         data JSONB NOT NULL,
@@ -74,7 +76,7 @@ async function initializeTables(): Promise<void> {
       )
     `;
 
-    await sql`
+    await client.sql`
       CREATE TABLE IF NOT EXISTS backups (
         id TEXT PRIMARY KEY,
         data JSONB NOT NULL,
@@ -82,10 +84,11 @@ async function initializeTables(): Promise<void> {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `;
-
+    await client.end();
     console.log('[PostgresStorage] Tables initialized successfully');
   } catch (error) {
     console.error('[PostgresStorage] Error initializing tables:', error);
+    await client.end();
     throw error;
   }
 }
@@ -107,13 +110,16 @@ export async function storeItem(id: string, data: any): Promise<void> {
       _updatedAt: new Date().toISOString(),
     };
 
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       INSERT INTO media_items (id, data)
       VALUES (${id}, ${JSON.stringify(dataWithVersion)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
+    await client.end();
     console.log('[PostgresStorage] Successfully stored item:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error storing item:', error);
@@ -131,7 +137,10 @@ export async function getItem(id: string): Promise<any | null> {
   }
 
   try {
-    const result = await sql`SELECT data FROM media_items WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM media_items WHERE id = ${id}`;
+    await client.end();
     if (result.rows.length === 0) {
       return null;
     }
@@ -152,7 +161,10 @@ export async function listItems(): Promise<any[]> {
   }
 
   try {
-    const result = await sql`SELECT data FROM media_items`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM media_items`;
+    await client.end();
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing items:', error);
@@ -169,7 +181,10 @@ export async function deleteItem(id: string): Promise<void> {
   }
 
   try {
-    await sql`DELETE FROM media_items WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`DELETE FROM media_items WHERE id = ${id}`;
+    await client.end();
     console.log('[PostgresStorage] Successfully deleted item:', id);
   } catch (error) {
     console.error('[PostgresStorage] Error deleting item:', error);
@@ -187,13 +202,16 @@ export async function storeOverride(id: string, data: any): Promise<void> {
 
   try {
     await initializeTables();
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       INSERT INTO overrides (id, data)
       VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error storing override:', error);
     throw new Error(`Failed to store override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -209,7 +227,10 @@ export async function getOverride(id: string): Promise<any | null> {
   }
 
   try {
-    const result = await sql`SELECT data FROM overrides WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM overrides WHERE id = ${id}`;
+    await client.end();
     if (result.rows.length === 0) {
       return null;
     }
@@ -229,7 +250,10 @@ export async function listOverrides(): Promise<any[]> {
   }
 
   try {
-    const result = await sql`SELECT data FROM overrides`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM overrides`;
+    await client.end();
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing overrides:', error);
@@ -246,7 +270,10 @@ export async function deleteOverride(id: string): Promise<void> {
   }
 
   try {
-    await sql`DELETE FROM overrides WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`DELETE FROM overrides WHERE id = ${id}`;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error deleting override:', error);
     throw new Error(`Failed to delete override: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -263,13 +290,16 @@ export async function storeDeletion(id: string, data: any): Promise<void> {
 
   try {
     await initializeTables();
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       INSERT INTO deletions (id, data)
       VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error storing deletion:', error);
     throw new Error(`Failed to store deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -285,7 +315,10 @@ export async function getDeletion(id: string): Promise<any | null> {
   }
 
   try {
-    const result = await sql`SELECT data FROM deletions WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM deletions WHERE id = ${id}`;
+    await client.end();
     if (result.rows.length === 0) {
       return null;
     }
@@ -305,7 +338,10 @@ export async function listDeletions(): Promise<any[]> {
   }
 
   try {
-    const result = await sql`SELECT data FROM deletions`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM deletions`;
+    await client.end();
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing deletions:', error);
@@ -322,7 +358,10 @@ export async function deleteDeletion(id: string): Promise<void> {
   }
 
   try {
-    await sql`DELETE FROM deletions WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`DELETE FROM deletions WHERE id = ${id}`;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error deleting deletion:', error);
     throw new Error(`Failed to delete deletion: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -339,13 +378,16 @@ export async function storeCollection(id: string, data: any): Promise<void> {
 
   try {
     await initializeTables();
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       INSERT INTO collections (id, data)
       VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error storing collection:', error);
     throw new Error(`Failed to store collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -361,7 +403,10 @@ export async function getCollection(id: string): Promise<any | null> {
   }
 
   try {
-    const result = await sql`SELECT data FROM collections WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM collections WHERE id = ${id}`;
+    await client.end();
     if (result.rows.length === 0) {
       return null;
     }
@@ -381,7 +426,10 @@ export async function listCollections(): Promise<any[]> {
   }
 
   try {
-    const result = await sql`SELECT data FROM collections`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM collections`;
+    await client.end();
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing collections:', error);
@@ -398,7 +446,10 @@ export async function deleteCollection(id: string): Promise<void> {
   }
 
   try {
-    await sql`DELETE FROM collections WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`DELETE FROM collections WHERE id = ${id}`;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error deleting collection:', error);
     throw new Error(`Failed to delete collection: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -415,13 +466,16 @@ export async function storeActivity(id: string, data: any): Promise<void> {
 
   try {
     await initializeTables();
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       INSERT INTO activities (id, data)
       VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error storing activity:', error);
     throw new Error(`Failed to store activity: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -437,7 +491,10 @@ export async function listActivities(limit: number = 50): Promise<any[]> {
   }
 
   try {
-    const result = await sql`SELECT data FROM activities ORDER BY created_at DESC LIMIT ${limit}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM activities ORDER BY created_at DESC LIMIT ${limit}`;
+    await client.end();
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing activities:', error);
@@ -455,13 +512,16 @@ export async function storeBackup(id: string, data: any): Promise<void> {
 
   try {
     await initializeTables();
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       INSERT INTO backups (id, data)
       VALUES (${id}, ${JSON.stringify(data)})
       ON CONFLICT (id) DO UPDATE SET
         data = EXCLUDED.data,
         updated_at = CURRENT_TIMESTAMP
     `;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error storing backup:', error);
     throw new Error(`Failed to store backup: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -477,7 +537,10 @@ export async function getBackup(id: string): Promise<any | null> {
   }
 
   try {
-    const result = await sql`SELECT data FROM backups WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM backups WHERE id = ${id}`;
+    await client.end();
     if (result.rows.length === 0) {
       return null;
     }
@@ -497,7 +560,10 @@ export async function listBackups(): Promise<any[]> {
   }
 
   try {
-    const result = await sql`SELECT data FROM backups`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`SELECT data FROM backups`;
+    await client.end();
     return result.rows.map(row => row.data);
   } catch (error) {
     console.error('[PostgresStorage] Error listing backups:', error);
@@ -514,7 +580,10 @@ export async function deleteBackup(id: string): Promise<void> {
   }
 
   try {
-    await sql`DELETE FROM backups WHERE id = ${id}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`DELETE FROM backups WHERE id = ${id}`;
+    await client.end();
   } catch (error) {
     console.error('[PostgresStorage] Error deleting backup:', error);
     throw new Error(`Failed to delete backup: ${error instanceof Error ? error.message : 'Unknown error'}`);

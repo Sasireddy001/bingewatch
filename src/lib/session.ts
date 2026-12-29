@@ -8,10 +8,12 @@
 // - Inactivity timeout: 30 minutes (session expires if no activity for 30 minutes)
 // - Automatic cleanup on each validation
 
-import { sql } from '@vercel/postgres';
+import { createClient } from '@vercel/postgres';
 
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
+
+const databaseUrl = process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
 // In-memory fallback when database connection fails
 const inMemorySessions = new Map<string, { email: string; createdAt: number; lastActivity: number; expiresAt: number }>();
@@ -35,7 +37,9 @@ export async function createSession(email: string): Promise<string> {
 
   // Try Postgres first, fall back to in-memory
   try {
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       CREATE TABLE IF NOT EXISTS sessions (
         token TEXT PRIMARY KEY,
         email TEXT NOT NULL,
@@ -45,10 +49,11 @@ export async function createSession(email: string): Promise<string> {
       )
     `;
 
-    await sql`
+    await client.sql`
       INSERT INTO sessions (token, email, created_at, last_activity, expires_at)
       VALUES (${token}, ${email}, ${createdAt}, ${createdAt}, ${expiresAt})
     `;
+    await client.end();
     console.log('[Session] Created Postgres session:', token);
   } catch (error) {
     console.warn('[Session] Postgres failed, using in-memory session:', error);
@@ -79,12 +84,15 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 
   // Try Postgres
   try {
-    const result = await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    const result = await client.sql`
       SELECT email, last_activity, expires_at FROM sessions
       WHERE token = ${token}
     `;
 
     if (result.rows.length === 0) {
+      await client.end();
       return { valid: false };
     }
 
@@ -93,23 +101,26 @@ export async function validateSession(token: string): Promise<{ valid: boolean; 
 
     // Check if session is expired (max duration)
     if (now > session.expires_at) {
-      await sql`DELETE FROM sessions WHERE token = ${token}`;
+      await client.sql`DELETE FROM sessions WHERE token = ${token}`;
+      await client.end();
       return { valid: false };
     }
 
     // Check if session has been inactive for too long
     const inactivityDuration = now - session.last_activity;
     if (inactivityDuration > INACTIVITY_TIMEOUT) {
-      await sql`DELETE FROM sessions WHERE token = ${token}`;
+      await client.sql`DELETE FROM sessions WHERE token = ${token}`;
+      await client.end();
       return { valid: false };
     }
 
     // Update last activity on successful validation
-    await sql`
+    await client.sql`
       UPDATE sessions
       SET last_activity = ${now}
       WHERE token = ${token}
     `;
+    await client.end();
 
     return { valid: true, email: session.email };
   } catch (error) {
@@ -123,7 +134,10 @@ export async function deleteSession(token: string): Promise<void> {
   inMemorySessions.delete(token);
 
   try {
-    await sql`DELETE FROM sessions WHERE token = ${token}`;
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`DELETE FROM sessions WHERE token = ${token}`;
+    await client.end();
   } catch (error) {
     console.error('[Session] Error deleting session:', error);
   }
@@ -141,10 +155,13 @@ export async function cleanupExpiredSessions(): Promise<void> {
 
   // Clean up Postgres
   try {
-    await sql`
+    const client = createClient({ connectionString: databaseUrl });
+    await client.connect();
+    await client.sql`
       DELETE FROM sessions
       WHERE expires_at < ${now} OR last_activity < ${now - INACTIVITY_TIMEOUT}
     `;
+    await client.end();
   } catch (error) {
     console.error('[Session] Error cleaning up expired sessions:', error);
   }
