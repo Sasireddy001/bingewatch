@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 const MAX_HERO_ITEMS = 8;
 
-const databaseUrl = process.env.SASIHUB_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
+const databaseUrl = process.env.SASI_POSTGRES_URL || process.env.SASIHUB_DATABASE_URL || process.env.POSTGRES_URL || process.env.SASIHUB_DATABASE_URL_POOLED || process.env.SASIHUB_PRISMA_DATABASE_URL || process.env.DATABASE_URL;
 
 // Get hero items
 export async function GET() {
