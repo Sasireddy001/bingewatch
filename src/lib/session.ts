@@ -10,12 +10,6 @@
 
 import { sql } from '@vercel/postgres';
 
-// Set POSTGRES_URL from SASIHUB_DATABASE_URL if not set
-// This is required by @vercel/postgres library
-if (!process.env.POSTGRES_URL && process.env.SASIHUB_DATABASE_URL) {
-  process.env.POSTGRES_URL = process.env.SASIHUB_DATABASE_URL;
-}
-
 const SESSION_MAX_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 
